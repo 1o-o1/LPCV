@@ -1,6 +1,6 @@
 {
- "file": "h7_B2_3323_blockloop_r224_d2_h3m3l2t3.onnx",
- "mode": "blockloop",
+ "file": "h7_W3_e4a10_e40_recloop_r224_d12_e4a10.onnx",
+ "mode": "recloop",
  "architecture": "vit_tiny_patch16_224",
  "resolution": 224,
  "input_shapes": [
@@ -19,12 +19,12 @@
  ],
  "batch": 1,
  "dtype": "float32",
- "depth": 2,
- "params": 4201965,
+ "depth": 12,
+ "params": 3755565,
  "macs": 1253499840,
  "rel_macs_vs_vit_b_224": 0.07137123926142788,
  "ref_macs_vit_b_224": 17563094784,
- "description": "vit_tiny_patch16_224 blockloop H=3 M=3 L=2 T=3 kv_reuse=False, 2 loop passes at 224, tail once",
+ "description": "vit_tiny_patch16_224 recloop E=4 A=10 step_norm=False lora=0, 12 blocks at 224, final head",
  "preprocessing": {
   "color": "RGB",
   "layout": "NCHW",
@@ -42,15 +42,15 @@
   ],
   "formula": "(pixel / 255 - mean) / std"
  },
- "source_run": "h7_B2_3323",
- "source_epoch": 19,
+ "source_run": "h7_W3_e4a10_e40",
+ "source_epoch": 40,
  "check": {
   "onnx_checker": "passed",
   "opset": 17,
   "onnxruntime": "1.32.0",
   "n_inputs": 64,
   "input_distribution": "N(0,1), seeded",
-  "max_abs_logit_diff": 7.867813110351562e-06,
+  "max_abs_logit_diff": 5.0067901611328125e-06,
   "argmax_equal": 64,
   "atol": 0.001,
   "passed": true
@@ -60,17 +60,14 @@
   "timm": "1.0.29",
   "onnx": "1.23.2"
  },
- "blockloop": {
-  "loops_run": 2,
-  "config_h_m_l_t": [
-   3,
-   3,
-   2,
-   3
-  ],
-  "kv_reuse": false,
-  "step_norm": true,
-  "gate": true,
-  "params_unique": 4201965
+ "recloop": {
+  "blocks_run": 12,
+  "experts": 4,
+  "attn_groups": 10,
+  "step_norm": false,
+  "lora_rank": 0,
+  "exit_recs": [],
+  "params_unique": 3755565,
+  "note": "LoRA folded into per-recursion weights in the graph (no extra MACs)"
  }
 }

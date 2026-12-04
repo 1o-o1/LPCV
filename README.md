@@ -179,4 +179,61 @@ Follow `jetson/CHECKLIST.md`. `results/onnx/` holds the three main-model files (
 - Comparison without distillation, and the dense ViT-B control with exits.
 - No licence file has been added yet.
 
+## 8. All tested configurations
+
+One row per configuration in `results/summary/results_main.csv`, plus the baseline and the one-pass block loop.
+
+- Test top-1 is from the training server (PyTorch). It is the mean over the seeds, with the range in brackets.
+- Compute is multiply-accumulate operations relative to ViT-B/16 at 224 px.
+- Board energy is net energy per inference for seed 0, the mean over 3 or 5 sessions with the range in brackets. Source: `results/board/board_efficiency.csv`.
+- The last column says whether every trained seed is at or above 95.5%. A row with one seed cannot show this. It is marked n/a when that seed is at or above 95.5%.
+- Exit thresholds were chosen on the validation split only.
+
+| Family | Configuration | Seeds | Test top-1 (%), mean (range) | Compute | Board energy (mJ), mean (range) | All seeds at or above 95.5% |
+|---|---|---|---|---|---|---|
+| Baseline | ViT-B/16, 224 px (teacher) | 1 | 96.71 | 1.0000 | 104.16 (104.03 to 104.26) | n/a |
+| Plain ViT, one resolution | ViT-S/16, 224 px | 1 | 96.08 | 0.2618 | 26.36 (26.13 to 26.50) | n/a |
+| Plain ViT, one resolution | ViT-S/16, 160 px | 3 | 95.57 (95.35 to 95.70) | 0.1291 | not measured | No |
+| Plain ViT, one resolution | ViT-S/16, 112 px | 1 | 94.30 | 0.0626 | not measured | No |
+| Plain ViT, one resolution | ViT-Ti/16, 224 px | 3 | 95.67 (95.52 to 95.86) | 0.0714 | 10.88 (10.84 to 10.91) | Yes |
+| Plain ViT, one resolution | ViT-Ti/16, 224 px, 20 epochs | 1 | 95.84 | 0.0714 | not measured | n/a |
+| Plain ViT, one resolution | ViT-Ti/16, 224 px, learning rate 2e-4 | 3 | 95.56 (95.37 to 95.70) | 0.0714 | not measured | No |
+| Plain ViT, one resolution | ViT-Ti/16, 192 px | 1 | 95.24 | 0.0505 | not measured | No |
+| Plain ViT, one resolution | ViT-Ti/16, 176 px | 3 | 94.88 (94.78 to 94.97) | 0.0418 | 7.08 (7.06 to 7.10) | No |
+| Plain ViT, one resolution | ViT-Ti/16, 176 px, 20 epochs | 1 | 95.06 | 0.0418 | not measured | No |
+| Mobile model, one resolution | FastViT-T8, 224 px | 3 | 95.77 (95.41 to 95.97) | 0.0298 | 13.35 (13.27 to 13.43) | No |
+| Mobile model, one resolution | FastViT-T8, 192 px | 1 | 95.16 | 0.0219 | not measured | No |
+| Mobile model, one resolution | FastViT-T8, 160 px | 1 | 94.95 | 0.0152 | not measured | No |
+| Mobile model, one resolution | RepViT-M0.9, 224 px | 1 | 95.71 | 0.0464 | not measured | n/a |
+| Mobile model, one resolution | EfficientFormerV2-S1, 224 px | 3 | 95.38 (95.25 to 95.48) | 0.0371 | 18.53 (18.41 to 18.76) | No |
+| Token merging | ViT-Ti/16, 224 px, merge r=7 | 3 | 95.35 (95.19 to 95.48) | 0.0557 | 15.33 (15.17 to 15.46) | No |
+| Token merging | ViT-Ti/16, 224 px, merge r=12 | 1 | 95.19 | 0.0444 | not measured | No |
+| Token merging | ViT-S/16, 224 px, merge r=16 | 1 | 95.84 | 0.1314 | not measured | n/a |
+| Token merging | ViT-S/16, 224 px, merge r=32 | 1 | 92.56 | 0.0703 | not measured | No |
+| Cascade of two separate models | ViT-Ti at 176 px, then ViT-Ti at 224 px | 3 | 95.63 (95.43 to 95.89) | 0.0506 | not measured | No |
+| Cascade of two separate models | ViT-Ti at 192 px, then ViT-Ti at 224 px | 1 | 95.60 | 0.0531 | not measured | n/a |
+| ViT-Ti resolution loop, one weight set | 192 then 224 px | 3 | 95.62 (95.51 to 95.71) | 0.0530 | 8.98 (8.95 to 9.00) | Yes on the server. 95.48 on the board for seed 0 |
+| ViT-Ti resolution loop, one weight set | 176 then 224 px | 3 | 95.58 (95.41 to 95.67) | 0.0477 | 7.71 (7.69 to 7.73) | No |
+| ViT-Ti resolution loop, one weight set | 160, 192, then 224 px | 3 | 95.56 (95.27 to 95.70) | 0.0439 | not measured | No |
+| ViT-Ti resolution loop, one weight set | 160 then 224 px | 3 | 95.51 (95.25 to 95.67) | 0.0427 | not measured | No |
+| Expert feed-forward loop over depth | 12 experts, 12 attention blocks (no sharing) | 1 | 95.49 | 0.0738 | not measured | No |
+| Expert feed-forward loop over depth | 12 experts, 12 attention blocks, with exits | 1 | 94.97 | 0.0738 | not measured | No |
+| Expert feed-forward loop over depth | 6 experts, 12 attention blocks | 1 | 91.79 | 0.0726 | not measured | No |
+| Expert feed-forward loop over depth | 4 experts, 12 attention blocks | 1 | 71.48 | 0.0722 | not measured | No |
+| Recurrent loop over depth | 4 shared feed-forward blocks, 10 attention blocks, 40 epochs | 1 | 95.14 | 0.0714 | not measured | No |
+| Recurrent loop over depth | 4 shared feed-forward blocks, 10 attention blocks | 1 | 94.79 | 0.0714 | not measured | No |
+| Recurrent loop over depth | 4 shared feed-forward blocks, 1 shared attention block | 1 | 91.52 | 0.0714 | not measured | No |
+| Block loop over depth | 3 first, 3 middle twice, 3 last blocks, 40 epochs | 1 | 95.06 | 0.0714 | not measured | No |
+| Block loop over depth | 3 first, 3 middle twice, 3 last blocks | 1 | 94.68 | 0.0714 | not measured | No |
+| Block loop over depth | 2 first, 4 middle twice, 2 last blocks | 1 | 94.29 | 0.0714 | not measured | No |
+| Block loop over depth | 3-3-3 loop with exit, two passes | 2 | 94.46 (94.44 to 94.48) | 0.0714 | 10.91 (10.83 to 11.00) | No |
+| Block loop over depth | 3-3-3 loop with exit, one pass (seed 0) | 1 | 94.87 | 0.0539 | 8.58 (8.56 to 8.60) | No |
+| Block loop over depth | 2-4-2 loop with exit, two passes | 1 | 94.44 | 0.0714 | not measured | No |
+| FastViT-T8 multi-resolution, one weight set | 160 px only | 3 | 94.62 (94.48 to 94.84) | 0.0152 | 8.17 (8.15 to 8.21) | No |
+| FastViT-T8 multi-resolution, one weight set | 192 px only | 3 | 95.52 (95.46 to 95.65) | 0.0219 | 10.32 (10.29 to 10.35) | No |
+| FastViT-T8 multi-resolution, one weight set | 224 px only | 3 | 95.84 (95.76 to 95.95) | 0.0298 | 13.25 (13.12 to 13.37) | Yes |
+| FastViT-T8 multi-resolution, one weight set | **160 then 224 px (main model)** | 3 | 95.75 (95.60 to 95.86) | 0.0186 | 9.85 (9.82 to 9.89) | Yes |
+| FastViT-T8 multi-resolution, one weight set | 192 then 224 px | 3 | 95.64 (95.46 to 95.76) | 0.0226 | not measured | No |
+| FastViT-T8 multi-resolution, one weight set | 160, 192, then 224 px | 3 | 95.74 (95.63 to 95.86) | 0.0196 | not measured | Yes |
+
 AI coding assistants were used to write and test this code.

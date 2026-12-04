@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 *.pt
+!results/checkpoints/*.pt
 *.npy
 runs/
 src/tests/_*/

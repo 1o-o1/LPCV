@@ -126,7 +126,7 @@ Found: three seeds exist for ViT-Ti/16, FastViT-T8 and the main model. Energy wa
 |---|---|
 | `src/` | Training, evaluation, models, compute counting, ONNX export, latency script, tests. See `src/README.md`. |
 | `jetson/` | Board scripts (TensorRT engines, accuracy, latency, energy) and `CHECKLIST.md`. |
-| `results/` | Result tables per experiment, `results/board/` with the board measurements, `results/summary/` with the tables over seeds, and `results/onnx/` with four exported models and the metadata of all exports. |
+| `results/` | Result tables per experiment, `results/board/` with the board measurements, `results/summary/` with the tables over seeds, `results/onnx/` with eight exported models and the metadata of all exports, and `results/checkpoints/` with the trained checkpoints of the 3-3-3 block loop. |
 | `docs/RUNS.md` | Every training run with its exact command-line arguments. |
 
 Main files in `src/`:
@@ -171,7 +171,7 @@ Recipe: AdamW, batch 64, 1 warm-up epoch, cosine schedule, label smoothing 0.1, 
 
 ## 6. Jetson
 
-Follow `jetson/CHECKLIST.md`. `results/onnx/` holds the three main-model files (160, 192 and 224 px) and the plain FastViT-T8 at 224 px. Eleven larger ONNX files, including the ViT-B/16 baseline, are not in this repository because of their size.
+Follow `jetson/CHECKLIST.md`. `results/onnx/` holds the three main-model files (160, 192 and 224 px), the plain FastViT-T8 at 224 px and four files of the 3-3-3 block loop. The other ONNX files, including the ViT-B/16 baseline, are not in this repository because of their size.
 
 ## 7. Open items
 

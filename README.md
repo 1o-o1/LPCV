@@ -126,7 +126,7 @@ Found: three seeds exist for ViT-Ti/16, FastViT-T8 and the main model. Energy wa
 |---|---|
 | `src/` | Training, evaluation, models, compute counting, ONNX export, latency script, tests. See `src/README.md`. |
 | `jetson/` | Board scripts (TensorRT engines, accuracy, latency, energy) and `CHECKLIST.md`. |
-| `results/` | Result tables per experiment, `results/board/` with the board measurements, `results/summary/` with the tables over seeds, `results/onnx/` with seven exported models and the metadata of all exports, and `results/checkpoints/` with the ViT-B/16 teacher and five trained loop checkpoints. |
+| `results/` | Result tables per experiment, `results/board/` with the board measurements, `results/summary/` with the tables over seeds, `results/onnx/` with six exported models and the metadata of all exports, and `results/checkpoints/` with the ViT-B/16 teacher and four trained loop checkpoints. |
 | `docs/RUNS.md` | Every training run with its exact command-line arguments. |
 
 Main files in `src/`:
@@ -171,7 +171,7 @@ Recipe: AdamW, batch 64, 1 warm-up epoch, cosine schedule, label smoothing 0.1, 
 
 ## 6. Jetson
 
-Follow `jetson/CHECKLIST.md`. `results/onnx/` holds the three main-model files (160, 192 and 224 px), the plain FastViT-T8 at 224 px and one file for each of the three best loop-over-depth models. The other ONNX files, including the ViT-B/16 baseline, are not in this repository because of their size.
+Follow `jetson/CHECKLIST.md`. `results/onnx/` holds the three main-model files (160, 192 and 224 px), the plain FastViT-T8 at 224 px and one file for each of the two best loop-over-depth models. The other ONNX files, including the ViT-B/16 baseline, are not in this repository because of their size.
 
 ## 7. Open items
 
@@ -216,8 +216,8 @@ One row per configuration in `results/summary/results_main.csv`, plus the baseli
 | ViT-Ti resolution loop, one weight set | 176 then 224 px | 3 | 95.58 (95.41 to 95.67) | 0.0477 | 7.71 (7.69 to 7.73) | No |
 | ViT-Ti resolution loop, one weight set | 160, 192, then 224 px | 3 | 95.56 (95.27 to 95.70) | 0.0439 | not measured | No |
 | ViT-Ti resolution loop, one weight set | 160 then 224 px | 3 | 95.51 (95.25 to 95.67) | 0.0427 | not measured | No |
-| Expert feed-forward loop over depth | 12 experts, 12 attention blocks (no sharing) | 1 | 95.49 | 0.0738 | not measured | No |
-| Expert feed-forward loop over depth | 12 experts, 12 attention blocks, with exits | 1 | 94.97 | 0.0738 | not measured | No |
+| Control without weight sharing | Expert feed-forward code with 12 experts for 12 blocks, started from the trained ViT-Ti/224 | 1 | 95.49 | 0.0738 | not measured | No |
+| Control without weight sharing | Same, with exits after 6, 8, 10 and 12 blocks | 1 | 94.97 | 0.0738 | not measured | No |
 | Expert feed-forward loop over depth | 6 experts, 12 attention blocks | 1 | 91.79 | 0.0726 | not measured | No |
 | Expert feed-forward loop over depth | 4 experts, 12 attention blocks | 1 | 71.48 | 0.0722 | not measured | No |
 | Recurrent loop over depth | 4 shared feed-forward blocks, 10 attention blocks, 40 epochs | 1 | 95.14 | 0.0714 | not measured | No |

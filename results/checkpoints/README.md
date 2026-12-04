@@ -24,12 +24,12 @@ Pass it to `train.py` as `--teacher results/checkpoints/teacher_vit_b16.pt`.
 
 | File | Model | Parameters | Epochs trained | Epoch saved | Validation top-1 (%) | Test top-1 (%) |
 |---|---|---|---|---|---|---|
-| `h6_moe_k12a12.pt` | Expert-MLP loop: 12 expert MLPs, 12 attention blocks (no weight is shared) | 5,535,585 | 10 | 10 | 96.19 | 95.49 |
 | `h7_W3_e4a10_e40.pt` | Recurrent loop: 4 shared MLPs, 10 attention blocks, 12 steps | 3,755,565 | 40 | 40 | 95.86 | 95.14 |
 | `h7_B2_3323_e40.pt` | Block loop 3-3-3: 3 first blocks, 3 middle blocks run twice, 3 last blocks | 4,201,965 | 40 | 34 | 96.17 | 95.06 |
 
 Plain ViT-Ti/16 at 224 px reaches 95.67% test top-1 (mean of three seeds). No loop over depth is better than
-that model.
+that model. The run with 12 expert MLPs for 12 blocks (95.49%) is not listed here: it shares no weight, so it
+is a control and not a loop.
 
 The file name is the run name. The numbers of all seeds are in `results/summary/results_main.csv` and
 `results/summary/mr_chains.csv`, and the training command of each run is in `docs/RUNS.md`.
@@ -61,7 +61,6 @@ loop over depth.
 2c2e52a35f2ee57e39e8c822275e0640dbbc10d83f3acab1eb3bb2f484dd925a  teacher_vit_b16.pt
 bf0098d91f353647d6d5e0cb446b397af1c01946cf77b7d77c6baf42d272664a  h8_R1_mr_s0.pt
 f68b0a974fca3ece5f908e73d8c68c3e5ce3c7adf5e3a9dd0fdcc5fe4f2081f7  m3_r3_skd.pt
-11a84825862fb6b51f84c3dcc3560f00c9205bdec8f352b96b287e40a23ddd5f  h6_moe_k12a12.pt
 b2dbd2e9c55ad4beffe249d8e13cc91e562b16db6c6fba3bcce4331ac55d7f6c  h7_W3_e4a10_e40.pt
 284f46a06d77935e011c7435e1763be48be816ad1a7e7f30ceb4f5f462925819  h7_B2_3323_e40.pt
 ```

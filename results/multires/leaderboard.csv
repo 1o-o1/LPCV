@@ -1,21 +1,21 @@
 run,seed,res_or_chain,bn_mode,params,val_top1,test_top1,test_correct,test_total,rel_macs,exit_fraction_before_224,threshold,target,lr,note
-h8_R1_mr_s0,0,160,shared,3261645,95.04761904761905,94.84126984126983,5975,6300,0.015226262301084897,,,,0.0002,one pass alone
-h8_R1_mr_s0,0,192,shared,3261645,96.15873015873017,95.65079365079364,6026,6300,0.02192310482494063,,,,0.0002,one pass alone
-h8_R1_mr_s0,0,224,shared,3261645,96.41269841269842,95.95238095238095,6045,6300,0.029837555080406496,,,,0.0002,one pass alone
-h8_R1_mr_s0,0,160->224,shared,3261645,96.2381,95.873,6040,6300,0.01861,0.8867,0.77,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
-h8_R1_mr_s0,0,192->224,shared,3261645,96.254,95.746,6032,6300,0.02224,0.9894,0.34,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
-h8_R1_mr_s0,0,160->192->224,shared,3261645,96.2381,95.9206,6043,6300,0.02051,0.9141,0.79,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
-h8_R1_mr_s0,0,160,recalibrated,3261645,94.80952380952381,94.71428571428571,5967,6300,0.015226262301084897,,,,0.0002,one pass alone; fused weights differ per resolution
-h8_R1_mr_s0,0,192,recalibrated,3261645,96.22222222222223,95.73015873015873,6031,6300,0.02192310482494063,,,,0.0002,one pass alone; fused weights differ per resolution
-h8_R1_mr_s0,0,224,recalibrated,3261645,96.60317460317461,96.0952380952381,6054,6300,0.029837555080406496,,,,0.0002,one pass alone; fused weights differ per resolution
-h8_R1_mr_s0,0,160->224,recalibrated,3261645,96.2698,95.7778,6034,6300,0.01706,0.9384,0.6,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
-h8_R1_mr_s0,0,192->224,recalibrated,3261645,96.3333,95.8413,6038,6300,0.02213,0.993,0.3,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
-h8_R1_mr_s0,0,160->192->224,recalibrated,3261645,96.2381,95.8413,6038,6300,0.01796,0.9586,0.63,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
-h8_R1_mr_s0,0,160->224,shared,3261645,96.1587,95.7778,6034,6300,0.01761,0.92,0.68,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
-h8_R1_mr_s0,0,192->224,shared,3261645,96.1587,95.6508,6026,6300,0.02192,1.0,0.0,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
-h8_R1_mr_s0,0,160->192->224,shared,3261645,96.1587,95.7619,6033,6300,0.01857,0.949,0.69,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
-h8_R1_mr_s0,0,160->224,recalibrated,3261645,96.1587,95.6984,6029,6300,0.01677,0.9484,0.55,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
-h8_R1_mr_s0,0,192->224,recalibrated,3261645,96.2222,95.7302,6031,6300,0.02192,1.0,0.0,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
-h8_R1_mr_s0,0,160->192->224,recalibrated,3261645,96.1905,95.7778,6034,6300,0.01765,0.9641,0.6,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
-h8_R2_r192_s0,0,192,shared,3261645,96.19047619047619,95.15873015873017,5995,6300,0.02192310482494063,,,,0.0002,"timm-single at 192, one pass (pass1)"
-h8_R3_r160_s0,0,160,shared,3261645,95.74603174603175,94.95238095238095,5982,6300,0.015226262301084897,,,,0.0002,"timm-single at 160, one pass (pass1)"
+fastvit_t8_multires_seed0,0,160,shared,3261645,95.04761904761905,94.84126984126983,5975,6300,0.015226262301084897,,,,0.0002,one pass alone
+fastvit_t8_multires_seed0,0,192,shared,3261645,96.15873015873017,95.65079365079364,6026,6300,0.02192310482494063,,,,0.0002,one pass alone
+fastvit_t8_multires_seed0,0,224,shared,3261645,96.41269841269842,95.95238095238095,6045,6300,0.029837555080406496,,,,0.0002,one pass alone
+fastvit_t8_multires_seed0,0,160->224,shared,3261645,96.2381,95.873,6040,6300,0.01861,0.8867,0.77,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
+fastvit_t8_multires_seed0,0,192->224,shared,3261645,96.254,95.746,6032,6300,0.02224,0.9894,0.34,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
+fastvit_t8_multires_seed0,0,160->192->224,shared,3261645,96.2381,95.9206,6043,6300,0.02051,0.9141,0.79,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
+fastvit_t8_multires_seed0,0,160,recalibrated,3261645,94.80952380952381,94.71428571428571,5967,6300,0.015226262301084897,,,,0.0002,one pass alone; fused weights differ per resolution
+fastvit_t8_multires_seed0,0,192,recalibrated,3261645,96.22222222222223,95.73015873015873,6031,6300,0.02192310482494063,,,,0.0002,one pass alone; fused weights differ per resolution
+fastvit_t8_multires_seed0,0,224,recalibrated,3261645,96.60317460317461,96.0952380952381,6054,6300,0.029837555080406496,,,,0.0002,one pass alone; fused weights differ per resolution
+fastvit_t8_multires_seed0,0,160->224,recalibrated,3261645,96.2698,95.7778,6034,6300,0.01706,0.9384,0.6,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
+fastvit_t8_multires_seed0,0,192->224,recalibrated,3261645,96.3333,95.8413,6038,6300,0.02213,0.993,0.3,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
+fastvit_t8_multires_seed0,0,160->192->224,recalibrated,3261645,96.2381,95.8413,6038,6300,0.01796,0.9586,0.63,96.22222222222223 (a: same-seed fastvit_t8/224 val),0.0002,val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223
+fastvit_t8_multires_seed0,0,160->224,shared,3261645,96.1587,95.7778,6034,6300,0.01761,0.92,0.68,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
+fastvit_t8_multires_seed0,0,192->224,shared,3261645,96.1587,95.6508,6026,6300,0.02192,1.0,0.0,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
+fastvit_t8_multires_seed0,0,160->192->224,shared,3261645,96.1587,95.7619,6033,6300,0.01857,0.949,0.69,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
+fastvit_t8_multires_seed0,0,160->224,recalibrated,3261645,96.1587,95.6984,6029,6300,0.01677,0.9484,0.55,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
+fastvit_t8_multires_seed0,0,192->224,recalibrated,3261645,96.2222,95.7302,6031,6300,0.02192,1.0,0.0,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
+fastvit_t8_multires_seed0,0,160->192->224,recalibrated,3261645,96.1905,95.7778,6034,6300,0.01765,0.9641,0.6,96.1587 (b: same-seed ViT-Ti/224 val),0.0002,val-match 96.1587: cheapest val threshold with val >= 96.1587
+fastvit_t8_r192_seed0,0,192,shared,3261645,96.19047619047619,95.15873015873017,5995,6300,0.02192310482494063,,,,0.0002,"timm-single at 192, one pass (pass1)"
+fastvit_t8_r160_seed0,0,160,shared,3261645,95.74603174603175,94.95238095238095,5982,6300,0.015226262301084897,,,,0.0002,"timm-single at 160, one pass (pass1)"

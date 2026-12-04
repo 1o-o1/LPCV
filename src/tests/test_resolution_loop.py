@@ -1,5 +1,8 @@
-"""Resolution-loop tests for --mode mrloop (CPU, random weights, no downloads). Run: python -B tests/test_resolution_loop.py
-Dry-run outputs go to tests/_resolution_loop/ (overwritten per run).
+"""CPU tests of the resolution loop (--mode mrloop): model, training loss, exit accounting, MAC counts and
+a dry run. Random weights, no downloads.
+
+Run: python -B tests/test_resolution_loop.py
+Outputs go to tests/_resolution_loop/ and are overwritten per run.
 """
 import csv
 import json
@@ -62,7 +65,7 @@ def _read(path):
 
 # ---------------------------------------------------------------- model
 @torch.no_grad()
-def test_m1_224_pass_equals_plain_timm():
+def test_224_pass_equals_plain_timm():
     m = _mr()
     plain = create_vit(TI, 45, dynamic=False)
     plain.load_state_dict(m.vit.state_dict(), strict=True)
@@ -76,12 +79,12 @@ def test_m1_224_pass_equals_plain_timm():
 
 
 @torch.no_grad()
-def test_m2_low_res_pass_equals_single_mode():
+def test_low_res_pass_equals_single_mode():
     m = _mr()
     x = _x(seed=2)
     for r in (160, 176, 192):
         a = parser().parse_args(["--mode", "single", "--arch", TI, "--res", str(r), "--out", "u", "--synthetic", "4"])
-        s = build_student(a).eval()  # the existing single-mode student
+        s = build_student(a).eval()  # the single-mode student
         s.load_state_dict({f"vit.{k}": v for k, v in m.vit.state_dict().items()}, strict=True)
         xr = resize(x, r)
         ref = s.single(xr)
@@ -93,7 +96,7 @@ def test_m2_low_res_pass_equals_single_mode():
 
 
 # ---------------------------------------------------------------- training
-def test_m3_low_res_input_from_same_crop():
+def test_low_res_input_from_same_crop():
     args = _args(["--mr-res", "160", "176", "192"])
     m = _mr().train()
     t = _teacher()
@@ -114,7 +117,7 @@ def test_m3_low_res_input_from_same_crop():
     assert abs(loss.item() - manual.item()) < 1e-4 and outs[0].shape == outs[1].shape == (2, 45)
 
 
-def test_m4_resolution_draw_reproducible():
+def test_resolution_draw_reproducible():
     args = _args(["--mr-res", "192", "160", "176"])
     seq = lambda s: [draw_res(args, g) for g in [torch.Generator().manual_seed(s)] for _ in range(60)]  # noqa: E731
     a, b, c = seq(5), seq(5), seq(6)
@@ -136,7 +139,7 @@ def test_m4_resolution_draw_reproducible():
     assert draws[:3] == draws[3:] == hand[:3]
 
 
-def test_m5_self_kd_target_detached():
+def test_self_kd_target_detached():
     args = _args()
     low = torch.randn(4, 45, requires_grad=True)
     full = torch.randn(4, 45, requires_grad=True)
@@ -171,7 +174,7 @@ def test_m5_self_kd_target_detached():
 
 
 # ---------------------------------------------------------------- accounting
-def test_m6_cumulative_cost_by_hand():
+def test_cumulative_cost_by_hand():
     d, ref = 192, M.REF
     c = {r: M.single(d, r) for r in (160, 176, 192, 224)}
     # two-step 176 -> 224
@@ -204,7 +207,7 @@ def test_m6_cumulative_cost_by_hand():
           f"{row['val_mean_rel_macs']} (hand {hand / ref:.5f})")
     assert row["val_exit_counts"] == "2/1/2" and row["val_correct"] == 3
     assert row["val_mean_rel_macs"] == round(hand / ref, 5)
-    # every sample counted once at every curve threshold; endpoints equal pass-1 only / full chain
+    # Every sample is counted once at every curve threshold. The endpoints equal pass 1 only and the full chain.
     rows = curve_rows(lg, lab, keys, cc3, ["val"])
     assert len(rows) == len(CURVE_GRID)
     assert all(sum(map(int, r["val_exit_counts"].split("/"))) == 5 for r in rows)
@@ -221,13 +224,13 @@ class _Guard(dict):
         return dict.__getitem__(self, k)
 
 
-def test_m7_val_match_val_only():
+def test_val_match_val_only():
     cc = [0.25 * M.REF, 1.0 * M.REF]
     conf1 = [0.905, 0.805, 0.505, 0.305]
     p1, p2, y = [1, 2, 3, 4], [1, 5, 3, 7], [1, 5, 3, 6]
     val = {"r160": np.stack([_logit(k, p) for k, p in zip(p1, conf1)]), "r224": np.stack([_logit(k, 0.5) for k in p2])}
-    # by hand (cumulative costs 0.25 and 1.0): th <= 0.805 gives 50 % (s0, s2 right); 0.81..0.905: s0 exits,
-    # s1..s3 take pass 2 -> 75 %, cost (0.25 + 3 * 1.0) / 4 = 0.8125; th > 0.905: 75 %, cost 1.0.
+    # By hand (cumulative costs 0.25 and 1.0): th <= 0.805 gives 50 % (s0, s2 right). 0.81..0.905: s0 exits,
+    # s1..s3 take pass 2 -> 75 %, cost (0.25 + 3 * 1.0) / 4 = 0.8125. th > 0.905: 75 %, cost 1.0.
     # Cheapest GRID threshold for X = 75 is 0.81.
     b = mr_select(val, np.array(y), ["r160", "r224"], cc, 75.0)
     print(f"  X=75: threshold {b['threshold']}, val {b['val_top1']}, rel MACs {b['val_mean_rel_macs']}")
@@ -235,7 +238,7 @@ def test_m7_val_match_val_only():
     b = mr_select(val, np.array(y), ["r160", "r224"], cc, 50.0)
     assert b["threshold"] == 0.0 and b["val_mean_rel_macs"] == 0.25
     assert mr_select(val, np.array(y), ["r160", "r224"], cc, 80.0) is None
-    # TEST logits never read during selection; changing them leaves the chosen threshold unchanged
+    # TEST logits are never read during selection. Changing them does not change the chosen threshold.
     rng = np.random.default_rng(0)
     ys = {"val": np.array(y), "test": np.array([1, 2, 3, 4])}
     chosen = []
@@ -263,7 +266,7 @@ def test_m7_val_match_val_only():
 
 
 # ---------------------------------------------------------------- MACs
-def test_m8_macs_hand_formula():
+def test_macs_hand_formula():
     def hand_body(d, r):
         p = (r // 16) ** 2
         n = p + 1
@@ -292,7 +295,7 @@ def test_m8_macs_hand_formula():
 
 
 # ---------------------------------------------------------------- dry run
-def test_m9_dry_run_two_steps():
+def test_dry_run_two_steps():
     out = OUT / "mr"
     for f in ("log.txt",):
         if (out / f).exists():

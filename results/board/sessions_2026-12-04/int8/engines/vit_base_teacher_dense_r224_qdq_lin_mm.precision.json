@@ -1,0 +1,700 @@
+{
+ "engine": "vit_base_teacher_dense_r224_qdq_lin_mm",
+ "builder_flags": [
+  "FP16",
+  "INT8"
+ ],
+ "network_typing": "weak (precision flags)",
+ "network_quantize_layers": 100,
+ "network_dequantize_layers": 100,
+ "n_layers": 126,
+ "n_reformat": 1,
+ "layers_by_output_precision": {
+  "FP32": 76,
+  "INT8": 49
+ },
+ "layers_by_all_output_precisions": {
+  "FP32": 76,
+  "FP32+INT8": 24,
+  "INT8": 25
+ },
+ "layers_with_int8_input": 50,
+ "gemm_like_layers": [
+  {
+   "name": "patch_embed.proj.weight + patch_embed.proj.weight_1_QuantizeLinear + /patch_embed/proj/Conv",
+   "type": "CaskConvolution",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": false,
+   "tactic": "ampere_fp32_icudnn_int8x4_128x64_relu_interior_nn_v1"
+  },
+  {
+   "name": "__mye141167+__mye141155+__mye141143_myl2_2",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_0/attn/MatMul_myl2_3",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_0/attn/MatMul_1_myl2_5",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_0/attn/proj/MatMul_myl2_7",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_0/mlp/fc1/MatMul_myl2_9",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_0/mlp/fc2/MatMul_myl2_10",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye141352+__mye141340+__mye141328_myl2_12",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_1/attn/MatMul_myl2_13",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_1/attn/MatMul_1_myl2_15",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_1/attn/proj/MatMul_myl2_17",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_1/mlp/fc1/MatMul_myl2_19",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_1/mlp/fc2/MatMul_myl2_20",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye141537+__mye141525+__mye141513_myl2_22",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_2/attn/MatMul_myl2_23",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_2/attn/MatMul_1_myl2_25",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_2/attn/proj/MatMul_myl2_27",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_2/mlp/fc1/MatMul_myl2_29",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_2/mlp/fc2/MatMul_myl2_30",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye141722+__mye141710+__mye141698_myl2_32",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_3/attn/MatMul_myl2_33",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_3/attn/MatMul_1_myl2_35",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_3/attn/proj/MatMul_myl2_37",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_3/mlp/fc1/MatMul_myl2_39",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_3/mlp/fc2/MatMul_myl2_40",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye141907+__mye141895+__mye141883_myl2_42",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_4/attn/MatMul_myl2_43",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_4/attn/MatMul_1_myl2_45",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_4/attn/proj/MatMul_myl2_47",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_4/mlp/fc1/MatMul_myl2_49",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_4/mlp/fc2/MatMul_myl2_50",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye142092+__mye142080+__mye142068_myl2_52",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_5/attn/MatMul_myl2_53",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_5/attn/MatMul_1_myl2_55",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_5/attn/proj/MatMul_myl2_57",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_5/mlp/fc1/MatMul_myl2_59",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_5/mlp/fc2/MatMul_myl2_60",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye142277+__mye142265+__mye142253_myl2_62",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_6/attn/MatMul_myl2_63",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_6/attn/MatMul_1_myl2_65",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_6/attn/proj/MatMul_myl2_67",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_6/mlp/fc1/MatMul_myl2_69",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_6/mlp/fc2/MatMul_myl2_70",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye142462+__mye142450+__mye142438_myl2_72",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_7/attn/MatMul_myl2_73",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_7/attn/MatMul_1_myl2_75",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_7/attn/proj/MatMul_myl2_77",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_7/mlp/fc1/MatMul_myl2_79",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_7/mlp/fc2/MatMul_myl2_80",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye142647+__mye142635+__mye142623_myl2_82",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_8/attn/MatMul_myl2_83",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_8/attn/MatMul_1_myl2_85",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_8/attn/proj/MatMul_myl2_87",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_8/mlp/fc1/MatMul_myl2_89",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_8/mlp/fc2/MatMul_myl2_90",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye142832+__mye142820+__mye142808_myl2_92",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_9/attn/MatMul_myl2_93",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_9/attn/MatMul_1_myl2_95",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_9/attn/proj/MatMul_myl2_97",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_9/mlp/fc1/MatMul_myl2_99",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_9/mlp/fc2/MatMul_myl2_100",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye143017+__mye143005+__mye142993_myl2_102",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_10/attn/MatMul_myl2_103",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_10/attn/MatMul_1_myl2_105",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_10/attn/proj/MatMul_myl2_107",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_10/mlp/fc1/MatMul_myl2_109",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_10/mlp/fc2/MatMul_myl2_110",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "__mye143202+__mye143190+__mye143178_myl2_112",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_11/attn/MatMul_myl2_113",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_tn_n_tilesize128x128x16_stage4_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_11/attn/MatMul_1_myl2_115",
+   "type": "gemm",
+   "input_precision": "FP32",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_f32f32_tf32f32_f32_nn_n_tilesize128x64x16_stage6_warpsize2x2x1_tensor16x8x8_aligna4_alignc4"
+  },
+  {
+   "name": "/blocks/blocks_11/attn/proj/MatMul_myl2_117",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/blocks/blocks_11/mlp/fc1/MatMul_myl2_119",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "/blocks/blocks_11/mlp/fc2/MatMul_myl2_120",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32"
+  },
+  {
+   "name": "/head/Gemm_myl2_122",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize32x64x64_stage6_warpsize2x2x1_tensor16x8x32"
+  }
+ ],
+ "gemm_like_with_int8_input": 50,
+ "gemm_like_with_some_int8_input": 50,
+ "myelin_layers": 124,
+ "myelin_note": "Myelin layers run a fused subgraph; the inspector lists only the formats of their input and output tensors, so the precision of the operations inside them is not listed. Count INT8 coverage from the Q/DQ ONNX (quantize_qdq.py JSON) and use this report as a check.",
+ "gemm_like_note": "engine layers, not ONNX GEMMs: one '_gemm_mha_v2' layer holds both attention matrix products of a block and one '__myl_Fc' fusion layer holds an fc1 MatMul with its GELU, so the count differs from the ONNX count. gemm_like_with_int8_input counts layers whose input tensors are all INT8; gemm_like_with_some_int8_input counts layers with at least one INT8 input",
+ "counting_rule": "layers_by_output_precision (and engines.csv layers_*) uses the precision of the FIRST output tensor the course classifier recognises (or the format string when it recognises none), so it counts layers that emit an INT8 tensor first, for example a LayerNorm with a fused Quantize; INT8 GEMMs with FP16 outputs count as FP16. layers_by_all_output_precisions lists every output precision ('FP16+INT8'). Reformat layers excluded",
+ "onnx": "vit_base_teacher_dense_r224_qdq_lin_mm.onnx",
+ "onnx_sha256": "366b1fde36278e3ebd63dee9815507ecb413992d939d07e1e85833db13b124ec",
+ "engine_sha256": "4cd26763bb5ef7e461b9cdba12f5c0c73a5c56cbe60b34ed934106efca8c46c0",
+ "tensorrt": "10.11.0.33"
+}

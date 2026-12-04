@@ -1,17 +1,17 @@
-"""Board image lists from the project's RESISC45 split (no images are copied).
+"""Copy the RESISC45 test list for the board and write a quick list with 2 images per class. The copy is
+checked by SHA-256 and the hashes of both files are recorded.
 
-The ONNX models were trained and evaluated by src/train.py, which reads
-<data root>/lists/{train,val,test}.txt ('relative/path<TAB>label', paths relative to the data root, e.g.
-test/airplane/airplane_001.jpg<TAB>0). The laptop copy is data/resisc45/lists/test.txt; its SHA-256 is
-recorded in data/resisc45/lists/split.json (list_sha256.test) and equals the server copy that produced
-results/resolution_loop/loop_chains.csv.
+The list format is 'relative/path<TAB>label', with paths relative to the data root. The SHA-256 of test.txt
+must equal list_sha256.test in split.json. No image is copied.
 
-    python make_lists.py --split-dir ../data/resisc45\\lists --out-dir lists
-    python make_lists.py --split-dir ... --out-dir lists --root ../data/resisc45   # also check files
+    python make_lists.py --split-dir ../data/resisc45/lists --out-dir lists
+    python make_lists.py --split-dir ../data/resisc45/lists --out-dir lists --root ../data/resisc45
 
-Writes, refusing to overwrite:
-  <out-dir>/test.txt        the test list, byte-identical to the project file (checked by SHA-256)
-  <out-dir>/test_quick.txt  the first 2 entries of each class in list order (smoke runs only)
+With --root the script also checks that every listed image exists.
+
+Output files (an existing file is never overwritten):
+  <out-dir>/test.txt        the test list, byte-identical to the source file
+  <out-dir>/test_quick.txt  the first 2 entries of each class in list order, for smoke runs only
   <out-dir>/lists.json      counts and SHA-256 of both files and of the source
 """
 import argparse
@@ -47,9 +47,9 @@ def quick_subset(items, per_class=2):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--split-dir", required=True, help="folder with test.txt and split.json")
-    p.add_argument("--out-dir", default="lists")
-    p.add_argument("--root", help="optional: data root; every listed image must exist under it")
-    p.add_argument("--per-class-quick", type=int, default=2)
+    p.add_argument("--out-dir", default="lists", help="output folder")
+    p.add_argument("--root", help="optional data root. Every listed image must exist under it")
+    p.add_argument("--per-class-quick", type=int, default=2, help="entries per class in the quick list")
     a = p.parse_args(argv)
     src = os.path.join(a.split_dir, "test.txt")
     with open(src, "rb") as f:

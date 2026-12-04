@@ -1,15 +1,15 @@
-"""Top-1 of a chain of engines (or one engine) on an image list at one exit threshold.
+r"""Top-1 accuracy and exit counts of an engine chain on an image list at one exit threshold.
 
-    python3 eval_chain.py --name loop --threshold 0.8 --engines engines/S1.engine ... --list test.txt \
-        --root DATA --out results_chain/eval
+    python3 eval_chain.py --name loop --threshold 0.8 --engines engines/segment1.engine ... \
+        --list test.txt --root DATA --out results_chain/eval
 
-Each list entry is evaluated exactly once, at batch size 1, with the same exit rule as bench_chain.py stream
-mode (exit after engine k < n when max softmax >= threshold; engine n always exits). A threshold above 1
-forces full depth; a single engine always exits at depth 1.
+Each list entry is evaluated once at batch size 1. The exit rule is that of bench_chain.py stream mode:
+exit after engine k < n when max softmax >= threshold. Engine n always exits. A threshold above 1 forces
+the full depth. A single engine always exits at depth 1.
 
-Writes <out>/<name>_t<threshold>.csv (one row per image: path, label, pred, exit_depth, max_softmax) and
-<out>/<name>_t<threshold>.json (counts, Top-1, exit fractions, sha256 of the engines and the list).
-Never overwrites either file.
+Writes <out>/<name>_t<threshold>.csv with one row per image (index, path, label, pred, exit_depth,
+max_softmax) and <out>/<name>_t<threshold>.json (counts, top-1, exit fractions, SHA-256 of the engines and
+of the list). Neither file is ever overwritten.
 """
 import argparse
 import json
@@ -46,15 +46,16 @@ def summarize(rows, n_exits):
 
 def main(argv=None, load=load_chain, image_fn=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--engines", nargs="+", required=True)
-    p.add_argument("--name", required=True)
-    p.add_argument("--threshold", type=float, required=True)
-    p.add_argument("--list", required=True)
-    p.add_argument("--root", default=".")
-    p.add_argument("--preprocess", choices=sorted(jcommon.PRESETS), default="augreg")
-    p.add_argument("--out", default="results_chain/eval")
-    p.add_argument("--carry", default="tokens")
-    p.add_argument("--logits", default="logits")
+    p.add_argument("--engines", nargs="+", required=True, help="engine files in chain order")
+    p.add_argument("--name", required=True, help="label used in the output file names")
+    p.add_argument("--threshold", type=float, required=True, help="exit when max softmax >= this value")
+    p.add_argument("--list", required=True, help="image list, 'relative/path<TAB>label' per line")
+    p.add_argument("--root", default=".", help="directory the list paths are relative to")
+    p.add_argument("--preprocess", choices=sorted(jcommon.PRESETS), default="augreg",
+                   help="mean and std preset of the image preprocessing")
+    p.add_argument("--out", default="results_chain/eval", help="output folder")
+    p.add_argument("--carry", default="tokens", help="name of the output tensor that the next engine takes as input")
+    p.add_argument("--logits", default="logits", help="name of the logits output tensor")
     args = p.parse_args(argv)
     if os.environ.get("JETSON_TEST_ALLOW_CPU") == "1":
         device = torch.device("cpu")

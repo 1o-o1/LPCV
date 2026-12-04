@@ -1,56 +1,66 @@
-"""Evaluate a train.py checkpoint: save per-pass logits, sweep the exit threshold on VAL only.
+"""Evaluate a train.py checkpoint.
 
-For rloop checkpoints: pass 1 at r1, pass 2 at r2; an image exits after pass 1 when its max softmax
->= threshold, otherwise it takes the pass-2 prediction and pays pass1 + pass2 MACs. For each target
-VAL accuracy, the cheapest threshold (lowest VAL mean MACs) reaching it on VAL is chosen; TEST is
-then reported for that threshold. Single-mode checkpoints give one row (all images, one pass).
-Every image is counted exactly once (asserted). Inputs: whole image resized to r with PIL bicubic.
+Save the logits of every pass, sweep the exit threshold, choose thresholds on validation data only,
+then report test accuracy and mean MACs at the chosen threshold.
 
-Writes to --out: logits/{tag}_{pass}_{split}.npy (float16), logits/labels_{split}.npy,
-{tag}_sweep.csv (all thresholds), {tag}_chosen.csv and {tag}_eval.json.
+Rules for every mode:
+  Inputs are the whole image resized to r with PIL bicubic.
+  An image leaves at the first pass or exit whose max softmax >= threshold. Otherwise it takes the
+  last one. The cost is cumulative: an image pays for every pass that it ran.
+  For each target validation (VAL) accuracy, the chosen threshold is the one with the lowest VAL mean
+  MACs among the thresholds that reach the target on VAL. TEST logits are never used for this choice.
+  TEST is reported at the chosen threshold.
+  Every image is counted exactly once (asserted).
 
-Depth-exit modes. wloop checkpoints are evaluated exactly like rloop (pass 1 = narrow slice, pass 2 =
-full width, pass-2 cost includes pass 1). depth checkpoints save logits at exits 6, 8, 10, 12
-(logits/{tag}_exit{n}_{split}.npy) and are swept for each exit schedule in model_depth_exit.SCHEDULES: an
-image leaves at the first exit of the schedule whose max softmax >= threshold, else at the last exit;
-cost is cumulative (macs.depth_schedule). For every multi-exit run (rloop, wloop, depth) the full
-curve over thresholds 0.00, 0.01, ..., 1.00, 1.01 (VAL acc, TEST acc, VAL and TEST mean rel MACs) is
-written to {tag}_curve.csv. Default VAL targets: 95.5, 95.81, 96.0, 96.5.
+Files written to --out:
+  logits/{tag}_{pass}_{split}.npy (float16) and logits/labels_{split}.npy
+  {tag}_sweep.csv     multi-exit modes: one row per threshold of GRID, for every chain or schedule
+  {tag}_curve.csv     multi-exit modes: the same columns for the thresholds 0.00, 0.01, ..., 1.00, 1.01
+                      (VAL and TEST accuracy, mean relative MACs, exit counts)
+  {tag}_chosen.csv    the chosen rows for --targets (default 95.5, 95.81, 96.0, 96.5) and --val-match
+  {tag}_eval.json     accuracy per pass, MAC counts and the chosen rows
 
-Resolution loop. mrloop checkpoints save logits at every trained low resolution and at 224
-(logits/{tag}_r{res}_{split}.npy). Exit chains (model_resolution_loop.chains): every r -> 224, and 160 -> 192 -> 224
-when the run was trained on 160 and 192. An image leaves at the first pass of the chain whose max softmax
->= threshold, else at 224; cost is cumulative (macs.mrloop_chain: all earlier passes plus one head per
-exit check). Per chain: full curve in {tag}_curve.csv (column "loop"), GRID sweep in {tag}_sweep.csv,
-chosen rows for --targets and, with --val-match X, the cheapest GRID threshold whose VAL accuracy is
->= X. Thresholds are chosen from VAL logits only (mr_select never receives TEST logits); TEST is then
-reported at the chosen threshold.
+single: one row per target (all images, one pass).
 
-Token merging and timm models. merge and timm-single checkpoints are one-pass models and are reported like single
-(one row per target). MACs: merge from macs.merge (per-block token counts); timm-single from
-macs.flop_macs (FlopCounterMode) on the reparameterised model.
+rloop: pass 1 at r1, pass 2 at r2. An image that takes pass 2 pays pass 1 + pass 2 MACs.
 
-MoE loop. moeloop checkpoints save logits at every exit step (logits/{tag}_exit{n}_{split}.npy)
-with soft mixing or the arg-max expert (--moe-mix: ckpt = as trained with/without --moe-hard, soft,
-hard). Schedules (model_moe_loop.moe_schedules): all exits, and each (e, 12). Per schedule: full curve
-({tag}_curve.csv, column "schedule"), GRID sweep, chosen rows for --targets and --val-match X, all
-thresholds chosen on VAL only (mr_select); cost cumulative (macs.moeloop_schedule: patch embed + steps
-up to the exit, with mixing cost unless hard, + one head per exit check).
+wloop: evaluated as rloop. Pass 1 is the narrow slice. Pass 2 is the full width.
 
-Shared loops. recloop checkpoints save logits at every exit (logits/{tag}_rec{k}_{split}.npy) and
-the final output ({tag}_final_{split}.npy); blockloop checkpoints at every loop count
-({tag}_loop{p}_{split}.npy; without --bl-exit only loop L). per_pass gives the accuracy of every output
-alone (cost: macs.recloop_alone / blockloop_alone). Schedules (model_shared_loops.schedules): all outputs, and
-each (output, final). Per schedule: full curve ({tag}_curve.csv, column "schedule"), GRID sweep, chosen
-rows for --targets and --val-match X, thresholds chosen on VAL only (mr_select); cost cumulative
-(macs.recloop_schedule, macs.blockloop_schedule: every check pays its exit head, and for blockloop the
-tail blocks and head each time they run).
+depth: logits at exits 6, 8, 10 and 12 (logits/{tag}_exit{n}_{split}.npy). One sweep per exit
+schedule in model_depth_exit.SCHEDULES. Cost: macs.depth_schedule.
 
-Multi-resolution timm model. timm-mr checkpoints are evaluated by model_multires.eval_timm_mr: logits at every
-trained resolution and 224, chains as mrloop, thresholds on VAL only, --val-match, per-pass MACs from
-macs.flop_macs on the reparameterised copy at that resolution, cumulative chain cost. --bn-recal adds a
-second report ({tag}_bnrecal_*) with BN statistics re-estimated per resolution from --bn-recal-n
-TRAINING images before reparameterisation (fused weights then differ per resolution).
+mrloop: logits at every trained low resolution and at 224 (logits/{tag}_r{res}_{split}.npy).
+Exit chains (model_resolution_loop.chains): every r -> 224, and 160 -> 192 -> 224 when the run was
+trained on 160 and 192. Cost: macs.mrloop_chain (all passes so far plus one head per exit check).
+The curve file has the column "loop". --val-match X adds one chosen row per chain: the cheapest
+GRID threshold whose VAL accuracy is >= X.
+
+merge and timm-single: one-pass models, reported as single. The MACs of merge come from macs.merge
+(token counts per block). The MACs of timm-single come from macs.flop_macs (FlopCounterMode) on the
+reparameterised model.
+
+moeloop: logits at every exit step (logits/{tag}_exit{n}_{split}.npy). --moe-mix selects the
+mixing: ckpt (as trained, with or without --moe-hard), soft or hard. Schedules
+(model_moe_loop.moe_schedules): all exits, and each (e, 12). The curve file has the column
+"schedule". --val-match X works as in mrloop. Cost: macs.moeloop_schedule (patch embed, the steps
+up to the exit with the mixing cost unless hard, and one head per exit check).
+
+recloop: logits at every exit (logits/{tag}_rec{k}_{split}.npy) and at the final output
+({tag}_final_{split}.npy).
+blockloop: logits at every loop count ({tag}_loop{p}_{split}.npy). Without --bl-exit only loop L
+is saved.
+Both: per_pass gives the accuracy of every output alone (cost: macs.recloop_alone and
+macs.blockloop_alone). Schedules (model_shared_loops.schedules): all outputs, and each
+(output, final). The curve file has the column "schedule". --val-match X works as in mrloop.
+Cost: macs.recloop_schedule and macs.blockloop_schedule. Every check pays its exit head. In
+blockloop every check also pays the tail blocks and the head.
+
+timm-mr: evaluated by model_multires.eval_timm_mr. Logits at every trained resolution and at 224.
+Chains and --val-match work as in mrloop. The MACs per pass come from macs.flop_macs on the
+reparameterised copy at that resolution. The chain cost is cumulative. --bn-recal adds a second
+report ({tag}_bnrecal_*). For this report the BN statistics are estimated again per resolution from
+--bn-recal-n TRAINING images before reparameterisation. The fused weights then differ per
+resolution.
 """
 import argparse
 import csv
@@ -66,7 +76,7 @@ import macs as M
 from model_depth_exit import EVAL_EXITS, SCHEDULES
 from model_resolution_loop import chains as mr_chains
 from model_moe_loop import moe_schedules
-import model_shared_loops as H7
+import model_shared_loops as shared_loops
 from model_shared_loops import SHARED_LOOP_MODES
 from train import DEFAULT_DATA, MultiRes, SyntheticMultiRes, autocast, build_student, eval_res, tilde
 from train import parser as train_parser
@@ -129,8 +139,9 @@ def curve_rows(logits, labels, keys, cum_costs, splits, grid=None, extra=None):
 
 
 def mr_select(val_logits, val_labels, keys, cum_costs, target, grid=None):
-    """VAL only: cheapest threshold (lowest VAL mean MACs, ties: higher VAL acc, then the earlier grid
-    value) whose VAL top-1 >= target. Returns the VAL row, or None if the target is not reached."""
+    """VAL only: the cheapest threshold whose VAL top-1 >= target. Cheapest means lowest VAL mean MACs.
+    Ties go to the higher VAL accuracy, then to the earlier grid value. Returns the VAL row, or None if
+    the target is not reached."""
     rows = curve_rows({"val": val_logits}, {"val": val_labels}, keys, cum_costs, ["val"],
                       grid=GRID if grid is None else grid)
     ok = [r for r in rows if r["val_top1"] >= target]
@@ -210,18 +221,19 @@ def main(argv=None):
     p.add_argument("--targets", type=float, nargs="+", default=TARGETS)
     p.add_argument("--batch", type=int, default=128)
     p.add_argument("--workers", type=int, default=6)
-    p.add_argument("--seed", type=int, default=0, help="random-select generator seed")
+    p.add_argument("--seed", type=int, default=0, help="seed of the random token selection (rloop, --select random)")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--synthetic", type=int, default=0, help="tests only")
     p.add_argument("--val-match", type=float,
-                   help="mrloop/moeloop: extra chosen row per chain or schedule, cheapest VAL threshold "
-                        "with VAL top-1 >= X")
+                   help="extra chosen row per chain or schedule: cheapest validation threshold with "
+                        "validation top-1 >= X. Modes: mrloop, moeloop, timm-mr, "
+                        "recloop and blockloop")
     p.add_argument("--moe-mix", choices=["ckpt", "soft", "hard"], default="ckpt",
-                   help="moeloop: expert mixing at evaluation (ckpt = the run's --moe-hard setting)")
+                   help="moeloop: expert mixing at evaluation (ckpt = the --moe-hard setting of the run)")
     p.add_argument("--bn-recal", action="store_true",
-                   help="timm-mr: also report with BN statistics re-estimated per resolution from TRAINING images "
-                        "(tag_bnrecal); the fused weights then differ per resolution")
+                   help="timm-mr: add a second report (tag suffix _bnrecal) with BN statistics estimated again per "
+                        "resolution from TRAINING images. The fused weights then differ per resolution")
     p.add_argument("--bn-recal-n", type=int, default=2000, help="timm-mr --bn-recal: training images used")
     p.add_argument("--bn-recal-seed", type=int, default=0, help="timm-mr --bn-recal: seed of the subset draw")
     e = p.parse_args(argv)
@@ -229,7 +241,7 @@ def main(argv=None):
     a = load_args(ck)
     if e.bn_recal and a.mode != "timm-mr":
         raise SystemExit("--bn-recal is implemented for timm-mr checkpoints only")
-    if a.mode == "timm-mr":  # model_multires.eval_timm_mr
+    if a.mode == "timm-mr":
         from model_multires import eval_timm_mr
         return eval_timm_mr(e, ck, a)
     if e.val_match is not None and a.mode not in ("mrloop", "moeloop") + SHARED_LOOP_MODES:
@@ -237,7 +249,7 @@ def main(argv=None):
     device = torch.device(e.device)
     amp = bool(e.amp and device.type == "cuda")
     if a.mode == "timm-single":
-        a.timm_pretrained = False  # weights come from the checkpoint; never download here
+        a.timm_pretrained = False  # The weights come from the checkpoint. Nothing is downloaded here.
     model = build_student(a)
     model.load_state_dict(ck["model"], strict=True)
     model = model.to(device).eval()
@@ -278,7 +290,7 @@ def main(argv=None):
               "params_unique": int(sum(q.numel() for q in model.parameters()))}
         c1 = c2 = None
     elif a.mode in SHARED_LOOP_MODES:
-        mc = H7.macs_info(model, a.res)
+        mc = shared_loops.macs_info(model, a.res)
         c1 = c2 = None
     else:
         c1 = c2 = M.single(d, a.res)
@@ -378,7 +390,7 @@ def main(argv=None):
         if e.val_match is not None:
             summary["val_match"] = e.val_match
         curve = []
-        for s in H7.schedules(model.exit_names):
+        for s in shared_loops.schedules(model.exit_names):
             sname = "/".join(s)
             keys, cc = list(s), mc["schedules"][sname]
             ext = {"schedule": sname}

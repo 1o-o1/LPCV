@@ -1,0 +1,410 @@
+{
+ "tag": "vit_tiny_resolution_loop_160_176_192_224_seed1",
+ "ckpt": "runs/vit_tiny_resolution_loop_160_176_192_224_seed1/best.pt",
+ "mode": "mrloop",
+ "arch": "vit_tiny_patch16_224",
+ "train_args": {
+  "mode": "mrloop",
+  "arch": "vit_tiny_patch16_224",
+  "init": "init/vit_tiny_finetuned.pt",
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "teacher/vit_b16_finetuned.pt",
+  "out": "runs/vit_tiny_resolution_loop_160_176_192_224_seed1",
+  "data_root": "data/resisc45",
+  "res": 224,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "mr_res": [
+   160,
+   176,
+   192
+  ],
+  "mr_self_kd": true,
+  "mr_self_kd_weight": 1.0,
+  "epochs": 10,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 5e-05,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 1,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 8,
+ "macs": {
+  "pass_alone": {
+   "r160": 597910464,
+   "r176": 734063040,
+   "r192": 887845824,
+   "r224": 1253499840
+  },
+  "chains": {
+   "160/224": [
+    597910464,
+    1851410304
+   ],
+   "176/224": [
+    734063040,
+    1987562880
+   ],
+   "192/224": [
+    887845824,
+    2141345664
+   ],
+   "160/192/224": [
+    597910464,
+    1485756288,
+    2739256128
+   ]
+  }
+ },
+ "ref_macs_vit_b_224": 17563094784,
+ "macs_formula": "MAC counts (analytic formula for plain ViTs).\n\nN = (r/16)^2 + 1 tokens (pass 2: N = kept + 1); per block 12*N*d^2 + 2*N^2*d; 12 blocks;\nplus patch embed (r/16)^2*768*d over the full grid, plus head d*45.\nPass 2 additionally counts the carry Linears: cls d^2, patch kept*d^2 (biases ignored, as elsewhere).\nPass-2 cost is cumulative: it always includes the pass-1 cost.\nLayerNorm, softmax, GELU, biases, pos-embed resampling and bilinear upsampling are ignored.\nMRLoop (one weight set, resolution chain r_0 < ... < 224): leaving after pass j pays sum over i <= j of [patch embed + 12 blocks at r_i] + (j+1) heads, i.e. the running sum of single(d, r_i).",
+ "per_pass": {
+  "r160": {
+   "val": {
+    "correct": 5998,
+    "n": 6300,
+    "top1": 95.2063492063492,
+    "rel_macs": 0.03404357098526264
+   },
+   "test": {
+    "correct": 5957,
+    "n": 6300,
+    "top1": 94.55555555555556,
+    "rel_macs": 0.03404357098526264
+   }
+  },
+  "r176": {
+   "val": {
+    "correct": 6020,
+    "n": 6300,
+    "top1": 95.55555555555556,
+    "rel_macs": 0.041795768287302776
+   },
+   "test": {
+    "correct": 5972,
+    "n": 6300,
+    "top1": 94.7936507936508,
+    "rel_macs": 0.041795768287302776
+   }
+  },
+  "r192": {
+   "val": {
+    "correct": 6053,
+    "n": 6300,
+    "top1": 96.07936507936508,
+    "rel_macs": 0.050551786853011156
+   },
+   "test": {
+    "correct": 6017,
+    "n": 6300,
+    "top1": 95.5079365079365,
+    "rel_macs": 0.050551786853011156
+   }
+  },
+  "r224": {
+   "val": {
+    "correct": 6071,
+    "n": 6300,
+    "top1": 96.36507936507937,
+    "rel_macs": 0.07137123926142788
+   },
+   "test": {
+    "correct": 6028,
+    "n": 6300,
+    "top1": 95.68253968253968,
+    "rel_macs": 0.07137123926142788
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "loop": "160/224",
+   "threshold": 0.37,
+   "val_top1": 95.5238,
+   "val_mean_rel_macs": 0.03487,
+   "val_correct": 6018,
+   "val_n": 6300,
+   "val_exit_counts": "6227/73",
+   "test_top1": 94.7937,
+   "test_mean_rel_macs": 0.03504,
+   "test_correct": 5972,
+   "test_n": 6300,
+   "test_exit_counts": "6212/88"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "160/224",
+   "threshold": 0.57,
+   "val_top1": 95.8254,
+   "val_mean_rel_macs": 0.03727,
+   "val_correct": 6037,
+   "val_n": 6300,
+   "val_exit_counts": "6015/285",
+   "test_top1": 95.2063,
+   "test_mean_rel_macs": 0.03767,
+   "test_correct": 5998,
+   "test_n": 6300,
+   "test_exit_counts": "5980/320"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "160/224",
+   "threshold": 0.63,
+   "val_top1": 96.0317,
+   "val_mean_rel_macs": 0.03821,
+   "val_correct": 6050,
+   "val_n": 6300,
+   "val_exit_counts": "5932/368",
+   "test_top1": 95.4444,
+   "test_mean_rel_macs": 0.03873,
+   "test_correct": 6013,
+   "test_n": 6300,
+   "test_exit_counts": "5886/414"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "160/224",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.3175,
+   "loop": "160/224",
+   "threshold": 0.8,
+   "val_top1": 96.3175,
+   "val_mean_rel_macs": 0.04254,
+   "val_correct": 6068,
+   "val_n": 6300,
+   "val_exit_counts": "5550/750",
+   "test_top1": 95.6667,
+   "test_mean_rel_macs": 0.04324,
+   "test_correct": 6027,
+   "test_n": 6300,
+   "test_exit_counts": "5488/812",
+   "note": "val-match 96.3175: cheapest val threshold with val >= 96.3175"
+  },
+  {
+   "target_val_top1": 95.5,
+   "loop": "176/224",
+   "threshold": 0.0,
+   "val_top1": 95.5556,
+   "val_mean_rel_macs": 0.0418,
+   "val_correct": 6020,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 94.7937,
+   "test_mean_rel_macs": 0.0418,
+   "test_correct": 5972,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "176/224",
+   "threshold": 0.46,
+   "val_top1": 95.8413,
+   "val_mean_rel_macs": 0.04335,
+   "val_correct": 6038,
+   "val_n": 6300,
+   "val_exit_counts": "6163/137",
+   "test_top1": 95.4444,
+   "test_mean_rel_macs": 0.0438,
+   "test_correct": 6013,
+   "test_n": 6300,
+   "test_exit_counts": "6123/177"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "176/224",
+   "threshold": 0.58,
+   "val_top1": 96.0317,
+   "val_mean_rel_macs": 0.04482,
+   "val_correct": 6050,
+   "val_n": 6300,
+   "val_exit_counts": "6033/267",
+   "test_top1": 95.5397,
+   "test_mean_rel_macs": 0.04548,
+   "test_correct": 6019,
+   "test_n": 6300,
+   "test_exit_counts": "5975/325"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "176/224",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.3175,
+   "loop": "176/224",
+   "threshold": 0.77,
+   "val_top1": 96.3175,
+   "val_mean_rel_macs": 0.04865,
+   "val_correct": 6068,
+   "val_n": 6300,
+   "val_exit_counts": "5695/605",
+   "test_top1": 95.6508,
+   "test_mean_rel_macs": 0.04894,
+   "test_correct": 6026,
+   "test_n": 6300,
+   "test_exit_counts": "5669/631",
+   "note": "val-match 96.3175: cheapest val threshold with val >= 96.3175"
+  },
+  {
+   "target_val_top1": 95.5,
+   "loop": "192/224",
+   "threshold": 0.0,
+   "val_top1": 96.0794,
+   "val_mean_rel_macs": 0.05055,
+   "val_correct": 6053,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.5079,
+   "test_mean_rel_macs": 0.05055,
+   "test_correct": 6017,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "192/224",
+   "threshold": 0.0,
+   "val_top1": 96.0794,
+   "val_mean_rel_macs": 0.05055,
+   "val_correct": 6053,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.5079,
+   "test_mean_rel_macs": 0.05055,
+   "test_correct": 6017,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "192/224",
+   "threshold": 0.0,
+   "val_top1": 96.0794,
+   "val_mean_rel_macs": 0.05055,
+   "val_correct": 6053,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.5079,
+   "test_mean_rel_macs": 0.05055,
+   "test_correct": 6017,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "192/224",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.3175,
+   "loop": "192/224",
+   "threshold": 0.56,
+   "val_top1": 96.3175,
+   "val_mean_rel_macs": 0.05301,
+   "val_correct": 6068,
+   "val_n": 6300,
+   "val_exit_counts": "6083/217",
+   "test_top1": 95.6508,
+   "test_mean_rel_macs": 0.05343,
+   "test_correct": 6026,
+   "test_n": 6300,
+   "test_exit_counts": "6046/254",
+   "note": "val-match 96.3175: cheapest val threshold with val >= 96.3175"
+  },
+  {
+   "target_val_top1": 95.5,
+   "loop": "160/192/224",
+   "threshold": 0.36,
+   "val_top1": 95.5079,
+   "val_mean_rel_macs": 0.03477,
+   "val_correct": 6017,
+   "val_n": 6300,
+   "val_exit_counts": "6235/47/18",
+   "test_top1": 94.8254,
+   "test_mean_rel_macs": 0.03502,
+   "test_correct": 5974,
+   "test_n": 6300,
+   "test_exit_counts": "6216/57/27"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "160/192/224",
+   "threshold": 0.58,
+   "val_top1": 95.8889,
+   "val_mean_rel_macs": 0.038,
+   "val_correct": 6041,
+   "val_n": 6300,
+   "val_exit_counts": "5993/175/132",
+   "test_top1": 95.254,
+   "test_mean_rel_macs": 0.03864,
+   "test_correct": 6001,
+   "test_n": 6300,
+   "test_exit_counts": "5968/161/171"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "160/192/224",
+   "threshold": 0.61,
+   "val_top1": 96.0,
+   "val_mean_rel_macs": 0.03853,
+   "val_correct": 6048,
+   "val_n": 6300,
+   "val_exit_counts": "5955/193/152",
+   "test_top1": 95.3492,
+   "test_mean_rel_macs": 0.03931,
+   "test_correct": 6007,
+   "test_n": 6300,
+   "test_exit_counts": "5915/193/192"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "160/192/224",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.3175,
+   "loop": "160/192/224",
+   "threshold": 0.73,
+   "val_top1": 96.3175,
+   "val_mean_rel_macs": 0.04204,
+   "val_correct": 6068,
+   "val_n": 6300,
+   "val_exit_counts": "5744/244/312",
+   "test_top1": 95.6984,
+   "test_mean_rel_macs": 0.04274,
+   "test_correct": 6029,
+   "test_n": 6300,
+   "test_exit_counts": "5715/232/353",
+   "note": "val-match 96.3175: cheapest val threshold with val >= 96.3175"
+  }
+ ],
+ "val_match": 96.3175
+}

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Host side: three separate container sessions of run_session_new_recipe.sh, 5 minutes apart. Start detached:
+#   (setsid nohup bash run_all_sessions_new_recipe.sh > run_all_sessions_new_recipe.log 2>&1 &)
+# CONTAINER_DIR is the folder of these scripts inside the container (default /workspace/jetson).
+cd "$(dirname "$0")" || exit 1
+D=${CONTAINER_DIR:-/workspace/jetson}
+state() { echo "$(date +%F_%T) $1 users=$(who | wc -l) containers=$(docker ps -q | wc -l) load=$(cut -d' ' -f1-3 /proc/loadavg) mem_avail_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)" >> host_state_new_recipe.log; }
+printf 'cd %s && RESULTS_DIR=results_new_recipe_s1 bash run_session_new_recipe.sh\nexit\n' "$D" > c1.cmd
+printf 'cd %s && RESULTS_DIR=results_new_recipe_s2 SKIP_EVAL=1 bash run_session_new_recipe.sh\nexit\n' "$D" > c2.cmd
+printf 'cd %s && RESULTS_DIR=results_new_recipe_s3 SKIP_EVAL=1 bash run_session_new_recipe.sh\nexit\n' "$D" > c3.cmd
+for n in 1 2 3; do
+  state pre_s$n
+  script -qfc lpcv /dev/null < c$n.cmd > c${n}_host.log 2>&1
+  state post_s$n
+  [ $n -lt 3 ] && sleep 300
+done
+echo HOST_ALL_DONE >> host_state_new_recipe.log

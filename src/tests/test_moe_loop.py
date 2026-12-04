@@ -1,6 +1,8 @@
-"""MoE-loop tests: moeloop mode (model_moe_loop.py), its MACs, training/eval dry runs, export and latency smoke,
-plus the --lr option of single mode and the --res option of timm-single. CPU, random weights standing in for the checkpoint, no
-downloads. Run: python -B tests/test_moe_loop.py. Outputs go to tests/_moe_loop/ (overwritten per run).
+"""CPU tests of the MoE loop (--mode moeloop): model, MAC counts, dry runs, export and latency. Also tests
+the --lr option and the --res option of timm-single. Random weights replace the checkpoint. No downloads.
+
+Run: python -B tests/test_moe_loop.py
+Outputs go to tests/_moe_loop/ and are overwritten per run.
 """
 import json
 import math
@@ -108,7 +110,7 @@ def _randomise_router(m, seed=3, scale=1.0):
 
 # ------------------------------------------------------------------ equality with the plain ViT
 @torch.no_grad()
-def test_m1_k12_a12_equals_plain_timm_and_every_exit():
+def test_k12_a12_equals_plain_timm_and_every_exit():
     v = _src(0)
     x = _x(3, seed=1)
     ref = v(x)
@@ -133,7 +135,7 @@ def test_m1_k12_a12_equals_plain_timm_and_every_exit():
     print(f"  max |moeloop - plain timm ViT-Ti| {({k: '%.2e' % e for k, e in errs.items()})}; "
           f"plain logits max |.| {ref.abs().max().item():.2f}")
     assert max(errs.values()) < 1e-4, errs
-    # build_student path (the train student) gives the same structure and the step-12 exit
+    # the model from train.build_student gives the same structure and the step-12 exit
     a = TR.parser().parse_args(["--mode", "moeloop", "--arch", TI, "--out", "u", "--synthetic", "2"])
     s = TR.build_student(a)
     s.init_from_vit(v)
@@ -142,14 +144,14 @@ def test_m1_k12_a12_equals_plain_timm_and_every_exit():
 
 # ------------------------------------------------------------------ mixing
 @torch.no_grad()
-def test_m2_soft_mixing_equals_slow_per_sample_loop():
+def test_soft_mixing_equals_slow_per_sample_loop():
     for k, a, exits in ((4, 3, [6, 9, 12]), (12, 12, [12]), (5, 2, [3, 12])):
         m = _moe(k, a, exits, src=_src(2))
         _randomise_router(m)
         x = _x(3, seed=4)
         fast, slow = m.exits(x), _slow(m, x, list(m.exit_steps), "soft")
         err = max((f - s).abs().max().item() for f, s in zip(fast, slow))
-        # the mixture is really per image: gate probabilities differ between the images
+        # the mixture is per image: gate probabilities differ between the images
         lg = m.gate_logits(0, m.embed(x)[:, 0] + m.attn[0](m.norm1[0](m.embed(x)))[:, 0])
         spread = (lg.softmax(-1).max(0).values - lg.softmax(-1).min(0).values).max().item()
         print(f"  K={k} A={a} exits {exits}: max |batched mix - per-sample explicit mix| {err:.2e}, "
@@ -158,7 +160,7 @@ def test_m2_soft_mixing_equals_slow_per_sample_loop():
 
 
 @torch.no_grad()
-def test_m3_hard_equals_argmax_expert():
+def test_hard_equals_argmax_expert():
     for k, a in ((4, 3), (12, 6)):
         m = _moe(k, a, [8, 12], src=_src(3))
         _randomise_router(m, seed=5, scale=2.0)
@@ -180,7 +182,7 @@ def test_m3_hard_equals_argmax_expert():
 
 # ------------------------------------------------------------------ initialisation
 @torch.no_grad()
-def test_m4_merged_initial_parameters():
+def test_merged_initial_parameters():
     v = _src(4)
     B = v.blocks
     for k, a in ((4, 3), (6, 2), (1, 1), (5, 4), (12, 1), (3, 12)):
@@ -231,7 +233,7 @@ def test_m4_merged_initial_parameters():
     assert all(torch.equal(p, q) for p, q in zip(m1.state_dict().values(), m2.state_dict().values()))
 
 
-def test_m5_attention_group_mapping():
+def test_attention_group_mapping():
     exp = {12: list(range(12)), 6: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5], 4: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3],
            3: [0] * 4 + [1] * 4 + [2] * 4, 2: [0] * 6 + [1] * 6, 1: [0] * 12}
     x = _x(1, seed=7)
@@ -248,7 +250,7 @@ def test_m5_attention_group_mapping():
     print(f"  step -> attention group, recorded by forward hooks: {exp}")
 
 
-def test_m6_gradients_reach_every_parameter():
+def test_gradients_reach_every_parameter():
     torch.manual_seed(0)
     teacher = create_vit(TI, C, dynamic=False).eval()
     for k, a, exits in ((4, 3, [6, 8, 10]), (12, 12, None), (1, 1, [6])):
@@ -286,7 +288,7 @@ def _hand_params(k, a, n_exits):
     return embed + attn + steps + experts + router + exits
 
 
-def test_m7_unique_parameter_count():
+def test_unique_parameter_count():
     plain = sum(p.numel() for p in create_vit(TI, C).parameters())
     rows = []
     for k, a in ((12, 12), (4, 1), (1, 1)):
@@ -312,7 +314,7 @@ def _hand_step(n, k, hard):
     return qkv + proj + att + mlp + mix + gate
 
 
-def test_m8_macs_hand_formula_flop_counter_and_exit_accounting():
+def test_macs_hand_formula_flop_counter_and_exit_accounting():
     for r in (160, 224):
         p = (r // 16) ** 2
         for k in (1, 4, 12):
@@ -360,7 +362,7 @@ def _common(out):
             "--max-steps", "2", "--device", "cpu", "--no-amp", "--teacher-arch", TI]
 
 
-def test_m9_dry_runs_and_eval():
+def test_dry_runs_and_eval():
     runs = {"moe_k4a3": ["--moe-k", "4", "--attn-groups", "3"],
             "moe_k4a3_ex": ["--moe-k", "4", "--attn-groups", "3", "--exit-steps", "6", "8", "10"],
             "moe_k12a12_hard_ex": ["--moe-hard", "--exit-steps", "8", "--moe-init", "first"]}
@@ -414,7 +416,7 @@ def test_m9_dry_runs_and_eval():
 
 
 @torch.no_grad()
-def test_m10_deploy_graph_equals_model():
+def test_deploy_graph_equals_model():
     from model_merge_and_timm import deploy
     errs = {}
     for hard in (False, True):
@@ -435,7 +437,7 @@ def test_m10_deploy_graph_equals_model():
     assert max(errs.values()) < 1e-5
 
 
-def test_m11_export_onnx_and_bench_latency():
+def test_export_onnx_and_bench_latency():
     try:
         import onnxruntime  # noqa: F401
         have_ort = True
@@ -461,7 +463,7 @@ def test_m11_export_onnx_and_bench_latency():
             assert c["passed"] is True, c
     # randomised router: the arg-max expert differs between inputs, so a traced graph that froze the
     # index would disagree with PyTorch on some of the 32 inputs
-    a = TR.parser().parse_args(["--mode", "moeloop", "--arch", TI, "--out", "~/lpcv/runs/moe_rand_router",
+    a = TR.parser().parse_args(["--mode", "moeloop", "--arch", TI, "--out", "runs/moe_rand_router",
                                 "--synthetic", "2", "--moe-k", "4", "--attn-groups", "3", "--moe-hard"])
     m = TR.build_student(a)
     _randomise_router(m, seed=11, scale=0.3)
@@ -501,7 +503,7 @@ def test_m11_export_onnx_and_bench_latency():
 
 
 # ------------------------------------------------------------------ --lr and --res options
-def test_l1_single_lr_and_timm_single_res():
+def test_single_lr_and_timm_single_res():
     for lr in ("1e-4", "2e-4"):
         out = OUT / f"single_lr{lr}"
         r = TR.main(["--mode", "single", "--res", "224", *_common(out), "--lr", lr])
@@ -510,7 +512,7 @@ def test_l1_single_lr_and_timm_single_res():
         assert r["steps"] == 2 and ck["args"]["lr"] == float(lr) and f'"lr": {float(lr)}' in log
     print("  single mode: --lr 1e-4 and 2e-4 recorded in args and log")
     for res in (160, 192):
-        out = OUT / f"ts_fastvit_r{res}"
+        out = OUT / f"timm_fastvit_r{res}"
         r = TR.main(["--mode", "timm-single", "--arch", "fastvit_t8", "--res", str(res), "--out", str(out),
                      "--synthetic", "8", "--batch", "4", "--eval-batch", "4", "--epochs", "1", "--max-steps", "2",
                      "--device", "cpu", "--no-amp", "--teacher-arch", TI, "--lr", "2e-4"])
@@ -523,7 +525,7 @@ def test_l1_single_lr_and_timm_single_res():
         print(f"  timm-single fastvit_t8 --res {res}: 2 steps, eval rel MACs {exp / M.REF:.5f}")
 
 
-def test_l2_lr_schedule_peak():
+def test_lr_schedule_peak():
     """The optimizer's lr after warmup equals --lr (one warmup step per epoch with 1 step/epoch)."""
     seen = []
     orig = torch.optim.lr_scheduler.LambdaLR.step

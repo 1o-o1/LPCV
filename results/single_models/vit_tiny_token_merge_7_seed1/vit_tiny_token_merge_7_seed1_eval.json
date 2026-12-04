@@ -1,0 +1,180 @@
+{
+ "tag": "vit_tiny_token_merge_7_seed1",
+ "ckpt": "runs/vit_tiny_token_merge_7_seed1/best.pt",
+ "mode": "merge",
+ "arch": "vit_tiny_patch16_224",
+ "train_args": {
+  "mode": "merge",
+  "arch": "vit_tiny_patch16_224",
+  "init": "init/vit_tiny_finetuned.pt",
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "teacher/vit_b16_finetuned.pt",
+  "out": "runs/vit_tiny_token_merge_7_seed1",
+  "data_root": "data/resisc45",
+  "res": 224,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "mr_res": [
+   160,
+   176,
+   192
+  ],
+  "mr_self_kd": false,
+  "mr_self_kd_weight": 1.0,
+  "merge_r": 7,
+  "merge_start": 0,
+  "timm_pretrained": false,
+  "epochs": 10,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 5e-05,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 1,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 9,
+ "macs": {
+  "single": 978599808,
+  "token_counts": [
+   [
+    197,
+    190
+   ],
+   [
+    190,
+    183
+   ],
+   [
+    183,
+    176
+   ],
+   [
+    176,
+    169
+   ],
+   [
+    169,
+    162
+   ],
+   [
+    162,
+    155
+   ],
+   [
+    155,
+    148
+   ],
+   [
+    148,
+    141
+   ],
+   [
+    141,
+    134
+   ],
+   [
+    134,
+    127
+   ],
+   [
+    127,
+    120
+   ],
+   [
+    120,
+    113
+   ]
+  ]
+ },
+ "ref_macs_vit_b_224": 17563094784,
+ "macs_formula": "MAC counts (analytic formula for plain ViTs).\n\nN = (r/16)^2 + 1 tokens (pass 2: N = kept + 1); per block 12*N*d^2 + 2*N^2*d; 12 blocks;\nplus patch embed (r/16)^2*768*d over the full grid, plus head d*45.\nPass 2 additionally counts the carry Linears: cls d^2, patch kept*d^2 (biases ignored, as elsewhere).\nPass-2 cost is cumulative: it always includes the pass-1 cost.\nLayerNorm, softmax, GELU, biases, pos-embed resampling and bilinear upsampling are ignored.\nToken merging (merge mode): per block 4*n_in*d^2 + 2*n_in^2*d + 8*n_out*d^2, n_in/n_out = tokens before/after the merge in that block, plus nA*nB*d for the key similarity in merging blocks. timm-single: torch FlopCounterMode on the reparameterised model in eval mode (1x3x224x224), MACs = FLOPs / 2.",
+ "per_pass": {
+  "pass1": {
+   "val": {
+    "correct": 6047,
+    "n": 6300,
+    "top1": 95.98412698412699,
+    "rel_macs": 0.0557190984866463
+   },
+   "test": {
+    "correct": 5997,
+    "n": 6300,
+    "top1": 95.19047619047619,
+    "rel_macs": 0.0557190984866463
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "threshold": null,
+   "reached_on_val": true,
+   "val_correct": 6047,
+   "val_n": 6300,
+   "val_top1": 95.98412698412699,
+   "val_mean_rel_macs": 0.0557190984866463,
+   "test_correct": 5997,
+   "test_n": 6300,
+   "test_top1": 95.19047619047619,
+   "test_mean_rel_macs": 0.0557190984866463
+  },
+  {
+   "target_val_top1": 95.81,
+   "threshold": null,
+   "reached_on_val": true,
+   "val_correct": 6047,
+   "val_n": 6300,
+   "val_top1": 95.98412698412699,
+   "val_mean_rel_macs": 0.0557190984866463,
+   "test_correct": 5997,
+   "test_n": 6300,
+   "test_top1": 95.19047619047619,
+   "test_mean_rel_macs": 0.0557190984866463
+  },
+  {
+   "target_val_top1": 96.0,
+   "threshold": null,
+   "reached_on_val": false,
+   "val_correct": 6047,
+   "val_n": 6300,
+   "val_top1": 95.98412698412699,
+   "val_mean_rel_macs": 0.0557190984866463,
+   "test_correct": 5997,
+   "test_n": 6300,
+   "test_top1": 95.19047619047619,
+   "test_mean_rel_macs": 0.0557190984866463
+  },
+  {
+   "target_val_top1": 96.5,
+   "threshold": null,
+   "reached_on_val": false,
+   "val_correct": 6047,
+   "val_n": 6300,
+   "val_top1": 95.98412698412699,
+   "val_mean_rel_macs": 0.0557190984866463,
+   "test_correct": 5997,
+   "test_n": 6300,
+   "test_top1": 95.19047619047619,
+   "test_mean_rel_macs": 0.0557190984866463
+  }
+ ]
+}

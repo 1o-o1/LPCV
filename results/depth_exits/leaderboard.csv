@@ -1,106 +1,106 @@
 run,seed,params,val_top1,test_top1,test_correct,test_total,rel_macs,exit_fraction,threshold,note
-casc_h1_t192_to_t224,0,11066202,95.7619,95.2381,6000,6300,0.05055,1.0,0.0,"non-shared cascade h1_t192 -> t224, cheapest val threshold for val >= 95.5"
-casc_h1_t192_to_t224,0,11066202,95.8254,95.381,6009,6300,0.05137,0.98857,0.36,"non-shared cascade h1_t192 -> t224, cheapest val threshold for val >= 95.81"
-casc_h1_t192_to_t224,0,11066202,96.0159,95.5397,6019,6300,0.05225,0.97619,0.46,"non-shared cascade h1_t192 -> t224, cheapest val threshold for val >= 96.0"
-casc_h1_t192_to_t224,0,11066202,,,,,,,,target val 96.5: not reached on val
-casc_h1_t192_to_t224,0,11066202,96.1587,95.619,6024,6300,0.12192,0.0,1.01,always t224 after h1_t192 (threshold 1.01)
-casc_h2_t176_s1_to_t224_s1,1,11066202,95.5079,95.2698,6002,6300,0.04274,0.98683,0.37,"non-shared cascade h2_t176_s1 -> t224_s1, cheapest val threshold for val >= 95.5"
-casc_h2_t176_s1_to_t224_s1,1,11066202,95.9048,95.3651,6008,6300,0.04416,0.96683,0.48,"non-shared cascade h2_t176_s1 -> t224_s1, cheapest val threshold for val >= 95.81"
-casc_h2_t176_s1_to_t224_s1,1,11066202,96.0317,95.4127,6011,6300,0.04433,0.96444,0.5,"non-shared cascade h2_t176_s1 -> t224_s1, cheapest val threshold for val >= 96.0"
-casc_h2_t176_s1_to_t224_s1,1,11066202,,,,,,,,target val 96.5: not reached on val
-casc_h2_t176_s1_to_t224_s1,1,11066202,96.3175,95.5238,6018,6300,0.11317,0.0,1.01,always t224_s1 after h2_t176_s1 (threshold 1.01)
-casc_h2_t176_s2_to_t224_s2,2,11066202,95.7302,94.7778,5971,6300,0.0418,1.0,0.0,"non-shared cascade h2_t176_s2 -> t224_s2, cheapest val threshold for val >= 95.5"
-casc_h2_t176_s2_to_t224_s2,2,11066202,95.8413,95.0317,5987,6300,0.04241,0.99143,0.32,"non-shared cascade h2_t176_s2 -> t224_s2, cheapest val threshold for val >= 95.81"
-casc_h2_t176_s2_to_t224_s2,2,11066202,96.0159,95.6349,6025,6300,0.04518,0.95254,0.57,"non-shared cascade h2_t176_s2 -> t224_s2, cheapest val threshold for val >= 96.0"
-casc_h2_t176_s2_to_t224_s2,2,11066202,,,,,,,,target val 96.5: not reached on val
-casc_h2_t176_s2_to_t224_s2,2,11066202,96.381,95.8571,6039,6300,0.11317,0.0,1.01,always t224_s2 after h2_t176_s2 (threshold 1.01)
-casc_h2_t176_to_t224,0,11066202,95.619,94.8889,5978,6300,0.0418,1.0,0.0,"non-shared cascade h2_t176 -> t224, cheapest val threshold for val >= 95.5"
-casc_h2_t176_to_t224,0,11066202,95.8413,95.1587,5995,6300,0.04289,0.9846,0.38,"non-shared cascade h2_t176 -> t224, cheapest val threshold for val >= 95.81"
-casc_h2_t176_to_t224,0,11066202,96.0476,95.3651,6008,6300,0.04361,0.9746,0.44,"non-shared cascade h2_t176 -> t224, cheapest val threshold for val >= 96.0"
-casc_h2_t176_to_t224,0,11066202,,,,,,,,target val 96.5: not reached on val
-casc_h2_t176_to_t224,0,11066202,96.1587,95.619,6024,6300,0.11317,0.0,1.01,always t224 after h2_t176 (threshold 1.01)
-casc_t224_to_s224,0,27216090,96.1587,95.619,6024,6300,0.07137,1.0,0.0,"non-shared cascade t224 -> s224, cheapest val threshold for val >= 95.5"
-casc_t224_to_s224,0,27216090,96.1587,95.619,6024,6300,0.07137,1.0,0.0,"non-shared cascade t224 -> s224, cheapest val threshold for val >= 95.81"
-casc_t224_to_s224,0,27216090,96.1587,95.619,6024,6300,0.07137,1.0,0.0,"non-shared cascade t224 -> s224, cheapest val threshold for val >= 96.0"
-casc_t224_to_s224,0,27216090,96.5079,95.6825,6028,6300,0.07515,0.98556,0.4,"non-shared cascade t224 -> s224, cheapest val threshold for val >= 96.5"
-casc_t224_to_s224,0,27216090,96.9524,96.0794,6053,6300,0.3332,0.0,1.01,always s224 after t224 (threshold 1.01)
-h1_t192,0,5533101,95.7619,95.2381,6000,6300,0.05055,,,single pass vit_tiny_patch16_224 at 192
-h2_t176,0,5533101,95.619,94.8889,5978,6300,0.0418,,,single pass vit_tiny_patch16_224 at 176
-h2_t176_s1,1,5533101,95.4921,94.9683,5983,6300,0.0418,,,single pass vit_tiny_patch16_224 at 176
-h2_t176_s2,2,5533101,95.7302,94.7778,5971,6300,0.0418,,,single pass vit_tiny_patch16_224 at 176
-h3_tdepth,0,5533101,91.4444,90.9048,5727,6300,0.03651,,,depth exit6 only (all images)
-h3_tdepth,0,5533101,94.1746,93.3016,5878,6300,0.04813,,,depth exit8 only (all images)
-h3_tdepth,0,5533101,95.0317,94.7302,5968,6300,0.05975,,,depth exit10 only (all images)
-h3_tdepth,0,5533101,95.7302,95.0794,5990,6300,0.07137,,,depth exit12 only (all images)
-h3_tdepth,0,5533101,95.5238,94.746,5969,6300,0.05053,0.89651,0.51,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
-h3_tdepth,0,5533101,,,,,,,,"schedule 8/12, target val 95.81: not reached on val"
-h3_tdepth,0,5533101,,,,,,,,"schedule 8/12, target val 96.0: not reached on val"
-h3_tdepth,0,5533101,,,,,,,,"schedule 8/12, target val 96.5: not reached on val"
-h3_tdepth,0,5533101,95.5079,94.7619,5970,6300,0.04553,0.74111,0.62,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
-h3_tdepth,0,5533101,,,,,,,,"schedule 6/12, target val 95.81: not reached on val"
-h3_tdepth,0,5533101,,,,,,,,"schedule 6/12, target val 96.0: not reached on val"
-h3_tdepth,0,5533101,,,,,,,,"schedule 6/12, target val 96.5: not reached on val"
-h3_tdepth,0,5533101,95.5238,94.746,5969,6300,0.04242,0.9146,0.64,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
-h3_tdepth,0,5533101,,,,,,,,"schedule 6/8/10/12, target val 95.81: not reached on val"
-h3_tdepth,0,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.0: not reached on val"
-h3_tdepth,0,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.5: not reached on val"
-h3_tdepth_s1,1,5533101,91.2857,90.4603,5699,6300,0.03651,,,depth exit6 only (all images)
-h3_tdepth_s1,1,5533101,94.127,93.2222,5873,6300,0.04813,,,depth exit8 only (all images)
-h3_tdepth_s1,1,5533101,95.3333,94.8095,5973,6300,0.05975,,,depth exit10 only (all images)
-h3_tdepth_s1,1,5533101,95.6349,95.127,5993,6300,0.07137,,,depth exit12 only (all images)
-h3_tdepth_s1,1,5533101,95.5397,94.7778,5971,6300,0.05032,0.90571,0.49,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 8/12, target val 95.81: not reached on val"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 8/12, target val 96.0: not reached on val"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 8/12, target val 96.5: not reached on val"
-h3_tdepth_s1,1,5533101,95.5238,94.9524,5982,6300,0.04625,0.72063,0.64,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 6/12, target val 95.81: not reached on val"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 6/12, target val 96.0: not reached on val"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 6/12, target val 96.5: not reached on val"
-h3_tdepth_s1,1,5533101,95.5556,94.9683,5983,6300,0.04263,0.91333,0.65,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 6/8/10/12, target val 95.81: not reached on val"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.0: not reached on val"
-h3_tdepth_s1,1,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.5: not reached on val"
-h3_tdepth_s2,2,5533101,91.7143,90.9048,5727,6300,0.03651,,,depth exit6 only (all images)
-h3_tdepth_s2,2,5533101,94.0159,93.0952,5865,6300,0.04813,,,depth exit8 only (all images)
-h3_tdepth_s2,2,5533101,95.3492,94.8889,5978,6300,0.05975,,,depth exit10 only (all images)
-h3_tdepth_s2,2,5533101,95.7302,95.1746,5996,6300,0.07137,,,depth exit12 only (all images)
-h3_tdepth_s2,2,5533101,95.5397,94.9683,5983,6300,0.05079,0.8854,0.53,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 8/12, target val 95.81: not reached on val"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 8/12, target val 96.0: not reached on val"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 8/12, target val 96.5: not reached on val"
-h3_tdepth_s2,2,5533101,95.5238,94.9048,5979,6300,0.04504,0.75524,0.61,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 6/12, target val 95.81: not reached on val"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 6/12, target val 96.0: not reached on val"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 6/12, target val 96.5: not reached on val"
-h3_tdepth_s2,2,5533101,95.5238,95.0,5985,6300,0.04256,0.9154,0.65,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 6/8/10/12, target val 95.81: not reached on val"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.0: not reached on val"
-h3_tdepth_s2,2,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.5: not reached on val"
-h4_sdepth,0,21682989,93.2222,92.1587,5806,6300,0.13256,,,depth exit6 only (all images)
-h4_sdepth,0,21682989,95.9841,95.0476,5988,6300,0.17565,,,depth exit8 only (all images)
-h4_sdepth,0,21682989,96.4603,95.9841,6047,6300,0.21874,,,depth exit10 only (all images)
-h4_sdepth,0,21682989,96.8571,96.2698,6065,6300,0.26183,,,depth exit12 only (all images)
-h4_sdepth,0,21682989,95.9841,95.0476,5988,6300,0.17565,1.0,0.0,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
-h4_sdepth,0,21682989,95.9841,95.0476,5988,6300,0.17565,1.0,0.0,"depth schedule 8/12, cheapest val threshold for val >= 95.81"
-h4_sdepth,0,21682989,96.1587,95.4762,6015,6300,0.17733,0.98048,0.3,"depth schedule 8/12, cheapest val threshold for val >= 96.0"
-h4_sdepth,0,21682989,96.5238,95.8571,6039,6300,0.17975,0.95238,0.42,"depth schedule 8/12, cheapest val threshold for val >= 96.5"
-h4_sdepth,0,21682989,95.5873,94.8889,5978,6300,0.14526,0.90175,0.45,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
-h4_sdepth,0,21682989,95.8889,95.1746,5996,6300,0.14791,0.88127,0.49,"depth schedule 6/12, cheapest val threshold for val >= 95.81"
-h4_sdepth,0,21682989,96.1429,95.4127,6011,6300,0.14971,0.8673,0.52,"depth schedule 6/12, cheapest val threshold for val >= 96.0"
-h4_sdepth,0,21682989,96.5238,95.746,6032,6300,0.154,0.83413,0.58,"depth schedule 6/12, cheapest val threshold for val >= 96.5"
-h4_sdepth,0,21682989,95.5238,94.8413,5975,6300,0.13936,0.98159,0.45,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
-h4_sdepth,0,21682989,95.8413,95.3333,6006,6300,0.1417,0.97413,0.51,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.81"
-h4_sdepth,0,21682989,96.0,95.3016,6004,6300,0.14203,0.97286,0.52,"depth schedule 6/8/10/12, cheapest val threshold for val >= 96.0"
-h4_sdepth,0,21682989,96.5397,95.873,6040,6300,0.14614,0.95556,0.61,"depth schedule 6/8/10/12, cheapest val threshold for val >= 96.5"
-h5_wloop_tiny,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"pass 1 only (threshold 0, all exit)"
-h5_wloop_tiny,0,21692058,78.381,76.9841,4850,6300,0.3332,0.0,1.01,always pass 2 (threshold 1.01)
-h5_wloop_tiny,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"WLoop exit, cheapest val threshold for val >= 95.5"
-h5_wloop_tiny,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"WLoop exit, cheapest val threshold for val >= 95.81"
-h5_wloop_tiny,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"WLoop exit, cheapest val threshold for val >= 96.0"
-h5_wloop_tiny,0,21692058,,,,,,,,target val 96.5: not reached on val
-h6_wloop_slice,0,21692058,71.6667,70.6825,4453,6300,0.07137,1.0,0.0,"pass 1 only (threshold 0, all exit)"
-h6_wloop_slice,0,21692058,97.1587,96.3175,6068,6300,0.3332,0.0,1.01,always pass 2 (threshold 1.01)
-h6_wloop_slice,0,21692058,95.6032,94.7302,5968,6300,0.22793,0.40206,0.73,"WLoop exit, cheapest val threshold for val >= 95.5"
-h6_wloop_slice,0,21692058,95.8889,95.0952,5991,6300,0.23487,0.37556,0.75,"WLoop exit, cheapest val threshold for val >= 95.81"
-h6_wloop_slice,0,21692058,96.0159,95.2381,6000,6300,0.23861,0.36127,0.76,"WLoop exit, cheapest val threshold for val >= 96.0"
-h6_wloop_slice,0,21692058,96.5714,95.9683,6046,6300,0.25893,0.28365,0.82,"WLoop exit, cheapest val threshold for val >= 96.5"
+cascade_vit_tiny_r192_to_vit_tiny_r224_seed0,0,11066202,95.7619,95.2381,6000,6300,0.05055,1.0,0.0,"non-shared cascade vit_tiny_r192_seed0 -> vit_tiny_r224_seed0, cheapest val threshold for val >= 95.5"
+cascade_vit_tiny_r192_to_vit_tiny_r224_seed0,0,11066202,95.8254,95.381,6009,6300,0.05137,0.98857,0.36,"non-shared cascade vit_tiny_r192_seed0 -> vit_tiny_r224_seed0, cheapest val threshold for val >= 95.81"
+cascade_vit_tiny_r192_to_vit_tiny_r224_seed0,0,11066202,96.0159,95.5397,6019,6300,0.05225,0.97619,0.46,"non-shared cascade vit_tiny_r192_seed0 -> vit_tiny_r224_seed0, cheapest val threshold for val >= 96.0"
+cascade_vit_tiny_r192_to_vit_tiny_r224_seed0,0,11066202,,,,,,,,target val 96.5: not reached on val
+cascade_vit_tiny_r192_to_vit_tiny_r224_seed0,0,11066202,96.1587,95.619,6024,6300,0.12192,0.0,1.01,always vit_tiny_r224_seed0 after vit_tiny_r192_seed0 (threshold 1.01)
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed1,1,11066202,95.5079,95.2698,6002,6300,0.04274,0.98683,0.37,"non-shared cascade vit_tiny_r176_seed1 -> vit_tiny_r224_seed1, cheapest val threshold for val >= 95.5"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed1,1,11066202,95.9048,95.3651,6008,6300,0.04416,0.96683,0.48,"non-shared cascade vit_tiny_r176_seed1 -> vit_tiny_r224_seed1, cheapest val threshold for val >= 95.81"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed1,1,11066202,96.0317,95.4127,6011,6300,0.04433,0.96444,0.5,"non-shared cascade vit_tiny_r176_seed1 -> vit_tiny_r224_seed1, cheapest val threshold for val >= 96.0"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed1,1,11066202,,,,,,,,target val 96.5: not reached on val
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed1,1,11066202,96.3175,95.5238,6018,6300,0.11317,0.0,1.01,always vit_tiny_r224_seed1 after vit_tiny_r176_seed1 (threshold 1.01)
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed2,2,11066202,95.7302,94.7778,5971,6300,0.0418,1.0,0.0,"non-shared cascade vit_tiny_r176_seed2 -> vit_tiny_r224_seed2, cheapest val threshold for val >= 95.5"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed2,2,11066202,95.8413,95.0317,5987,6300,0.04241,0.99143,0.32,"non-shared cascade vit_tiny_r176_seed2 -> vit_tiny_r224_seed2, cheapest val threshold for val >= 95.81"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed2,2,11066202,96.0159,95.6349,6025,6300,0.04518,0.95254,0.57,"non-shared cascade vit_tiny_r176_seed2 -> vit_tiny_r224_seed2, cheapest val threshold for val >= 96.0"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed2,2,11066202,,,,,,,,target val 96.5: not reached on val
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed2,2,11066202,96.381,95.8571,6039,6300,0.11317,0.0,1.01,always vit_tiny_r224_seed2 after vit_tiny_r176_seed2 (threshold 1.01)
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed0,0,11066202,95.619,94.8889,5978,6300,0.0418,1.0,0.0,"non-shared cascade vit_tiny_r176_seed0 -> vit_tiny_r224_seed0, cheapest val threshold for val >= 95.5"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed0,0,11066202,95.8413,95.1587,5995,6300,0.04289,0.9846,0.38,"non-shared cascade vit_tiny_r176_seed0 -> vit_tiny_r224_seed0, cheapest val threshold for val >= 95.81"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed0,0,11066202,96.0476,95.3651,6008,6300,0.04361,0.9746,0.44,"non-shared cascade vit_tiny_r176_seed0 -> vit_tiny_r224_seed0, cheapest val threshold for val >= 96.0"
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed0,0,11066202,,,,,,,,target val 96.5: not reached on val
+cascade_vit_tiny_r176_to_vit_tiny_r224_seed0,0,11066202,96.1587,95.619,6024,6300,0.11317,0.0,1.01,always vit_tiny_r224_seed0 after vit_tiny_r176_seed0 (threshold 1.01)
+cascade_vit_tiny_r224_to_vit_small_r224_seed0,0,27216090,96.1587,95.619,6024,6300,0.07137,1.0,0.0,"non-shared cascade vit_tiny_r224_seed0 -> vit_small_r224_seed0, cheapest val threshold for val >= 95.5"
+cascade_vit_tiny_r224_to_vit_small_r224_seed0,0,27216090,96.1587,95.619,6024,6300,0.07137,1.0,0.0,"non-shared cascade vit_tiny_r224_seed0 -> vit_small_r224_seed0, cheapest val threshold for val >= 95.81"
+cascade_vit_tiny_r224_to_vit_small_r224_seed0,0,27216090,96.1587,95.619,6024,6300,0.07137,1.0,0.0,"non-shared cascade vit_tiny_r224_seed0 -> vit_small_r224_seed0, cheapest val threshold for val >= 96.0"
+cascade_vit_tiny_r224_to_vit_small_r224_seed0,0,27216090,96.5079,95.6825,6028,6300,0.07515,0.98556,0.4,"non-shared cascade vit_tiny_r224_seed0 -> vit_small_r224_seed0, cheapest val threshold for val >= 96.5"
+cascade_vit_tiny_r224_to_vit_small_r224_seed0,0,27216090,96.9524,96.0794,6053,6300,0.3332,0.0,1.01,always vit_small_r224_seed0 after vit_tiny_r224_seed0 (threshold 1.01)
+vit_tiny_r192_seed0,0,5533101,95.7619,95.2381,6000,6300,0.05055,,,single pass vit_tiny_patch16_224 at 192
+vit_tiny_r176_seed0,0,5533101,95.619,94.8889,5978,6300,0.0418,,,single pass vit_tiny_patch16_224 at 176
+vit_tiny_r176_seed1,1,5533101,95.4921,94.9683,5983,6300,0.0418,,,single pass vit_tiny_patch16_224 at 176
+vit_tiny_r176_seed2,2,5533101,95.7302,94.7778,5971,6300,0.0418,,,single pass vit_tiny_patch16_224 at 176
+vit_tiny_depth_exit_seed0,0,5533101,91.4444,90.9048,5727,6300,0.03651,,,depth exit6 only (all images)
+vit_tiny_depth_exit_seed0,0,5533101,94.1746,93.3016,5878,6300,0.04813,,,depth exit8 only (all images)
+vit_tiny_depth_exit_seed0,0,5533101,95.0317,94.7302,5968,6300,0.05975,,,depth exit10 only (all images)
+vit_tiny_depth_exit_seed0,0,5533101,95.7302,95.0794,5990,6300,0.07137,,,depth exit12 only (all images)
+vit_tiny_depth_exit_seed0,0,5533101,95.5238,94.746,5969,6300,0.05053,0.89651,0.51,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 8/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 8/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 8/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,95.5079,94.7619,5970,6300,0.04553,0.74111,0.62,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 6/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 6/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 6/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,95.5238,94.746,5969,6300,0.04242,0.9146,0.64,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 6/8/10/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed0,0,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,91.2857,90.4603,5699,6300,0.03651,,,depth exit6 only (all images)
+vit_tiny_depth_exit_seed1,1,5533101,94.127,93.2222,5873,6300,0.04813,,,depth exit8 only (all images)
+vit_tiny_depth_exit_seed1,1,5533101,95.3333,94.8095,5973,6300,0.05975,,,depth exit10 only (all images)
+vit_tiny_depth_exit_seed1,1,5533101,95.6349,95.127,5993,6300,0.07137,,,depth exit12 only (all images)
+vit_tiny_depth_exit_seed1,1,5533101,95.5397,94.7778,5971,6300,0.05032,0.90571,0.49,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 8/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 8/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 8/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,95.5238,94.9524,5982,6300,0.04625,0.72063,0.64,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 6/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 6/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 6/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,95.5556,94.9683,5983,6300,0.04263,0.91333,0.65,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 6/8/10/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed1,1,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,91.7143,90.9048,5727,6300,0.03651,,,depth exit6 only (all images)
+vit_tiny_depth_exit_seed2,2,5533101,94.0159,93.0952,5865,6300,0.04813,,,depth exit8 only (all images)
+vit_tiny_depth_exit_seed2,2,5533101,95.3492,94.8889,5978,6300,0.05975,,,depth exit10 only (all images)
+vit_tiny_depth_exit_seed2,2,5533101,95.7302,95.1746,5996,6300,0.07137,,,depth exit12 only (all images)
+vit_tiny_depth_exit_seed2,2,5533101,95.5397,94.9683,5983,6300,0.05079,0.8854,0.53,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 8/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 8/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 8/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,95.5238,94.9048,5979,6300,0.04504,0.75524,0.61,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 6/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 6/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 6/12, target val 96.5: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,95.5238,95.0,5985,6300,0.04256,0.9154,0.65,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 6/8/10/12, target val 95.81: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.0: not reached on val"
+vit_tiny_depth_exit_seed2,2,5533101,,,,,,,,"schedule 6/8/10/12, target val 96.5: not reached on val"
+vit_small_depth_exit_seed0,0,21682989,93.2222,92.1587,5806,6300,0.13256,,,depth exit6 only (all images)
+vit_small_depth_exit_seed0,0,21682989,95.9841,95.0476,5988,6300,0.17565,,,depth exit8 only (all images)
+vit_small_depth_exit_seed0,0,21682989,96.4603,95.9841,6047,6300,0.21874,,,depth exit10 only (all images)
+vit_small_depth_exit_seed0,0,21682989,96.8571,96.2698,6065,6300,0.26183,,,depth exit12 only (all images)
+vit_small_depth_exit_seed0,0,21682989,95.9841,95.0476,5988,6300,0.17565,1.0,0.0,"depth schedule 8/12, cheapest val threshold for val >= 95.5"
+vit_small_depth_exit_seed0,0,21682989,95.9841,95.0476,5988,6300,0.17565,1.0,0.0,"depth schedule 8/12, cheapest val threshold for val >= 95.81"
+vit_small_depth_exit_seed0,0,21682989,96.1587,95.4762,6015,6300,0.17733,0.98048,0.3,"depth schedule 8/12, cheapest val threshold for val >= 96.0"
+vit_small_depth_exit_seed0,0,21682989,96.5238,95.8571,6039,6300,0.17975,0.95238,0.42,"depth schedule 8/12, cheapest val threshold for val >= 96.5"
+vit_small_depth_exit_seed0,0,21682989,95.5873,94.8889,5978,6300,0.14526,0.90175,0.45,"depth schedule 6/12, cheapest val threshold for val >= 95.5"
+vit_small_depth_exit_seed0,0,21682989,95.8889,95.1746,5996,6300,0.14791,0.88127,0.49,"depth schedule 6/12, cheapest val threshold for val >= 95.81"
+vit_small_depth_exit_seed0,0,21682989,96.1429,95.4127,6011,6300,0.14971,0.8673,0.52,"depth schedule 6/12, cheapest val threshold for val >= 96.0"
+vit_small_depth_exit_seed0,0,21682989,96.5238,95.746,6032,6300,0.154,0.83413,0.58,"depth schedule 6/12, cheapest val threshold for val >= 96.5"
+vit_small_depth_exit_seed0,0,21682989,95.5238,94.8413,5975,6300,0.13936,0.98159,0.45,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.5"
+vit_small_depth_exit_seed0,0,21682989,95.8413,95.3333,6006,6300,0.1417,0.97413,0.51,"depth schedule 6/8/10/12, cheapest val threshold for val >= 95.81"
+vit_small_depth_exit_seed0,0,21682989,96.0,95.3016,6004,6300,0.14203,0.97286,0.52,"depth schedule 6/8/10/12, cheapest val threshold for val >= 96.0"
+vit_small_depth_exit_seed0,0,21682989,96.5397,95.873,6040,6300,0.14614,0.95556,0.61,"depth schedule 6/8/10/12, cheapest val threshold for val >= 96.5"
+vit_small_width_loop_tiny_init_seed0,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"pass 1 only (threshold 0, all exit)"
+vit_small_width_loop_tiny_init_seed0,0,21692058,78.381,76.9841,4850,6300,0.3332,0.0,1.01,always pass 2 (threshold 1.01)
+vit_small_width_loop_tiny_init_seed0,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"WLoop exit, cheapest val threshold for val >= 95.5"
+vit_small_width_loop_tiny_init_seed0,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"WLoop exit, cheapest val threshold for val >= 95.81"
+vit_small_width_loop_tiny_init_seed0,0,21692058,96.0794,95.3492,6007,6300,0.07137,1.0,0.0,"WLoop exit, cheapest val threshold for val >= 96.0"
+vit_small_width_loop_tiny_init_seed0,0,21692058,,,,,,,,target val 96.5: not reached on val
+vit_small_width_loop_slice_init_seed0,0,21692058,71.6667,70.6825,4453,6300,0.07137,1.0,0.0,"pass 1 only (threshold 0, all exit)"
+vit_small_width_loop_slice_init_seed0,0,21692058,97.1587,96.3175,6068,6300,0.3332,0.0,1.01,always pass 2 (threshold 1.01)
+vit_small_width_loop_slice_init_seed0,0,21692058,95.6032,94.7302,5968,6300,0.22793,0.40206,0.73,"WLoop exit, cheapest val threshold for val >= 95.5"
+vit_small_width_loop_slice_init_seed0,0,21692058,95.8889,95.0952,5991,6300,0.23487,0.37556,0.75,"WLoop exit, cheapest val threshold for val >= 95.81"
+vit_small_width_loop_slice_init_seed0,0,21692058,96.0159,95.2381,6000,6300,0.23861,0.36127,0.76,"WLoop exit, cheapest val threshold for val >= 96.0"
+vit_small_width_loop_slice_init_seed0,0,21692058,96.5714,95.9683,6046,6300,0.25893,0.28365,0.82,"WLoop exit, cheapest val threshold for val >= 96.5"

@@ -44,8 +44,8 @@ def depth_alone(d, r, n, num_classes=45):
 
 def depth_schedule(d, r, schedule, num_classes=45):
     """Cumulative MACs when an image leaves at the j-th exit of `schedule` (block counts, increasing).
-    A later exit continues from the earlier state (blocks are not recomputed); every exit check
-    costs one head (final norm ignored as elsewhere), so exit j pays j+1 heads."""
+    A later exit continues from the earlier state, so blocks are not recomputed. Every exit check
+    costs one head (the final norm is ignored, as in single()), so exit j pays j+1 heads."""
     s = [int(e) for e in schedule]
     assert s == sorted(set(s)) and s[0] >= 1 and s[-1] <= 12
     p = (r // 16) ** 2
@@ -74,6 +74,7 @@ def mrloop_chain(d, chain, num_classes=45):
     return out
 
 
+# The module docstring is data. evaluate.py writes it into every eval JSON as "macs_formula".
 FORMULA = __doc__.strip()
 FORMULA_DEPTH_EXIT = FORMULA + ("\nDepth exits: exit j of a schedule pays patch embed + blocks up to that exit + "
                              "(j+1) heads. WLoop: pass 1 = single(d/2, r), pass 2 cumulative = single(d/2, r) "
@@ -95,9 +96,9 @@ def merge_counts(r_img, r, start=0, depth=12):
 
 def merge(d, r_img=224, r=8, start=0, depth=12, num_classes=45):
     """Token-merging ViT MACs: per block 4*n_in*d^2 (qkv, proj) + 2*n_in^2*d (attention) + 8*n_out*d^2
-    (MLP, ratio 4); a merging block adds the A x B key similarity product nA*nB*d with
+    (MLP, ratio 4). A merging block adds the A x B key similarity product nA*nB*d with
     nA = ceil(P/2), nB = floor(P/2), P = n_in - 1 patch tokens. Plus patch embed and head.
-    Ignored as elsewhere: LayerNorm, softmax, GELU, biases, key normalisation, the size-weighted mean
+    Ignored, as in single(): LayerNorm, softmax, GELU, biases, key normalisation, the size-weighted mean
     (elementwise), argmax/sort and the log(size) bias addition. With r = 0 it equals single(d, r_img)."""
     p = (r_img // 16) ** 2
     tot = p * 768 * d + d * num_classes
@@ -111,10 +112,10 @@ def merge(d, r_img=224, r=8, start=0, depth=12, num_classes=45):
 
 def flop_macs(model, r_img=224):
     """MACs measured by torch.utils.flop_counter.FlopCounterMode (FLOPs / 2) on a 1x3xRxR zero input in
-    eval mode, no grad. Fused attention (timm fused_attn, i.e. SDPA) is switched off during the count
-    because FlopCounterMode on CPU does not count the CPU SDPA kernel; the explicit matmul path is the
-    same arithmetic. The flag is restored afterwards. The counter counts matmul and convolution MACs
-    only (biases, norms, activations and elementwise ops are not counted)."""
+    eval mode, no grad. Fused attention (timm fused_attn, which calls SDPA) is switched off during the
+    count, because FlopCounterMode on CPU does not count the CPU SDPA kernel. The explicit matmul path
+    is the same arithmetic. The flag is restored afterwards. The counter counts matmul and convolution
+    MACs only. Biases, norms, activations and elementwise operations are not counted."""
     import torch
     from torch.utils.flop_counter import FlopCounterMode
     saved = [(m, m.fused_attn) for m in model.modules() if hasattr(m, "fused_attn")]
@@ -156,8 +157,8 @@ def moeloop_alone(d, r, steps, k, hard=False, num_classes=45):
 
 
 def moeloop_schedule(d, r, schedule, k, hard=False, num_classes=45):
-    """Cumulative MACs when an image leaves at the j-th exit of `schedule` (steps, increasing): a later
-    exit continues from the earlier state; every exit check costs one head, so exit j pays j+1 heads."""
+    """Cumulative MACs when an image leaves at the j-th exit of `schedule` (steps, increasing). A later
+    exit continues from the earlier state. Every exit check costs one head, so exit j pays j+1 heads."""
     s = [int(e) for e in schedule]
     assert s == sorted(set(s)) and s[0] >= 1 and s[-1] <= 12
     p = (r // 16) ** 2
@@ -172,14 +173,14 @@ FORMULA_MOE_LOOP = FORMULA + ("\nMoELoop (moeloop mode): per step 4*n*d^2 + 2*n^
 
 def recloop_exit_head(d, num_classes=45):
     """RecLoop exit head: Linear(2d, num_classes) on concat(cls, mean of patch tokens). The token mean
-    and the LayerNorm are not counted (elementwise / reductions, as LayerNorm elsewhere)."""
+    and the LayerNorm are not counted (elementwise operations and reductions, as LayerNorm in single())."""
     return 2 * d * num_classes
 
 
 def recloop_alone(d, r, exit_rec=None, num_classes=45):
     """RecLoop leaving at one output and checking nothing else: patch embed + (1 + exit_rec) blocks +
-    one exit head; exit_rec=None is the final output (12 blocks + final head = single(d, r)).
-    Shared or per-recursion weights do not change MACs; LoRA is folded (no extra MACs)."""
+    one exit head. exit_rec=None is the final output (12 blocks + final head = single(d, r)).
+    Shared or per-recursion weights do not change MACs. LoRA is folded (no extra MACs)."""
     p = (r // 16) ** 2
     if exit_rec is None:
         return single(d, r, num_classes)
@@ -191,7 +192,7 @@ def recloop_alone(d, r, exit_rec=None, num_classes=45):
 def recloop_schedule(d, r, exit_recs, num_classes=45):
     """Cumulative MACs when an image leaves at the j-th exit of the schedule exit_recs (+ final):
     patch embed + blocks up to that exit (computed once) + every exit head checked so far (j + 1
-    exit heads); leaving at the final output pays 12 blocks + all len(exit_recs) exit heads + the
+    exit heads). Leaving at the final output pays 12 blocks + all len(exit_recs) exit heads + the
     final head."""
     s = [int(e) for e in exit_recs]
     assert s == sorted(set(s)) and all(1 <= e <= 9 for e in s)
@@ -220,9 +221,9 @@ def blockloop_alone(d, r, cfg, loops, kv_reuse=False, num_classes=45):
 
 def blockloop_schedule(d, r, cfg, loop_counts, kv_reuse=False, num_classes=45):
     """Loop-count exit: cumulative MACs when an image leaves at the j-th checked loop count of
-    loop_counts (increasing, last = the deepest pass run). The middle block runs once per pass (state
-    carried, never recomputed); the tail blocks and the head run every time a loop count is checked,
-    so leaving at check j pays (j + 1) tails and (j + 1) heads."""
+    loop_counts (increasing, last = the deepest pass run). The middle block runs once per pass. Its
+    state is carried and never recomputed. The tail blocks and the head run every time a loop count is
+    checked, so leaving at check j pays (j + 1) tails and (j + 1) heads."""
     H, M, L, Tn = (int(v) for v in cfg)
     s = [int(c) for c in loop_counts]
     assert H + M * L + Tn == 12 and s == sorted(set(s)) and s[0] >= 1 and s[-1] <= L

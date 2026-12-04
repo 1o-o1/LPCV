@@ -1,12 +1,12 @@
 {
- "c1_t224_e20": 5533101,
- "c2_t176_e20": 5533101,
- "m1_r176": 5533101,
- "m2_r176_skd": 5533101,
- "m3_r3_skd": 5533101,
- "m3_r3_skd_s1": 5533101,
- "m3_r3_skd_s2": 5533101,
- "m4_r160_skd": 5533101,
- "m4_r160_skd_s1": 5533101,
- "m4_r160_skd_s2": 5533101
+ "vit_tiny_r224_e20_seed0": 5533101,
+ "vit_tiny_r176_e20_seed0": 5533101,
+ "vit_tiny_resolution_loop_176_224_no_self_kd_seed0": 5533101,
+ "vit_tiny_resolution_loop_176_224_seed0": 5533101,
+ "vit_tiny_resolution_loop_160_176_192_224_seed0": 5533101,
+ "vit_tiny_resolution_loop_160_176_192_224_seed1": 5533101,
+ "vit_tiny_resolution_loop_160_176_192_224_seed2": 5533101,
+ "vit_tiny_resolution_loop_160_224_seed0": 5533101,
+ "vit_tiny_resolution_loop_160_224_seed1": 5533101,
+ "vit_tiny_resolution_loop_160_224_seed2": 5533101
 }

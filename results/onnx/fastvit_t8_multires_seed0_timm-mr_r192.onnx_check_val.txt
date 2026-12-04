@@ -1,0 +1,7 @@
+ONNX check for fastvit_t8_multires_seed0_timm-mr_r192.onnx (export script not included, CPU of the training machine, 2026-12-03)
+export_onnx.py check on 64 N(0,1) inputs: max |ONNX - PyTorch| = 8.148e-03, argmax equal 64/64, atol 1e-3, passed=false.
+Real-image check, method of fastvit_t8_r224_lr2e4_seed0_timm-single_r224.onnx_check_val.txt (every 100th VAL image, recipe preprocessing, 63 images):
+VALCHECK fastvit_t8_multires_seed0_timm-mr_r192 res 192: n 63 max|ort-torch| 6.557e-05 argmax_equal 63/63 correct torch 61/63 onnx 61/63
+On real VAL images ONNX Runtime matches the PyTorch deploy copy within 6.557e-05.
+Weights: run fastvit_t8_multires_seed0 (timm-mr, fastvit_t8 trained at 160/192/224), checkpoint epoch 9, shared BN statistics (one weight set).
+sha256 fastvit_t8_multires_seed0_timm-mr_r192.onnx 5d759d214139048557bcde4b38808f5626e283038b2ee0930991e27ca87cc22f

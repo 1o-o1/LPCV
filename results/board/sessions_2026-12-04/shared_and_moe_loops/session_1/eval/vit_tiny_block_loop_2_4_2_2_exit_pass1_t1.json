@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 5959,
+  "top1": 94.58730158730158,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    5959
+  ],
+  "name": "vit_tiny_block_loop_2_4_2_2_exit_pass1",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_block_loop_2_4_2_2_exit_seed0_blockloop_r224_d1_h2m4l2t2.engine"
+  ],
+  "engine_sha256": [
+    "b6c76fa8fea9a08043cabd01ad241f9472240b89e26ce75b8a5d01f42a0d1d0b"
+  ],
+  "json_sha256": [
+    "64d965b5a05a5cc4a9d608236ece8840b95c7e149e134aef22bb2d072923fdd5"
+  ],
+  "resolutions": [
+    224
+  ],
+  "device": "cuda"
+}

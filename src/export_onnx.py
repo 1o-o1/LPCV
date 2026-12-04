@@ -1,28 +1,36 @@
-"""Export a train.py checkpoint (any mode) to a fixed-shape, batch-1, FP32 ONNX file (opset 17).
+"""Export a train.py checkpoint to a fixed-shape, batch-1, FP32 ONNX file (opset 17) and compare it
+with PyTorch.
 
 Graph per mode (model_merge_and_timm.deploy):
-  single, mrloop, depth: the ViT at --res, optionally truncated after --depth blocks (mrloop: one pass
-                         at --res; export each resolution of the loop separately).
-  merge:                 the token-merging ViT at --res with the checkpoint schedule, or --merge-r /
-                         --merge-start to export the same weights with another schedule.
+  single, mrloop, depth: the ViT at --res, optionally truncated after --depth blocks. For mrloop
+                         this is one pass at --res. Export each resolution of the loop separately.
+  merge:                 the token-merging ViT at --res with the schedule of the checkpoint.
+                         --merge-r and --merge-start export the same weights with another schedule.
   timm-single:           the timm model after timm reparameterisation (RepViT, FastViT), at --res.
-  timm-mr:               as timm-single, one resolution per file (--res 160, 192, 224; shared BN stats).
+  timm-mr:               as timm-single, one resolution per file (--res 160, 192 or 224, shared BN
+                         statistics).
   wloop:                 --wloop-pass 1 (narrow slice, 224 only) or 2 (full width).
-  rloop:                 both passes in one graph (inputs at r1 and r2, outputs logits1 and logits2);
-                         needs --select attn.
-  moeloop:               the loop run for --depth steps (default 12; 6, 8, 10, 12), head of that step
-                         (step-12 head if it has no exit), mixing --moe-mix (ckpt, soft or hard).
-  recloop:               fixed exit: --depth = blocks run (3, 5, 7 with the default exits; 12 = final
-                         output, default); LoRA folded into per-recursion weights.
-  blockloop:             fixed loop count: --depth = passes of the middle block (1..L, default L), tail
-                         once; the tied model (own weights dropped).
-Fused attention is switched off for export (explicit matmul + softmax, same arithmetic).
+  rloop:                 both passes in one graph (inputs at r1 and r2, outputs logits1 and
+                         logits2). Needs --select attn.
+  moeloop:               the loop run for --depth steps (default 12, for example 6, 8 or 10) with
+                         the head of that step, or the step-12 head if the step has no exit.
+                         --moe-mix sets the mixing (ckpt, soft or hard).
+  recloop:               fixed exit. --depth is the number of blocks run: 3, 5 or 7 with the default
+                         exits, or 12 for the final output (default). LoRA is folded into
+                         per-recursion weights (attention and FFN).
+  blockloop:             fixed loop count. --depth is the number of passes of the middle block
+                         (1..L, default L). The tail runs once. The graph holds the tied model
+                         (own weights dropped).
+Fused attention is switched off for export. The graph then holds an explicit matmul and softmax,
+which is the same arithmetic.
 
-Checks: onnx.checker.check_model(full_check=True); if onnxruntime is installed, the ONNX output is
-compared with the PyTorch output of the exported module on --n-check random N(0, 1) inputs (seeded):
-pass = max |logit difference| < --atol (1e-3) and the same argmax on every input.
-Writes <name>.onnx and <name>.json (mode, architecture, resolution, params, MACs, preprocessing,
-source run name, check result). No paths, host names or user names are written to the JSON.
+Checks: onnx.checker.check_model(full_check=True). If onnxruntime is installed, the ONNX output is
+compared with the PyTorch output of the exported module on --n-check seeded random N(0, 1) inputs.
+The check passes when max |logit difference| < --atol (default 1e-3) and the argmax is equal on
+every input.
+
+Output: <name>.onnx and <name>.json (mode, architecture, resolution, parameters, MACs,
+preprocessing, source run name, check result).
 """
 import argparse
 import json
@@ -56,6 +64,16 @@ def load_student(ckpt_path, merge_r=None, merge_start=None):
     return model.eval(), a, ck
 
 
+def _graph_weights(onnx_path):
+    """Float weights stored in the file: elements of the float initializers and of the Constant tensors
+    with at least one dimension."""
+    import onnx
+    g = onnx.load(str(onnx_path)).graph
+    ts = list(g.initializer) + [at.t for nd in g.node if nd.op_type == "Constant"
+                                for at in nd.attribute if at.name == "value"]
+    return int(sum(np.prod(t.dims) for t in ts if t.data_type == onnx.TensorProto.FLOAT and len(t.dims)))
+
+
 def run_name(a, ckpt_path):
     out = str(getattr(a, "out", "") or "")
     name = Path(out.replace("\\", "/")).name if out and out != "unused" else ""
@@ -65,15 +83,16 @@ def run_name(a, ckpt_path):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--ckpt", required=True)
-    p.add_argument("--res", type=int, help="input resolution (default: the run's --res; rloop uses r1/r2)")
-    p.add_argument("--depth", type=int, help="single/mrloop/depth/merge: truncate after this many blocks; "
-                                             "moeloop: number of steps; recloop: blocks run at the exit "
-                                             "(3/5/7/12); blockloop: loop count")
+    p.add_argument("--res", type=int, help="input resolution. Default: the --res of the run. rloop uses r1 and r2")
+    p.add_argument("--depth", type=int, help="single, mrloop, depth, merge: truncate after this many blocks. "
+                                             "moeloop: number of steps. recloop: blocks run at the exit "
+                                             "(3, 5, 7 or 12). blockloop: loop count")
     p.add_argument("--moe-mix", choices=["ckpt", "soft", "hard"], default="ckpt",
-                   help="moeloop: expert mixing (ckpt = the run's --moe-hard setting)")
-    p.add_argument("--wloop-pass", type=int, choices=[1, 2], default=2)
-    p.add_argument("--merge-r", type=int, help="merge: override the checkpoint's tokens per block")
-    p.add_argument("--merge-start", type=int, help="merge: override the checkpoint's first merging block")
+                   help="moeloop: expert mixing (ckpt = the --moe-hard setting of the run)")
+    p.add_argument("--wloop-pass", type=int, choices=[1, 2], default=2,
+                   help="wloop: 1 = narrow pass, 2 = full-width pass")
+    p.add_argument("--merge-r", type=int, help="merge: tokens removed per block (default: value of the checkpoint)")
+    p.add_argument("--merge-start", type=int, help="merge: first merging block (default: value of the checkpoint)")
     p.add_argument("--out-dir", default=str(DEFAULT_OUT))
     p.add_argument("--name", help="file stem (default: built from run, mode, resolution, schedule)")
     p.add_argument("--opset", type=int, default=17)
@@ -116,10 +135,12 @@ def main(argv=None):
         ref0 = mod(*dummy)
     n_out = len(ref0) if isinstance(ref0, (tuple, list)) else 1
     out_names = ["logits"] if n_out == 1 else [f"logits{i + 1}" for i in range(n_out)]
+    # dynamo=False selects the TorchScript exporter. It is the default before torch 2.9. Newer torch
+    # versions default to the dynamo exporter.
     with torch.no_grad():
         torch.onnx.export(mod, dummy, str(onnx_path), opset_version=e.opset, input_names=in_names,
                           output_names=out_names, do_constant_folding=True,
-                          dynamo=False)  # TorchScript exporter: torch < 2.9 default; newer torch defaults to dynamo
+                          dynamo=False)
     import onnx
     onnx.checker.check_model(str(onnx_path), full_check=True)
     check = {"onnx_checker": "passed", "opset": e.opset}
@@ -181,8 +202,12 @@ def main(argv=None):
     if a.mode == "recloop":
         info["recloop"] = {"blocks_run": dep["depth"], "experts": model.E, "attn_groups": model.A,
                            "step_norm": model.step_norm, "lora_rank": model.lora_rank,
-                           "exit_recs": list(model.exit_recs), "params_unique": dep["params"],
-                           "note": "LoRA folded into per-recursion weights in the graph (no extra MACs)"}
+                           "lora_rank_ffn": model.lora_rank_ffn, "exit_recs": list(model.exit_recs),
+                           "params_unique": dep["params"], "graph_weights": _graph_weights(onnx_path),
+                           "note": "LoRA folded into per-recursion weights in the graph (no extra MACs). "
+                                   "params and params_unique = unique trained parameters before folding. "
+                                   "graph_weights = float weights stored in the .onnx file (folding stores "
+                                   "one weight per recursion for every weight with a LoRA)"}
     if a.mode == "blockloop":
         info["blockloop"] = {"loops_run": dep["depth"], "config_h_m_l_t": [model.H, model.M, model.L, model.Tn],
                              "kv_reuse": model.kv_reuse, "step_norm": model.step_norm, "gate": model.use_gate,

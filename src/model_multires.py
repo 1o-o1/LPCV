@@ -1,27 +1,27 @@
-"""Multi-resolution timm model: one timm classifier trained at several input resolutions (--mode timm-mr).
+"""timm classifier trained and evaluated at several input resolutions with one weight set
+(--mode timm-mr). Optional BatchNorm recalibration per resolution at evaluation.
 
-TimmMR = TimmSingle (same timm model, same state-dict keys, same per-model input conversion Renorm)
-used at 224 and at lower resolutions with one weight set, as MRLoop does for the ViT.
+TimmMR is a TimmSingle (same timm model, same state-dict keys, same input conversion Renorm) that is
+used at 224 and at lower resolutions with one weight set. MRLoop does the same for the ViT.
 
-Training (train.compute_loss, the mrloop branch): each batch one pass at 224 and one pass at r,
-r drawn per batch from --mr-res with the CPU generator seeded by --seed; the r input is the same
-augmented 224 crop resized to r (train.resize: bicubic, antialias, as MRLoop); the frozen
-ViT-B teacher runs once, on the 224 crop. Loss = CE+KD(224) + CE+KD(r); --mr-self-kd adds
---mr-self-kd-weight * KL(T) * T^2 from the detached 224 student logits to the r logits.
-BatchNorm: one set of running statistics shared by every resolution (plain timm training).
+Training: see the timm-mr section of the train.py docstring. All resolutions share one set of
+BatchNorm running statistics, as in plain timm training.
 
-Evaluation (eval_timm_mr, called by evaluate.main for timm-mr checkpoints): logits at every trained
-resolution and at 224 (whole image resized to r, PIL bicubic); exit chains model_resolution_loop.chains (every
-r -> 224, and 160 -> 192 -> 224 when both were trained); an image leaves at the first pass whose max
-softmax >= threshold, else at 224. Thresholds are chosen on VAL only (evaluate.mr_select); TEST is
-reported at the chosen threshold. Cost per pass = macs.flop_macs on the reparameterised deploy copy
-at that resolution (the head is part of every pass, so every exit check pays its own head); the cost
-of leaving after pass j is the running sum over the passes run so far.
---bn-recal (evaluation only) adds a second report (tag + "_bnrecal"): for every resolution r the BN
-running statistics are re-estimated from --bn-recal-n TRAINING images (fixed subset, seed
---bn-recal-seed, whole image resized to r, no augmentation) before reparameterisation; only BN
-buffers change. The fused (reparameterised) weights then differ per resolution, so the deployed
-loop no longer stores one set of weights.
+Evaluation (eval_timm_mr, called by evaluate.main for timm-mr checkpoints):
+  Logits at every trained resolution and at 224 (whole image resized to r, PIL bicubic).
+  Exit chains from model_resolution_loop.chains: every r -> 224, and 160 -> 192 -> 224 when both
+  were trained. An image leaves at the first pass whose max softmax >= threshold. Otherwise it
+  leaves at 224.
+  Thresholds are chosen on VAL only (evaluate.mr_select). TEST is reported at the chosen threshold.
+  Cost per pass: macs.flop_macs on the reparameterised deploy copy at that resolution. The head is
+  part of every pass, so every exit check pays its own head. The cost of leaving after pass j is the
+  sum over the passes run so far.
+
+--bn-recal (evaluation only) adds a second report with the tag suffix "_bnrecal". For every
+resolution r the BN running statistics are estimated again from --bn-recal-n TRAINING images before
+reparameterisation. The images are a fixed subset drawn with --bn-recal-seed. Each whole image is
+resized to r without augmentation. Only BN buffers change. The fused (reparameterised) weights then
+differ per resolution, so the deployed loop stores one fused copy per resolution.
 """
 import copy
 import json
@@ -43,7 +43,7 @@ FORMULA_MULTIRES = ("timm-mr: MACs per pass = torch FlopCounterMode on the repar
 
 
 class TimmMR(TimmSingle):
-    """TimmSingle trained at 224 and at the resolutions in mr_res; no extra parameters."""
+    """TimmSingle trained at 224 and at the resolutions in mr_res. It has no extra parameters."""
 
     def __init__(self, arch, num_classes=45, pretrained=False, mr_res=(160, 192)):
         super().__init__(arch, num_classes, pretrained=pretrained)
@@ -56,11 +56,11 @@ def bn_layers(module):
 
 @torch.no_grad()
 def bn_recalibrate(model, loader, device=None, res=None):
-    """Copy of `model` (TimmSingle/TimmMR) whose BN running statistics are re-estimated from the
-    batches of `loader` only. Every other module stays in eval mode; BN layers use batch statistics
-    and the running estimate is the batch-size-weighted mean of the batch means and of the (unbiased)
-    batch variances (momentum b / (seen + b) per batch). Parameters are not touched. Batches are
-    (x, ...) or ([x], ...) as MultiRes gives them; with res given every x must be res x res.
+    """Copy of `model` (TimmSingle or TimmMR) whose BN running statistics are estimated again from the
+    batches of `loader` only. Every other module stays in eval mode. BN layers use batch statistics.
+    The running estimate is the batch-size-weighted mean of the batch means and of the unbiased
+    batch variances (momentum b / (seen + b) per batch). Parameters are not changed. Batches are
+    (x, ...) or ([x], ...) as MultiRes gives them. With res given, every x must be res x res.
     Returns (recalibrated eval-mode copy, info)."""
     m = copy.deepcopy(model).eval()
     if device is not None:
@@ -116,7 +116,7 @@ def chain_costs(pass_macs, chain):
 
 def deploy_timm_mr(model, a, res=None, depth=None):
     """Deployment graph (export, timing) of a timm-mr student at one resolution: the reparameterised
-    copy with the Renorm input conversion, as timm-single."""
+    copy with the Renorm input conversion, as in timm-single."""
     import macs as M
     from model_merge_and_timm import n_params
     if depth is not None:
@@ -150,12 +150,12 @@ def multi_model_logits(models, res, loader, device, amp):
 
 
 def recal_loader(e, a, r):
-    """Fixed subset of the TRAINING split at resolution r (eval transform: whole image resized to r,
-    PIL bicubic, no augmentation): e.bn_recal_n images drawn with e.bn_recal_seed (same images at
-    every r). Never validation or test. Returns (loader, info)."""
+    """Fixed subset of the TRAINING split at resolution r, never validation or test. The subset holds
+    e.bn_recal_n images drawn with e.bn_recal_seed, the same images at every r. Transform: whole image
+    resized to r with PIL bicubic, no augmentation. Returns (loader, info)."""
     from torch.utils.data import DataLoader, Subset
     import train as TR
-    if e.synthetic:  # tests only: random tensors standing in for the training split
+    if e.synthetic:  # tests only: random tensors in place of the training split
         ds, workers, split = TR.SyntheticMultiRes(max(e.synthetic, e.bn_recal_n), 777, [r]), 0, "synthetic-train"
     else:
         ds, workers, split = TR.MultiRes(os.path.expanduser(e.data_root), "train", [r]), e.workers, "train"
@@ -168,7 +168,8 @@ def recal_loader(e, a, r):
 
 
 def _report(e, a, ck, tag, logits, labels, pass_macs, chains, out, extra):
-    """evaluate mrloop-style outputs for one set of logits: per_pass, curve/sweep/chosen, eval.json."""
+    """Write the accuracy of every pass, the threshold curve, the sweep, the chosen rows and the eval
+    JSON for one set of logits."""
     import evaluate as ER
     import macs as M
     from train import tilde
@@ -218,14 +219,15 @@ def _report(e, a, ck, tag, logits, labels, pass_macs, chains, out, extra):
 
 
 def eval_timm_mr(e, ck, a):
-    """evaluate.main for timm-mr checkpoints. Returns the shared-BN summary; with --bn-recal it also
-    holds the recalibrated summary under "bn_recal"."""
+    """Evaluate a timm-mr checkpoint. evaluate.main calls this function. It returns the summary for
+    shared BN statistics. With --bn-recal this summary also holds the recalibrated summary under
+    "bn_recal"."""
     from torch.utils.data import DataLoader
     import train as TR
     from model_resolution_loop import chains as mr_chains
     device = torch.device(e.device)
     amp = bool(e.amp and device.type == "cuda")
-    a.timm_pretrained = False  # weights come from the checkpoint; never download here
+    a.timm_pretrained = False  # The weights come from the checkpoint. Nothing is downloaded here.
     model = TR.build_student(a)
     model.load_state_dict(ck["model"], strict=True)
     model = model.to(device).eval()

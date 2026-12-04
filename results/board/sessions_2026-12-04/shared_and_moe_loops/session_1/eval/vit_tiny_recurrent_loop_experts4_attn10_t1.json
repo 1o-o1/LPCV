@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 5972,
+  "top1": 94.7936507936508,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    5972
+  ],
+  "name": "vit_tiny_recurrent_loop_experts4_attn10",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_recurrent_loop_experts4_attn10_seed0_recloop_r224_d12_e4a10.engine"
+  ],
+  "engine_sha256": [
+    "231758c917357e1ef210e92ec0cb1d4aebbc031743778d27de7e74e21e5b8fe7"
+  ],
+  "json_sha256": [
+    "328450de349e9c805fcfaab9838105a2755b3a05f48758ffb0abc375aefe48f8"
+  ],
+  "resolutions": [
+    224
+  ],
+  "device": "cuda"
+}

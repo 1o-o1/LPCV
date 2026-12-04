@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 5974,
+  "top1": 94.82539682539682,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    5974
+  ],
+  "name": "vit_tiny_moe_loop_k12_a12_exits_depth10",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_moe_loop_k12_a12_exits_seed0_moeloop_r224_d10_k12a12_soft.engine"
+  ],
+  "engine_sha256": [
+    "6322214ab2b2c0af805be642b65c5a0fa16a6d1971d92f22d176ab5f0452eb22"
+  ],
+  "json_sha256": [
+    "fc6192ead3d9552a61f2a1771735ade76b1374af105002130d72eeb086899399"
+  ],
+  "resolutions": [
+    224
+  ],
+  "device": "cuda"
+}

@@ -1,0 +1,230 @@
+{
+ "tag": "vit_tiny_depth_exit_seed1",
+ "ckpt": "runs/vit_tiny_depth_exit_seed1/best.pt",
+ "mode": "depth",
+ "arch": "vit_tiny_patch16_224",
+ "train_args": {
+  "mode": "depth",
+  "arch": "vit_tiny_patch16_224",
+  "init": "init/vit_tiny_finetuned.pt",
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "teacher/vit_b16_finetuned.pt",
+  "out": "runs/vit_tiny_depth_exit_seed1",
+  "data_root": "data/resisc45",
+  "res": 224,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "epochs": 10,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 5e-05,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 1,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 10,
+ "macs": {
+  "exit_alone": {
+   "exit6": 641204928,
+   "exit8": 845303232,
+   "exit10": 1049401536,
+   "exit12": 1253499840
+  },
+  "schedules": {
+   "8/12": [
+    845303232,
+    1253508480
+   ],
+   "6/12": [
+    641204928,
+    1253508480
+   ],
+   "6/8/10/12": [
+    641204928,
+    845311872,
+    1049418816,
+    1253525760
+   ]
+  }
+ },
+ "ref_macs_vit_b_224": 17563094784,
+ "macs_formula": "MAC counts (analytic formula for plain ViTs).\n\nN = (r/16)^2 + 1 tokens (pass 2: N = kept + 1); per block 12*N*d^2 + 2*N^2*d; 12 blocks;\nplus patch embed (r/16)^2*768*d over the full grid, plus head d*45.\nPass 2 additionally counts the carry Linears: cls d^2, patch kept*d^2 (biases ignored, as elsewhere).\nPass-2 cost is cumulative: it always includes the pass-1 cost.\nLayerNorm, softmax, GELU, biases, pos-embed resampling and bilinear upsampling are ignored.\nDepth exits: exit j of a schedule pays patch embed + blocks up to that exit + (j+1) heads. WLoop: pass 1 = single(d/2, r), pass 2 cumulative = single(d/2, r) + single(d, r).",
+ "per_pass": {
+  "exit6": {
+   "val": {
+    "correct": 5751,
+    "n": 6300,
+    "top1": 91.28571428571429,
+    "rel_macs": 0.03650865271103237
+   },
+   "test": {
+    "correct": 5699,
+    "n": 6300,
+    "top1": 90.46031746031746,
+    "rel_macs": 0.03650865271103237
+   }
+  },
+  "exit8": {
+   "val": {
+    "correct": 5930,
+    "n": 6300,
+    "top1": 94.12698412698413,
+    "rel_macs": 0.04812951489449754
+   },
+   "test": {
+    "correct": 5873,
+    "n": 6300,
+    "top1": 93.22222222222223,
+    "rel_macs": 0.04812951489449754
+   }
+  },
+  "exit10": {
+   "val": {
+    "correct": 6006,
+    "n": 6300,
+    "top1": 95.33333333333333,
+    "rel_macs": 0.059750377077962706
+   },
+   "test": {
+    "correct": 5973,
+    "n": 6300,
+    "top1": 94.80952380952381,
+    "rel_macs": 0.059750377077962706
+   }
+  },
+  "exit12": {
+   "val": {
+    "correct": 6025,
+    "n": 6300,
+    "top1": 95.63492063492063,
+    "rel_macs": 0.07137123926142788
+   },
+   "test": {
+    "correct": 5993,
+    "n": 6300,
+    "top1": 95.12698412698413,
+    "rel_macs": 0.07137123926142788
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "schedule": "8/12",
+   "threshold": 0.49,
+   "val_top1": 95.5397,
+   "val_mean_rel_macs": 0.05005,
+   "val_correct": 6019,
+   "val_n": 6300,
+   "val_exit_counts": "5780/520",
+   "test_top1": 94.7778,
+   "test_mean_rel_macs": 0.05032,
+   "test_correct": 5971,
+   "test_n": 6300,
+   "test_exit_counts": "5706/594"
+  },
+  {
+   "target_val_top1": 95.81,
+   "schedule": "8/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.0,
+   "schedule": "8/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.5,
+   "schedule": "8/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 95.5,
+   "schedule": "6/12",
+   "threshold": 0.64,
+   "val_top1": 95.5238,
+   "val_mean_rel_macs": 0.04581,
+   "val_correct": 6018,
+   "val_n": 6300,
+   "val_exit_counts": "4620/1680",
+   "test_top1": 94.9524,
+   "test_mean_rel_macs": 0.04625,
+   "test_correct": 5982,
+   "test_n": 6300,
+   "test_exit_counts": "4540/1760"
+  },
+  {
+   "target_val_top1": 95.81,
+   "schedule": "6/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.0,
+   "schedule": "6/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.5,
+   "schedule": "6/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 95.5,
+   "schedule": "6/8/10/12",
+   "threshold": 0.65,
+   "val_top1": 95.5556,
+   "val_mean_rel_macs": 0.04219,
+   "val_correct": 6020,
+   "val_n": 6300,
+   "val_exit_counts": "4562/862/409/467",
+   "test_top1": 94.9683,
+   "test_mean_rel_macs": 0.04263,
+   "test_correct": 5983,
+   "test_n": 6300,
+   "test_exit_counts": "4495/839/420/546"
+  },
+  {
+   "target_val_top1": 95.81,
+   "schedule": "6/8/10/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.0,
+   "schedule": "6/8/10/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.5,
+   "schedule": "6/8/10/12",
+   "threshold": null,
+   "note": "target not reached on val"
+  }
+ ]
+}

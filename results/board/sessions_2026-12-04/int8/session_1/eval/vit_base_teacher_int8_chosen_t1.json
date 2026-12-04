@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 6080,
+  "top1": 96.5079365079365,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    6080
+  ],
+  "name": "vit_base_teacher_int8_chosen",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_base_teacher_dense_r224_qdq_lin_mm.engine"
+  ],
+  "engine_sha256": [
+    "4cd26763bb5ef7e461b9cdba12f5c0c73a5c56cbe60b34ed934106efca8c46c0"
+  ],
+  "json_sha256": [
+    "af099da12e2602df540718d5171d3f1dd28a77f0be9dc05e17450cf0c10b2790"
+  ],
+  "resolutions": [
+    224
+  ],
+  "device": "cuda"
+}

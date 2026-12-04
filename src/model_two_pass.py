@@ -1,12 +1,13 @@
-"""RLoop: one timm ViT applied twice with the same weights.
+"""Two-pass ViT (--mode rloop): pass 1 at low resolution selects the patch tokens that pass 2
+processes at high resolution. Both passes use the same weights (class RLoop).
 
-Pass 1: image at r1 (default 112), position embedding resampled by timm (dynamic_img_size=True).
-        Returns logits1, the last-block cls-to-patch attention (mean over heads, detached) and the
-        final normalised tokens (not detached, used by the carry path).
+Pass 1: image at r1 (default 112). timm resamples the position embedding (dynamic_img_size=True).
+        Returns logits1, the cls-to-patch attention of the last block (mean over heads, detached)
+        and the final normalised tokens (not detached, used by the carry path).
 Pass 2: image at r2 (default 224). Keeps the top-k patch tokens ranked by the pass-1 attention map,
-        bilinearly upsampled from the r1/16 grid to the r2/16 grid (or k random tokens with
-        --select random). Position embeddings are added before selection, so every kept token has
-        the embedding of its own grid position. Optional latent carry, zero-initialised:
+        which is bilinearly upsampled from the r1/16 grid to the r2/16 grid. With --select random
+        it keeps k random tokens. Position embeddings are added before selection, so every kept
+        token has the embedding of its own grid position. Optional latent carry, zero-initialised:
           cls:       pass-1 final cls token -> Linear -> added to the pass-2 cls token
           cls+patch: also pass-1 final patch tokens, upsampled to the r2/16 grid, gathered at the
                      kept positions -> second Linear -> added to the kept patch tokens
@@ -33,8 +34,9 @@ def n_kept(r2, keep):
 
 
 def _attn_with_cls(a, x):
-    """Same computation as timm Attention.forward (non-fused path); also returns cls->patch attention.
-    Attributes added in later timm releases (gate, attn_dim, norm) are optional, so older timm works."""
+    """Same computation as timm Attention.forward (non-fused path). Also returns the cls-to-patch
+    attention. Attributes added in later timm releases (gate, attn_dim, norm) are optional, so older
+    timm releases work."""
     B, N, C = x.shape
     gate = a.gate(x).sigmoid() if getattr(a, "gate", None) is not None else None
     head_dim = getattr(a, "head_dim", C // a.num_heads)

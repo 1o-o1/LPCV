@@ -1,7 +1,7 @@
-"""Shared helpers for the Jetson scripts: statistics, CSV output, board state, file lists, preprocessing.
+"""Shared helpers of the Jetson scripts: statistics, CSV output, board state, image lists and preprocessing.
 
-Nothing here imports TensorRT, so every function can be tested on a CPU. The statistics, CSV and board-state
-functions follow the Lab 1 bench.py (P50 = statistics.median, P99 = nearest rank, GR3D_FREQ checks).
+This module does not import TensorRT, so every function runs on a CPU. P50 is the median. P99 is the
+nearest-rank value. Both follow the course measurement protocol.
 """
 import csv
 import hashlib
@@ -12,10 +12,10 @@ import sys
 
 import torch
 
-# Course-supplied helpers live here on the board (same variable and default as the Lab 1 common.py).
+# Folder with the helper files that the course supplied on the board.
 HELPER_DIR = os.environ.get("LAB1_HELPER_DIR", "/course-data/lab1")
 THERMAL_ZONES = ["cpu-thermal", "gpu-thermal", "tj-thermal"]
-# Mean/std presets of the training code (data.py). The engine sees exactly this preprocessing.
+# Mean and std presets. The engine input uses one of them.
 PRESETS = {"augreg": ([0.5, 0.5, 0.5], [0.5, 0.5, 0.5]),
            "imagenet": ([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
@@ -24,7 +24,7 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 # ---------------- course helper ----------------
 
 def import_power_window():
-    """Import the UNCHANGED course power_window.py from HELPER_DIR and refuse any other copy.
+    """Import the course file power_window.py from HELPER_DIR and refuse a copy from any other folder.
     Returns (PowerWindow class, telemetry log path, helper file)."""
     if HELPER_DIR not in sys.path:
         sys.path.insert(0, HELPER_DIR)
@@ -47,7 +47,7 @@ def sha256_of(path):
 
 
 def append_csv_row(path, columns, row):
-    """Append one row, writing the header first if the file is new (as Lab 1 common.append_csv_row)."""
+    """Append one row. Write the header first if the file is new."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     new = not os.path.exists(path) or os.path.getsize(path) == 0
     with open(path, "a", newline="") as f:
@@ -66,7 +66,7 @@ def existing_row(csv_path, **keys):
 
 
 def write_new_csv(path, header, rows):
-    """Write a CSV that must not exist yet (never overwrites a result)."""
+    """Write a CSV file that must not exist yet. A result file is never overwritten."""
     if os.path.exists(path):
         raise FileExistsError(f"refusing to overwrite {path}")
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -77,7 +77,7 @@ def write_new_csv(path, header, rows):
 
 
 def read_list(path):
-    """File list as written by make_split.py: 'relative/path<TAB>label' or 'relative/path label' per line."""
+    """Image list: 'relative/path<TAB>label' or 'relative/path label' per line."""
     items = []
     with open(path, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
@@ -98,7 +98,7 @@ def read_list(path):
 
 
 def eval_transform(preset="augreg", resize=256, crop=224):
-    """Resize (bicubic), center crop, ToTensor, Normalize: the val transform of data.py."""
+    """Resize (bicubic), centre crop, ToTensor, Normalize. Used by bench_chain.py and eval_chain.py."""
     from torchvision import transforms
     from torchvision.transforms import InterpolationMode
     mean, std = PRESETS[preset]
@@ -121,7 +121,7 @@ def p50(values):
 
 
 def p99_nearest_rank(values):
-    """Value of rank ceil(0.99 n) in sorted order, computed in integers (Lab 1 bench.py)."""
+    """Value of rank ceil(0.99 n) in sorted order, computed in integers."""
     values = sorted(values)
     rank = min(max((99 * len(values) + 99) // 100, 1), len(values))
     return values[rank - 1]
@@ -154,7 +154,7 @@ def expected_energy(fractions, energies):
     return sum(p * e for p, e in zip(fractions, energies) if p > 0)
 
 
-# ---------------- board state (as Lab 1 bench.py) ----------------
+# ---------------- board state ----------------
 
 def read_temperatures():
     temps = {z: "" for z in THERMAL_ZONES}
@@ -199,6 +199,6 @@ def count_gr3d_nonzero(lines):
 
 
 def synchronize(device):
-    """Wait until the GPU has finished all queued work (no-op for the CPU tests)."""
+    """Wait until the GPU has finished all queued work. Does nothing on a CPU."""
     if torch.device(device).type == "cuda":
         torch.cuda.synchronize()

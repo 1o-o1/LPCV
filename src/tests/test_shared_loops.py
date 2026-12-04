@@ -1,7 +1,10 @@
-"""Shared-loop tests: recloop and blockloop in model_shared_loops.py, their MACs, losses, training and
-evaluation dry runs, ONNX export and a latency smoke test. CPU, random weights standing in for the checkpoints,
-no downloads. Run: python -B tests/test_shared_loops.py. Outputs go to tests/_shared_loops/ (overwritten per run).
+"""CPU tests of the shared loops (recloop and blockloop): models, MAC counts, losses, dry runs, export and
+latency. Random weights replace the checkpoints. No downloads.
+
+Run: python -B tests/test_shared_loops.py
+Outputs go to tests/_shared_loops/ and are overwritten per run.
 """
+import argparse
 import json
 import math
 import os
@@ -20,7 +23,7 @@ import bench_latency as BL  # noqa: E402
 import evaluate as ER  # noqa: E402
 import export_onnx as EX  # noqa: E402
 import macs as M  # noqa: E402
-import model_shared_loops as H7  # noqa: E402
+import model_shared_loops as shared_loops  # noqa: E402
 import train as TR  # noqa: E402
 from model_shared_loops import BL_CONFIGS, BlockLoop, RecLoop, rec_table  # noqa: E402
 from model_two_pass import create_vit  # noqa: E402
@@ -82,7 +85,7 @@ class _Args:
 
 # ================================================================================ recloop
 @torch.no_grad()
-def test_r1_e10_a10_equals_plain_timm():
+def test_recloop_e10_a10_equals_plain_timm():
     v = _src(0)
     x = _x(3, seed=1)
     ref = v(x)
@@ -97,20 +100,20 @@ def test_r1_e10_a10_equals_plain_timm():
     assert max(errs.values()) < 1e-5, errs
 
 
-def test_r2_tables():
+def test_recloop_tables():
     hand = {1: [0] * 10, 2: [0] * 5 + [1] * 5, 4: [0, 0, 1, 1, 2, 2, 3, 3, 3, 3], 5: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
             10: list(range(10))}
     for n, t in hand.items():
         assert rec_table(n) == t, (n, rec_table(n))
-    for E in H7.REC_EXPERT_CHOICES:
-        for A in H7.REC_ATTN_CHOICES:
+    for E in shared_loops.REC_EXPERT_CHOICES:
+        for A in shared_loops.REC_ATTN_CHOICES:
             m = RecLoop(TI, C, E, A)
             assert m.expert_index == hand[E] and m.attn_index == hand[A]
             assert len(m.ffn) == E and len(m.attn) == A
     print("  tables: E in {1,2,4,5,10} and A in {1,2,5,10} match the hand tables (E=4: 1-2, 3-4, 5-6, 7-10)")
 
 
-def test_r3_shared_tensor_per_group_and_head_tail_unshared():
+def test_recloop_shared_tensor_per_group_and_head_tail_unshared():
     for E, A in ((4, 1), (5, 2), (1, 1), (10, 10), (2, 5)):
         m = RecLoop(TI, C, E, A)
         qkv_ids = [id(m.attn_weights(k)[0]) for k in range(10)]
@@ -142,7 +145,7 @@ def test_r3_shared_tensor_per_group_and_head_tail_unshared():
 
 
 @torch.no_grad()
-def test_r4_select_copies_one_block_and_mean_is_mean():
+def test_recloop_select_copies_one_block_and_mean_is_mean():
     v = _src(4)
     for E, A in ((4, 1), (5, 2), (2, 5)):
         m = _rec(E, A, v, "select")
@@ -169,7 +172,7 @@ def test_r4_select_copies_one_block_and_mean_is_mean():
     print("  select: every group equals exactly one member block (LN with it); mean: element-wise group mean")
 
 
-def test_r5_greedy_search_uses_only_the_given_subset():
+def test_recloop_greedy_search_uses_only_the_given_subset():
     v = _src(5)
     m = RecLoop(TI, C, 4, 1)
     torch.manual_seed(7)
@@ -188,7 +191,7 @@ def test_r5_greedy_search_uses_only_the_given_subset():
             assert rec["chosen_block"] == max(accs, key=lambda b: (accs[b], -b))
     # the final model's subset accuracy equals the accuracy recorded for the last searched group's choice
     last = [r for r in info["search"] if r["subset_top1"]][-1]
-    acc = H7.subset_accuracy(m, batches)
+    acc = shared_loops.subset_accuracy(m, batches)
     assert abs(acc - last["subset_top1"][str(last["chosen_block"] + 1)]) < 1e-9
     tab = info["table"]
     assert [t["source_block"] for t in tab if t["kind"] == "attn"][0] in range(2, 12)
@@ -202,7 +205,7 @@ def test_r5_greedy_search_uses_only_the_given_subset():
           f"all on the given subset; chosen = arg-max of the logged accuracies; script subset = training images")
 
 
-def test_r6_exit_heads_separate_and_input_384():
+def test_recloop_exit_heads_separate_and_input_384():
     m = RecLoop(TI, C, 4, 1, exit_recs=(2, 4, 6))
     ids = set()
     for k, h in m.exit_heads.items():
@@ -225,7 +228,7 @@ def test_r6_exit_heads_separate_and_input_384():
 
 
 @torch.no_grad()
-def test_r7_feature_term_hand_and_teacher_index():
+def test_recloop_feature_term_hand_and_teacher_index():
     h = torch.tensor([[[1.0, 2.0, 4.0], [0.0, -1.0, 3.0]]])
     t = torch.tensor([[[2.0, 2.0, 1.0], [1.0, 1.0, 0.5]]])
 
@@ -234,46 +237,46 @@ def test_r7_feature_term_hand_and_teacher_index():
         var = ((a - mu) ** 2).mean(-1, keepdim=True)
         return (a - mu) / torch.sqrt(var + 1e-6)
     hand = ((ln0(h) - ln0(t)) ** 2).sum(-1).mean()
-    got = H7.feature_term([(h, t)])
+    got = shared_loops.feature_term([(h, t)])
     hand2 = (hand + ((ln0(2 * h + 1) - ln0(t)) ** 2).sum(-1).mean()) / 2
-    got2 = H7.feature_term([(h, t), (2 * h + 1, t)])
+    got2 = shared_loops.feature_term([(h, t), (2 * h + 1, t)])
     assert abs(got.item() - hand.item()) < 1e-6 and abs(got2.item() - hand2.item()) < 1e-6
     v = _src(6)
     x = _x(2, seed=9)
-    tf = H7.block_outputs(v, x)
+    tf = shared_loops.block_outputs(v, x)
     m = _rec(10, 10, v)
     _, hs = m.run(x, feats=True)
     pairs = m.feature_pairs(hs, tf)
     assert len(pairs) == 10 and all(pairs[k - 1][1] is tf[k] for k in range(1, 11))
-    zero = H7.feature_term(pairs).item()
-    shifted = H7.feature_term([(hs[k - 1], tf[k - 1]) for k in range(1, 11)]).item()
+    zero = shared_loops.feature_term(pairs).item()
+    shifted = shared_loops.feature_term([(hs[k - 1], tf[k - 1]) for k in range(1, 11)]).item()
     assert zero < 1e-10 and shifted > 1e-3
     print(f"  feature term: hand {hand.item():.6f} = code {got.item():.6f}; recursion k vs teacher block k+1; "
           f"E=A=10 value {zero:.1e} (index shifted by one: {shifted:.3f})")
 
 
-def test_r8_auto_beta_equal_terms_at_step0():
+def test_recloop_auto_beta_equal_terms_at_step0():
     v, tv = _src(7), _src(8)
     x, y = _x(4, seed=10), torch.randint(0, C, (4,), generator=torch.Generator().manual_seed(1))
     rows = []
-    for name, m in (("recloop E4 A1", _rec(4, 1, v).train()),
+    for name, m in (("recloop E=4 A=1", _rec(4, 1, v).train()),
                     ("blockloop (2,4,2,2) hard-tied", _bl((2, 4, 2, 2), v, anneal=False).train())):
         ctx = {"fteacher": v, "beta": None, "warm": False}
-        loss, _ = H7.compute_loss(m, tv, x, y, _Args, ctx)
+        loss, _ = shared_loops.compute_loss(m, tv, x, y, _Args, ctx)
         bi = ctx["beta_info"]
         with torch.no_grad():
             outs, hs = m.run(x, feats=True)
-            lt = H7.logit_term(m, outs, tv(x), y, _Args).item()
-            ft = H7.feature_term(m.feature_pairs(hs, H7.block_outputs(v, x))).item()
+            lt = shared_loops.logit_term(m, outs, tv(x), y, _Args).item()
+            ft = shared_loops.feature_term(m.feature_pairs(hs, shared_loops.block_outputs(v, x))).item()
         assert abs(ctx["beta"] * ft - lt) < 1e-4 * lt and abs(loss.item() - 2 * lt) < 1e-4 * lt
         rows.append(f"{name}: beta {ctx['beta']:.3f}, logit term {lt:.4f}, beta*feature {ctx['beta'] * ft:.4f}")
     ctx = {"fteacher": v, "beta": None, "warm": False}
-    H7.compute_loss(_rec(10, 10, v).train(), tv, x, y, _Args, ctx)
+    shared_loops.compute_loss(_rec(10, 10, v).train(), tv, x, y, _Args, ctx)
     assert ctx["beta"] == 1.0 and "zero" in ctx["beta_info"]["note"]
     print("  " + "; ".join(rows) + "; E=A=10 (feature term 0): beta = 1 with a note")
 
 
-def test_r9_warm_freezes_head_tail_exits():
+def test_recloop_warm_freezes_head_tail_exits():
     v, tv = _src(9), _src(10)
     x, y = _x(2, seed=11), torch.randint(0, C, (2,))
     for m, train_prefixes in ((_rec(4, 1, v, step_norm=True, lora_rank=2).train(), RecLoop.WARM_TRAINABLE),
@@ -283,7 +286,7 @@ def test_r9_warm_freezes_head_tail_exits():
         opt = torch.optim.AdamW(m.parameters(), lr=1e-2, weight_decay=0.05)
         for _ in range(2):
             ctx = {"fteacher": v, "beta": 1.0, "warm": True}
-            loss, outs = H7.compute_loss(m, tv, x, y, _Args, ctx)
+            loss, outs = shared_loops.compute_loss(m, tv, x, y, _Args, ctx)
             assert outs == []
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -302,7 +305,7 @@ def test_r9_warm_freezes_head_tail_exits():
 
 
 @torch.no_grad()
-def test_r10_lora_noop_and_fold():
+def test_recloop_lora_noop_and_fold():
     v = _src(11)
     x = _x(2, seed=12)
     base = _rec(4, 1, v)
@@ -320,7 +323,7 @@ def test_r10_lora_noop_and_fold():
     print(f"  LoRA: exact no-op at init (torch.equal); folded vs unfolded max |diff| {err:.1e}; state-dict keys unchanged")
 
 
-def test_r11_unique_params_hand_count():
+def test_recloop_unique_params_hand_count():
     ex3 = 3 * EXIT
     hand = {(10, 10): EMB + 2 * BLOCK + 10 * (ATT + LN) + 10 * (FFN + LN) + FIN + ex3,
             (4, 1): EMB + 2 * BLOCK + 1 * (ATT + LN) + 4 * (FFN + LN) + FIN + ex3,
@@ -338,7 +341,7 @@ def test_r11_unique_params_hand_count():
           f"(1,1) {hand[(1, 1)]:,}; (4,1)+step-norm+LoRA4 {got:,}")
 
 
-def test_r12_macs_cumulative_once_per_sample():
+def test_recloop_macs_cumulative_once_per_sample():
     blk = 12 * N * D * D + 2 * N * N * D
     emb, hx, hf = P * 768 * D, 2 * D * C, D * C
     for e in (2, 4, 6):
@@ -359,9 +362,200 @@ def test_r12_macs_cumulative_once_per_sample():
           f"one cost per sample at 4 thresholds")
 
 
+LORA_FFN_NAMES = ("lora_fc1_A", "lora_fc1_B", "lora_fc2_A", "lora_fc2_B")
+LORA_ATTN_NAMES = ("lora_qkv_A", "lora_qkv_B", "lora_proj_A", "lora_proj_B")
+
+
+@torch.no_grad()
+def test_recloop_ffn_lora_noop_and_fold():
+    v = _src(13)
+    x = _x(2, seed=14)
+    base = _rec(4, 10, v)
+    ref0, h0 = base.run(x, feats=True)
+    errs = []
+    for ra in (0, 2):  # FFN LoRA alone, and with the attention LoRA
+        lo = _rec(4, 10, v, lora_rank=ra, lora_rank_ffn=4)
+        o, h = lo.run(x, feats=True)
+        assert all(torch.equal(a, b) for a, b in zip(ref0 + h0, o + h)), "FFN LoRA at init is not an exact no-op"
+        lora = {n: p for n, p in lo.named_parameters() if "lora" in n}
+        assert set(lora) == set(LORA_FFN_NAMES + (LORA_ATTN_NAMES if ra else ()))
+        assert all(n.startswith(RecLoop.WARM_TRAINABLE) and p.ndim == 3 for n, p in lora.items())
+        assert lo.lora_fc1_A.shape == (10, 4, D) and lo.lora_fc1_B.shape == (10, HID, 4)
+        assert lo.lora_fc2_A.shape == (10, 4, HID) and lo.lora_fc2_B.shape == (10, D, 4)
+        assert not lo.lora_fc1_B.any() and not lo.lora_fc2_B.any()
+        assert lo.lora_fc1_A.abs().sum(-1).min() > 0 and lo.lora_fc2_A.abs().sum(-1).min() > 0
+        # B = 0: every recursion's B gets a gradient, A gets none yet
+        with torch.enable_grad():
+            lo(x).sum().backward()
+        for B, A in ((lo.lora_fc1_B, lo.lora_fc1_A), (lo.lora_fc2_B, lo.lora_fc2_A)):
+            assert B.grad.abs().amax((1, 2)).min() > 0 and A.grad.abs().max() == 0
+        lo.zero_grad()
+        # the update of recursion 5 changes recursion 5 and later, nothing before it
+        g = torch.Generator().manual_seed(3)
+        lo.lora_fc2_B[4].copy_(0.05 * torch.randn(lo.lora_fc2_B[4].shape, generator=g))
+        h5 = lo.run(x, feats=True)[1]
+        assert all(torch.equal(h0[k], h5[k]) for k in range(4))
+        assert all(_maxdiff(h0[k], h5[k]) > 1e-5 for k in range(4, 10))
+        for n in lo.lora_targets():
+            B = getattr(lo, f"lora_{n}_B")
+            B.copy_(0.02 * torch.randn(B.shape, generator=g))
+        ref, ref_h = lo.run(x, feats=True)
+        keys = set(lo.state_dict())
+        lo.fold_lora()
+        got, got_h = lo.run(x, feats=True)
+        errs.append(max(_maxdiff(a, b) for a, b in zip(ref + ref_h, got + got_h)))
+        assert lo.folded and set(lo.state_dict()) == keys and errs[-1] < 1e-4
+        assert _maxdiff(ref[-1], ref0[-1]) > 1e-4
+        for k in range(10):
+            f = lo.ffn[lo.expert_index[k]]
+            w1, b1, w2, b2 = lo.ffn_weights(k)
+            assert torch.equal(w1, lo.fold_fc1[k]) and torch.equal(w2, lo.fold_fc2[k])
+            assert b1 is f.fc1.bias and b2 is f.fc2.bias  # biases stay shared
+            assert _maxdiff(w1, f.fc1.weight + lo.lora_fc1_B[k] @ lo.lora_fc1_A[k]) < 1e-7
+            assert _maxdiff(w2, f.fc2.weight + lo.lora_fc2_B[k] @ lo.lora_fc2_A[k]) < 1e-7
+            assert (lo.attn_weights(k)[0] is lo.attn[k].qkv.weight) == (ra == 0)
+        # load_state_dict drops the folded state: the loaded LoRA is used, not the old folded weights
+        sd = {n: t.clone() for n, t in lo.state_dict().items()}
+        sd["lora_fc1_B"] = sd["lora_fc1_B"] + 0.02 * torch.randn(sd["lora_fc1_B"].shape, generator=g)
+        fresh = _rec(4, 10, v, lora_rank=ra, lora_rank_ffn=4)
+        fresh.load_state_dict(sd)
+        lo.load_state_dict(sd)
+        assert not lo.folded and _maxdiff(lo(x), got[-1]) > 1e-5
+        assert all(torch.equal(a, b) for a, b in zip(lo.exits(x), fresh.exits(x)))
+    print(f"  FFN LoRA (alone and with attention LoRA): exact no-op at init (torch.equal), gradient reaches every "
+          f"recursion's B, recursion 5's update leaves recursions 1-4 bitwise unchanged; folded vs unfolded "
+          f"max |diff| {max(errs):.1e}; state-dict keys unchanged, biases shared")
+
+
+def test_recloop_ffn_lora_params_and_macs():
+    def count(m):
+        return sum(p.numel() for p in m.parameters())
+    ex3, r, rf = 3 * EXIT, 4, 3
+    lora_a = 10 * (r * D + 3 * D * r + r * D + D * r)
+    lora_f = 10 * (rf * D + HID * rf + rf * HID + D * rf)
+    plain = EMB + 2 * BLOCK + 10 * (ATT + LN) + 4 * (FFN + LN) + FIN + ex3  # E=4, A=10
+    m0, mf = RecLoop(TI, C, 4, 10), RecLoop(TI, C, 4, 10, lora_rank_ffn=rf)
+    assert count(m0) == plain and count(mf) == plain + lora_f
+    assert count(RecLoop(TI, C, 4, 10, lora_rank=r, lora_rank_ffn=rf)) == plain + lora_a + lora_f
+    i0, i1 = shared_loops.macs_info(m0, 224), shared_loops.macs_info(mf, 224)
+    assert i1["params_unique"] == plain + lora_f and i1["lora_rank_ffn"] == rf and i0["lora_rank_ffn"] == 0
+    assert i1["exit_alone"] == i0["exit_alone"] and i1["schedules"] == i0["schedules"]
+    mf.fold_lora()
+    assert shared_loops.macs_info(mf, 224)["params_unique"] == plain + lora_f  # the folded weights are buffers, not counted
+    # options off: no new state-dict keys; attention LoRA alone: its four keys only
+    keys0 = set(m0.state_dict())
+    assert not any("lora" in k or k.startswith("fold_") for k in keys0)
+    assert set(RecLoop(TI, C, 4, 10, lora_rank=r).state_dict()) - keys0 == set(LORA_ATTN_NAMES)
+    assert set(mf.state_dict()) - keys0 == set(LORA_FFN_NAMES)
+    print(f"  unique params E=4 A=10: {plain:,}; + FFN LoRA rank {rf}: {plain + lora_f:,} (+{lora_f:,} = "
+          f"10 * 2 * r * (192 + 768)); MACs unchanged; no new state-dict keys with the option off")
+
+
+@torch.no_grad()
+def test_recloop_lora_svd_init():
+    v = _src(15)
+    x = _x(2, seed=16)
+    orig = {"qkv": lambda b: b.attn.qkv.weight, "proj": lambda b: b.attn.proj.weight,
+            "fc1": lambda b: b.mlp.fc1.weight, "fc2": lambda b: b.mlp.fc2.weight}
+
+    def used(m, k):
+        wq, _, wp, _ = m.attn_weights(k)
+        w1, _, w2, _ = m.ffn_weights(k)
+        return {"qkv": wq, "proj": wp, "fc1": w1, "fc2": w2}
+
+    def werr(m):
+        """Per weight: mean over the recursions of ||block weight - recursion weight|| / ||block weight||."""
+        out = dict.fromkeys(orig, 0.0)
+        for k in range(10):
+            u = used(m, k)
+            for n, get in orig.items():
+                w = get(v.blocks[k + 1])
+                out[n] += ((w - u[n]).norm() / w.norm()).item() / 10
+        return out
+
+    # full rank (192 = the smaller dimension of every weight): recursion k has the weights of block k+1
+    full = _rec(4, 1, v, lora_rank=D, lora_rank_ffn=D, lora_init="svd")
+    worst = max(_maxdiff(used(full, k)[n], get(v.blocks[k + 1])) for k in range(10) for n, get in orig.items())
+    assert worst < 1e-5, worst
+    assert full.ffn_weights(9)[1] is full.ffn[3].fc1.bias and full.attn_weights(9)[1] is full.attn[0].qkv.bias
+    # low rank: lower weight error than rank 0, and lower again at a higher rank
+    e0 = werr(_rec(4, 10, v))
+    zero = _rec(4, 10, v, lora_rank_ffn=8)
+    lo8 = _rec(4, 10, v, lora_rank_ffn=8, lora_init="svd")
+    e8, e32 = werr(lo8), werr(_rec(4, 10, v, lora_rank_ffn=32, lora_init="svd"))
+    ez = werr(zero)  # zero init at the same rank: the weights do not move
+    assert all(abs(ez[n] - e0[n]) < 1e-9 for n in e0) and "lora_svd" not in zero.init_info
+    for n in ("fc1", "fc2"):
+        assert e32[n] < e8[n] < 0.99 * e0[n], (n, e0[n], e8[n], e32[n])
+    assert e0["qkv"] == e8["qkv"] == 0.0 and e0["proj"] == e8["proj"] == 0.0  # A = 10: attention is unshared
+    rec = lo8.init_info["lora_svd"]
+    assert set(rec) == {"fc1", "fc2"} and rec["fc1"]["rank"] == rec["fc2"]["rank"] == 8
+    for n in ("fc1", "fc2"):
+        assert abs(rec[n]["weight_err_rank0"] - e0[n]) < 1e-5 and abs(rec[n]["weight_err"] - e8[n]) < 1e-5
+    # one recursion that does not hold its own block: error = tail of the singular values of the difference
+    k = next(k for k in range(10) if not torch.equal(v.blocks[k + 1].mlp.fc1.weight,
+                                                     lo8.ffn[lo8.expert_index[k]].fc1.weight))
+    w = v.blocks[k + 1].mlp.fc1.weight
+    S = torch.linalg.svdvals((w - lo8.ffn[lo8.expert_index[k]].fc1.weight).double())
+    hand = (S[8:].norm() / w.double().norm()).item()
+    got = ((w - lo8.ffn_weights(k)[0]).norm() / w.norm()).item()
+    assert abs(got - hand) < 1e-5, (got, hand)
+    # no difference to approximate (E = A = 10): B stays 0, A keeps its random rows, output = plain ViT
+    same = _rec(10, 10, v, lora_rank=2, lora_rank_ffn=2, lora_init="svd")
+    assert not any(getattr(same, f"lora_{n}_B").any() for n in orig)
+    assert all(getattr(same, f"lora_{n}_A").abs().sum(-1).min() > 0 for n in orig)
+    assert _maxdiff(same(x), v(x)) < 1e-5
+    # with the select search: B is 0 during the search, the svd uses the groups chosen by it
+    torch.manual_seed(7)
+    batches = [(_x(3, seed=60 + i), torch.randint(0, C, (3,))) for i in range(2)]
+    m = RecLoop(TI, C, 4, 10, lora_rank_ffn=D, lora_init="svd")
+    seen = []
+    hook = m.vit.patch_embed.register_forward_pre_hook(
+        lambda mod, inp: seen.append(bool(m.lora_fc1_B.any() or m.lora_fc2_B.any())))
+    info = m.init_from_vit(v, "select", batches)
+    hook.remove()
+    assert info["search"] and len(seen) == 10 * len(batches) and not any(seen)
+    assert m.lora_fc1_B.any() and info["lora_svd"]["fc1"]["weight_err"] < 1e-6
+    assert max(_maxdiff(m.ffn_weights(k)[0], v.blocks[k + 1].mlp.fc1.weight) for k in range(10)) < 1e-5
+    print(f"  svd init: full rank reproduces the block weights (max |diff| {worst:.1e}); mean relative weight error "
+          f"fc1 rank 0/8/32 = {e0['fc1']:.4f}/{e8['fc1']:.4f}/{e32['fc1']:.4f}, fc2 = {e0['fc2']:.4f}/{e8['fc2']:.4f}/"
+          f"{e32['fc2']:.4f}; rank-8 error of recursion {k + 1} = singular-value tail ({got:.5f} vs {hand:.5f}); "
+          f"search ran with B = 0")
+
+
+def test_recloop_args_without_new_keys():
+    from model_merge_and_timm import deploy
+    a = TR.parser().parse_args(["--mode", "recloop", "--arch", TI, "--out", "u", "--synthetic", "2",
+                                "--rec-experts", "4", "--rec-attn", "10", "--rec-step-lora", "2"])
+    assert a.rec_step_lora_ffn == 0 and a.rec_lora_init == "zero"
+    new = TR.build_student(a).eval()
+    with torch.no_grad():
+        new.lora_qkv_B.normal_(0, 0.02)
+    old = {k: val for k, val in vars(a).items() if k not in ("rec_step_lora_ffn", "rec_lora_init")}
+    m1 = TR.build_student(argparse.Namespace(**old)).eval()  # args as an old checkpoint has them
+    assert m1.lora_rank_ffn == 0 and m1.lora_init == "zero"
+    assert list(m1.state_dict()) == list(new.state_dict()) and not any("lora_fc" in k for k in m1.state_dict())
+    path = OUT / "old_args.pt"
+    torch.save({"model": new.state_dict(), "mode": "recloop", "args": old, "epoch": 1}, path)
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    a2 = ER.load_args(ck)
+    assert a2.rec_step_lora_ffn == 0 and a2.rec_lora_init == "zero"
+    m2, a3, _ = EX.load_student(str(path))
+    x = _x(2, seed=17)
+    with torch.no_grad():
+        m1.load_state_dict(ck["model"], strict=True)
+        ref = new(x)
+        assert torch.equal(m1(x), ref) and torch.equal(m2(x), ref)
+        dep = deploy(m2, a3, 224, 12)
+        assert _maxdiff(dep["module"](x), ref) < 1e-5
+    assert dep["params"] == sum(t.numel() for t in ck["model"].values()) and not hasattr(m2, "fold_fc1")
+    print("  checkpoint args without the new keys: build_student, eval load_args and export load_student give the "
+          "same model (same state-dict keys, bitwise equal output); deploy folds the attention LoRA only")
+
+
 # ================================================================================ blockloop
 @torch.no_grad()
-def test_b1_alpha0_equals_plain_timm_every_config():
+def test_blockloop_alpha0_equals_plain_timm_every_config():
     v = _src(20)
     x = _x(3, seed=21)
     ref = v(x)
@@ -377,7 +571,7 @@ def test_b1_alpha0_equals_plain_timm_every_config():
 
 
 @torch.no_grad()
-def test_b2_alpha1_uses_pass1_tensors_own_irrelevant():
+def test_blockloop_alpha1_uses_pass1_tensors_own_irrelevant():
     v = _src(22)
     x = _x(2, seed=23)
     for cfg in ((2, 4, 2, 2), (1, 2, 5, 1)):
@@ -412,7 +606,7 @@ def test_b2_alpha1_uses_pass1_tensors_own_irrelevant():
           "weights leaves the output bitwise unchanged; own gradient 0 at alpha 1, non-zero at 0.5")
 
 
-def test_b3_post_anneal_state_and_param_counts():
+def test_blockloop_post_anneal_state_and_param_counts():
     v = _src(24)
     hand = {(2, 4, 2, 2): EMB + 4 * BLOCK + 4 * CORE + 8 * 2 * LN + 8 * GATE + FIN,
             (1, 2, 5, 1): EMB + 2 * BLOCK + 2 * CORE + 10 * 2 * LN + 10 * GATE + FIN}
@@ -436,7 +630,7 @@ def test_b3_post_anneal_state_and_param_counts():
           f"(1,2,5,1) {hand[(1, 2, 5, 1)]:,} (= hand count; step-norm and gates on); reload is exact")
 
 
-def test_b4_application_order():
+def test_blockloop_application_order():
     for cfg in BL_CONFIGS:
         H, Mm, L, Tn = cfg
         m = BlockLoop(TI, C, *cfg)
@@ -454,7 +648,7 @@ def test_b4_application_order():
 
 
 @torch.no_grad()
-def test_b5_gates_start_as_noop():
+def test_blockloop_gates_start_as_noop():
     v = _src(27)
     x = _x(2, seed=28)
     errs = []
@@ -502,7 +696,7 @@ def _bl_slow_kv(m, x):
 
 
 @torch.no_grad()
-def test_b6_kv_reuse_reference_and_mac_saving():
+def test_blockloop_kv_reuse_reference_and_mac_saving():
     v = _src(29)
     x = _x(2, seed=30)
     errs = {}
@@ -526,7 +720,7 @@ def test_b6_kv_reuse_reference_and_mac_saving():
 
 
 @torch.no_grad()
-def test_b7_loop_exit_tail_on_copy_and_cost():
+def test_blockloop_loop_exit_tail_on_copy_and_cost():
     v = _src(31)
     x = _x(2, seed=32)
     for cfg in ((2, 4, 2, 2), (1, 2, 5, 1)):
@@ -563,12 +757,14 @@ def _eval(out, name, extra=()):
                     "--device", "cpu", "--no-amp", "--batch", "4", "--targets", "0", "50", "--val-match", "0", *extra])
 
 
-def test_d1_recloop_dry_runs_and_eval():
+def test_recloop_dry_runs_and_eval():
     runs = {"rec_e4a1_ex": ["--rec-experts", "4", "--rec-attn", "1"],
             "rec_e4a1_noexit": ["--rec-experts", "4", "--rec-attn", "1", "--exit-recs"],
             "rec_e5a2_mean_lora": ["--rec-experts", "5", "--rec-attn", "2", "--rec-init", "mean", "--rec-step-norm",
                                    "--rec-step-lora", "2", "--exit-w-last", "2"],
-            "rec_e4a1_warm": ["--rec-experts", "4", "--rec-attn", "1", "--feat-warm-epochs", "1"]}
+            "rec_e4a1_warm": ["--rec-experts", "4", "--rec-attn", "1", "--feat-warm-epochs", "1"],
+            "rec_e4a10_ffnlora_svd": ["--rec-experts", "4", "--rec-attn", "10", "--rec-step-lora-ffn", "2",
+                                      "--rec-lora-init", "svd"]}
     for name, extra in runs.items():
         out = OUT / name
         steps, epochs = (4, 2) if "warm" in name else (2, 1)
@@ -591,16 +787,26 @@ def test_d1_recloop_dry_runs_and_eval():
                 assert (out / "eval" / "logits" / f"{name}_{k}_{split}.npy").exists()
             assert s["per_pass"][k]["test"]["rel_macs"] == s["macs"]["exit_alone"][k] / M.REF
         assert (out / "eval" / f"{name}_curve.csv").exists()
-        assert set(s["macs"]["schedules"]) == {"/".join(sc) for sc in H7.schedules(names)}
+        assert set(s["macs"]["schedules"]) == {"/".join(sc) for sc in shared_loops.schedules(names)}
         for row in s["chosen"]:
             if row.get("threshold") is not None:
                 assert sum(int(c) for c in row["test_exit_counts"].split("/")) == row["test_n"] == 6
         assert any("val-match" in str(rw.get("note", "")) for rw in s["chosen"])
+        assert s["macs"]["lora_rank_ffn"] == ck["args"]["rec_step_lora_ffn"] == (2 if "ffnlora" in name else 0)
+        if "ffnlora" in name:
+            sv = tab["lora_svd"]
+            assert ck["args"]["rec_lora_init"] == "svd" and set(sv) == {"fc1", "fc2"}
+            assert all(sv[n]["rank"] == 2 and sv[n]["weight_err"] < sv[n]["weight_err_rank0"] for n in sv)
+            assert set(LORA_FFN_NAMES) <= set(ck["model"])
+            assert s["macs"]["params_unique"] == sum(t.numel() for t in ck["model"].values())
+        else:
+            assert ck["args"]["rec_lora_init"] == "zero" and "lora_svd" not in tab
+            assert not any("lora_fc" in k for k in ck["model"])
         print(f"  {name}: {steps} steps, outputs {names}, beta {h['beta_info']['beta']:.3f}, "
               f"EVAL0 {h['initial_val']['val']['top1']}, params {s['macs']['params_unique']:,}")
 
 
-def test_d2_blockloop_dry_runs_and_eval():
+def test_blockloop_dry_runs_and_eval():
     runs = {"bl_2422_anneal_exit_kv": ["--bl-head", "2", "--bl-mid", "4", "--bl-loops", "2", "--bl-tail", "2",
                                        "--bl-tie-epochs", "0.5", "--bl-exit", "--bl-kv-reuse"],
             "bl_1251_hard": ["--bl-head", "1", "--bl-mid", "2", "--bl-loops", "5", "--bl-tail", "1",
@@ -636,7 +842,7 @@ def test_d2_blockloop_dry_runs_and_eval():
               f"params {s['macs']['params_unique']:,}, saved epoch {ck['epoch']}")
 
 
-def test_d3_export_onnx_and_bench_latency():
+def test_export_onnx_and_bench_latency():
     try:
         import onnxruntime  # noqa: F401
         have_ort = True
@@ -649,8 +855,13 @@ def test_d3_export_onnx_and_bench_latency():
     jobs = [(OUT / "rec_e5a2_mean_lora" / "best.pt", d) for d in ("3", "5", "7", "12")]
     jobs += [(OUT / "bl_2422_anneal_exit_kv" / "best.pt", d) for d in ("1", "2")]
     jobs += [(OUT / "bl_1251_hard" / "best.pt", "5")]
+    jobs += [(OUT / "rec_e4a10_ffnlora_svd" / "best.pt", d) for d in ("5", "12")] + [(OUT / "rec_e4a1_ex" / "best.pt", "12")]
+    files = {}
     for ck, dep in jobs:
         info = EX.main(["--ckpt", str(ck), "--out-dir", str(od), "--n-check", "8", "--depth", dep])
+        files[(ck.parent.name, dep)] = od / info["file"]
+        if info["mode"] == "recloop":
+            assert info["recloop"]["lora_rank_ffn"] == (2 if "ffnlora" in ck.parent.name else 0)
         js = (od / info["file"].replace(".onnx", ".json")).read_text(encoding="utf-8")
         for s in secrets:
             assert s.lower() not in js.lower(), "user or host name written to the JSON"
@@ -666,6 +877,25 @@ def test_d3_export_onnx_and_bench_latency():
               f"max diff {c.get('max_abs_logit_diff')}, argmax equal {c.get('argmax_equal')}/{c.get('n_inputs')}")
         if have_ort:
             assert c["passed"] is True, c
+    # folded FFN LoRA: the graph has the same operations as a recloop without LoRA. Identity and Constant
+    # are left out: they do no computation and their counts follow the sharing (the exporter writes one
+    # Identity per repeated constant and stores every folded per-recursion weight as a Constant node).
+    import onnx
+    from collections import Counter
+    ops, n_fc, gw = {}, {}, {}
+    for run in ("rec_e4a1_ex", "rec_e4a10_ffnlora_svd"):
+        nodes = onnx.load(str(files[(run, "12")])).graph.node
+        ops[run] = Counter(nd.op_type for nd in nodes if nd.op_type not in ("Identity", "Constant"))
+        dims = [sorted(at.t.dims) for nd in nodes if nd.op_type == "Constant" for at in nd.attribute if at.name == "value"]
+        n_fc[run] = dims.count([D, HID])
+        js = json.loads(files[(run, "12")].with_suffix(".json").read_text(encoding="utf-8"))
+        gw[run] = (js["recloop"]["graph_weights"], js["params"])
+    assert ops["rec_e4a10_ffnlora_svd"] == ops["rec_e4a1_ex"], (ops["rec_e4a10_ffnlora_svd"], ops["rec_e4a1_ex"])
+    assert n_fc["rec_e4a10_ffnlora_svd"] - n_fc["rec_e4a1_ex"] == 20, n_fc  # fc1 and fc2 of 10 recursions
+    # the folded file stores one fc1 and fc2 per recursion: more weights than the unique trained parameters
+    assert gw["rec_e4a10_ffnlora_svd"][0] > gw["rec_e4a10_ffnlora_svd"][1] and gw["rec_e4a1_ex"][0] > 0, gw
+    print(f"  ONNX operations, 12 blocks: FFN LoRA folded = no LoRA: {dict(ops['rec_e4a1_ex'])}; "
+          f"weights in the file / unique parameters: {gw}")
     bench = OUT / "bench.jsonl"
     if bench.exists():
         bench.unlink()
@@ -675,7 +905,9 @@ def test_d3_export_onnx_and_bench_latency():
              ["--mode", "blockloop", "--depth", "2", "--bl-config", "2", "4", "2", "2", "--bl-kv-reuse"],
              ["--mode", "blockloop", "--depth", "3", "--bl-config", "1", "2", "5", "1"],
              ["--ckpt", str(OUT / "rec_e4a1_ex" / "best.pt"), "--depth", "5"],
-             ["--ckpt", str(OUT / "bl_2422_anneal_exit_kv" / "best.pt"), "--depth", "1"]]
+             ["--ckpt", str(OUT / "bl_2422_anneal_exit_kv" / "best.pt"), "--depth", "1"],
+             ["--mode", "recloop", "--depth", "12", "--rec-experts", "4", "--rec-attn", "10", "--rec-step-lora-ffn", "4"],
+             ["--ckpt", str(OUT / "rec_e4a10_ffnlora_svd" / "best.pt"), "--depth", "7"]]
     for r in runs:
         rec = BL.main(r + common)
         assert rec["iters"] == 5 and rec["median_ms"] > 0 and rec["mode"] in ("recloop", "blockloop")
@@ -683,10 +915,12 @@ def test_d3_export_onnx_and_bench_latency():
               f"(CPU fp32, smoke only), rel MACs {rec['rel_macs_vs_vit_b_224']:.5f}, params {rec['params']:,}")
     recs = [json.loads(s) for s in bench.read_text(encoding="utf-8").strip().splitlines()]
     assert len(recs) == len(runs) and recs[0]["macs"] == M.recloop_alone(D, 224, 2)
+    assert recs[-2]["recloop"]["lora_rank_ffn"] == 4 and recs[-2]["macs"] == M.single(D, 224)
+    assert recs[-1]["recloop"]["lora_rank_ffn"] == 2 and recs[-1]["macs"] == M.recloop_alone(D, 224, 6)
 
 
 @torch.no_grad()
-def test_d4_deploy_graph_equals_model():
+def test_deploy_graph_equals_model():
     from model_merge_and_timm import deploy
     v = _src(40)
     x = _x(2, seed=41)
@@ -711,7 +945,36 @@ def test_d4_deploy_graph_equals_model():
     assert max(errs.values()) < 1e-5, errs
 
 
-def test_d5_bad_flags_rejected():
+@torch.no_grad()
+def test_deploy_graph_ffn_lora():
+    from model_merge_and_timm import deploy
+    v = _src(42)
+    x = _x(2, seed=43)
+    errs = {}
+    for ra in ("0", "2"):  # FFN LoRA alone, and with the attention LoRA
+        for dep in (3, 5, 7, 12):
+            a = TR.parser().parse_args(["--mode", "recloop", "--arch", TI, "--out", "u", "--synthetic", "2",
+                                        "--rec-experts", "4", "--rec-attn", "10", "--rec-step-lora", ra,
+                                        "--rec-step-lora-ffn", "3"])
+            m = TR.build_student(a).eval()
+            m.init_from_vit(v)
+            for n in m.lora_targets():
+                getattr(m, f"lora_{n}_B").normal_(0, 0.02)
+            for h in m.exit_heads.values():  # zero at init: give the exits non-zero logits
+                h[1].weight.normal_(0, 0.02)
+            ref = m.exits(x)[[3, 5, 7, 12].index(dep)]
+            n_par = sum(p.numel() for p in m.parameters())
+            d = deploy(m, a, 224, dep)
+            errs[(ra, dep)] = _maxdiff(d["module"](x), ref)
+            assert m.folded and hasattr(m, "fold_fc1") and hasattr(m, "fold_qkv") == (ra != "0")
+            assert d["params"] == n_par and d["macs"] == M.recloop_alone(D, 224, None if dep == 12 else dep - 1)
+            assert "lora_ffn=3" in d["desc"] and ref.abs().max() > 1e-3
+    print(f"  deploy graph vs model outputs, FFN LoRA folded (alone and with attention LoRA), 3/5/7/12 blocks: "
+          f"max |diff| {max(errs.values()):.1e}; params and MACs as the unfolded model")
+    assert max(errs.values()) < 1e-5, errs
+
+
+def test_bad_flags_rejected():
     bad = [["--mode", "recloop", "--exit-recs", "10"], ["--mode", "blockloop", "--bl-head", "3"],
            ["--mode", "blockloop", "--bl-tie-epochs", "5"], ["--mode", "recloop", "--feat-beta", "0",
                                                               "--feat-warm-epochs", "1"]]
@@ -722,6 +985,17 @@ def test_d5_bad_flags_rejected():
         except SystemExit:
             pass
     print("  rejected: exit recursion 10, H+M*L+Tn != 12, tie epochs > epochs, warm epochs with beta 0")
+
+
+def test_bad_lora_flags_rejected():
+    bad = [["--mode", "recloop", "--rec-step-lora-ffn", "-1"], ["--mode", "recloop", "--rec-lora-init", "svd"]]
+    for b in bad:
+        try:
+            TR.main([*b, *_common(OUT / "bad")])
+            raise AssertionError(f"accepted {b}")
+        except SystemExit:
+            pass
+    print("  rejected: negative FFN LoRA rank, svd init without a LoRA rank")
 
 
 if __name__ == "__main__":

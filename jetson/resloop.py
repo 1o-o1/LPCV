@@ -1,15 +1,17 @@
-"""Two-resolution exit loop with two independent engines of the same model, and per-ONNX preprocessing.
+"""Two-resolution exit loop over two engines of one model, with preprocessing read from the export JSON.
 
-No TensorRT import here (TrtEngine is imported lazily from trt_chain), so everything is testable on a CPU.
+This module does not import TensorRT when it is loaded. TrtEngine is imported only when a loader needs it,
+so every other function runs on a CPU.
 
-Exit rule (as trt_chain.Chain.run_adaptive): run the low-resolution engine on the low-resolution tensor of
-the image; exit at path 1 when max softmax >= threshold (inclusive); otherwise run the 224 engine on the 224
-tensor of the same image and exit at path 2.
+Exit rule, as in trt_chain.Chain.run_adaptive: the low-resolution engine runs on the low-resolution tensor
+of the image. The image exits at path 1 when max softmax >= threshold. Otherwise the 224 engine runs on the
+224 tensor of the same image and the image exits at path 2.
 
-Preprocessing comes from the JSON written next to each ONNX file by export_onnx.py:
+The preprocessing comes from the JSON file that export_onnx.py writes next to each ONNX file:
     PIL RGB image -> resize the whole image to RxR, bicubic -> pixel / 255 -> (x - mean) / std -> 1x3xRxR FP32.
-This is the same PIL call as torchvision transforms.Resize((R, R), BICUBIC) on a PIL image, followed by
-ToTensor and Normalize (the val transform of src/train.py MultiRes). torchvision is not needed.
+torchvision transforms.Resize((R, R), BICUBIC) on a PIL image makes the same PIL call. With ToTensor and
+Normalize after it, this equals the validation transform of MultiRes in src/train.py. torchvision is not
+needed here.
 """
 import json
 import os
@@ -51,7 +53,7 @@ def load_meta(onnx_dir, engine_path):
 
 
 def preprocess_pil(img, meta):
-    """1x3xRxR FP32 tensor (CPU) of one PIL image, preprocessing of the export JSON."""
+    """1x3xRxR FP32 tensor on the CPU of one PIL image, preprocessed as the export JSON says."""
     from PIL import Image
     r = int(meta["resolution"])
     pp = meta["preprocessing"]
@@ -62,7 +64,7 @@ def preprocess_pil(img, meta):
 
 
 def load_tensors(path, metas):
-    """One decode of the image file, one tensor per meta (in order)."""
+    """Decode the image file once and return one tensor per meta, in order."""
     from PIL import Image
     with Image.open(path) as img:
         img = img.convert("RGB")
@@ -84,10 +86,10 @@ def check_engine_meta(engine, meta, path):
 # ---------------- the loop ----------------
 
 class ResLoop:
-    """Chain-like object (len, run_adaptive) for bench_chain.main and eval_resloop.
+    """Object with the Chain interface (len, run_adaptive) for bench_chain.main and eval_resloop.
 
-    engines: [low] or [low, high]. An input is a tuple with one tensor per engine (low first). With one
-    engine every image exits at path 1 (single-engine accuracy)."""
+    engines: [low] or [low, high]. An input is a tuple with one tensor per engine, low first. With one
+    engine every image exits at path 1. This gives the accuracy of a single engine."""
 
     def __init__(self, engines, metas, paths=None, logits="logits"):
         if not 1 <= len(engines) <= 2 or len(metas) != len(engines):
@@ -111,12 +113,12 @@ class ResLoop:
         return eng({eng.inputs[0][0]: x})[self.logits]
 
     def run_adaptive(self, xs, threshold):
-        """xs = (low tensor, high tensor). Returns (logits, path). One host sync (max_softmax) when there are
-        two engines; none with one engine."""
+        """xs = (low tensor, high tensor). Returns (logits, path). With two engines the host waits for the GPU
+        once, in max_softmax. With one engine it does not wait."""
         out = self._call(0, xs[0])
         if len(self.engines) == 1:
             return out, 1
-        if max_softmax(out) >= threshold:                   # <-- host sync, inclusive rule
+        if max_softmax(out) >= threshold:   # The host waits for the GPU here. The exit rule includes the threshold.
             return out, 1
         return self._call(1, xs[1]), 2
 
@@ -130,8 +132,8 @@ class ResLoop:
 
 
 def make_loader(onnx_dir, engine_factory=None):
-    """load(paths, carry, logits) for bench_chain.main: a ResLoop of independent engines checked against
-    their export JSONs. engine_factory replaces trt_chain.TrtEngine in the CPU tests."""
+    """Returns load(paths, carry, logits) for bench_chain.main. load builds a ResLoop of separate engines and
+    checks each engine against its export JSON. engine_factory replaces trt_chain.TrtEngine in the CPU tests."""
     def load(paths, carry="tokens", logits="logits"):
         if engine_factory is None:
             from trt_chain import TrtEngine
@@ -158,7 +160,7 @@ def expected_energy(p_exit_low, e_low, e_high):
 
 def single_engine_energy(csv_path, engine_sha, run_type):
     """energy_mj of the fixed depth-1 single-engine row of this engine file (any name), or None.
-    None also when more than one such row exists (ambiguous)."""
+    Also None when more than one such row exists, because the choice would be ambiguous."""
     import csv
     if not os.path.exists(csv_path):
         return None
@@ -167,6 +169,6 @@ def single_engine_energy(csv_path, engine_sha, run_type):
                 if r["mode"] == "fixed" and r["depth"] == "1" and r["run_type"] == run_type
                 and r["engine_sha256"] == engine_sha]
     if len(hits) > 1:
-        print(f"WARNING: {len(hits)} fixed rows for engine sha {engine_sha[:12]}; expected energy not computed")
+        print(f"WARNING: {len(hits)} fixed rows for engine sha {engine_sha[:12]}. The expected energy is not computed.")
         return None
     return hits[0] if hits else None

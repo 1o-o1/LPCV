@@ -1,5 +1,8 @@
-"""Multi-resolution timm tests (--mode timm-mr): CPU, random weights, no downloads.
-Run: python -B tests/test_multires.py. Outputs go to tests/_multires/ (overwritten per run).
+"""CPU tests of the multi-resolution timm model (--mode timm-mr): loss, MAC counts, BN recalibration, dry
+run, export and latency. Random weights, no downloads.
+
+Run: python -B tests/test_multires.py
+Outputs go to tests/_multires/ and are overwritten per run.
 """
 import csv
 import json
@@ -20,7 +23,7 @@ import bench_latency as BL  # noqa: E402
 import evaluate as ER  # noqa: E402
 import export_onnx as EX  # noqa: E402
 import macs as M  # noqa: E402
-import model_multires as H8  # noqa: E402
+import model_multires as multires  # noqa: E402
 import train as TR  # noqa: E402
 from model_resolution_loop import MRLoop  # noqa: E402
 from model_merge_and_timm import TimmSingle  # noqa: E402
@@ -30,7 +33,7 @@ from train import parser  # noqa: E402
 ARCH, TI = "fastvit_t8", "vit_tiny_patch16_224"
 TOL = 1e-5
 OUT = ROOT / "tests" / "_multires"
-EXISTING_FASTVIT_EVAL = ROOT.parent / "results" / "single_models" / "ts_fastvit_lr2e4" / "ts_fastvit_lr2e4_eval.json"
+FASTVIT_EVAL = ROOT.parent / "results" / "single_models" / "fastvit_t8_r224_lr2e4_seed0" / "fastvit_t8_r224_lr2e4_seed0_eval.json"
 
 
 def _x(b=2, r=224, seed=0):
@@ -48,7 +51,7 @@ def _mr(seed=0):
 
 
 class RecTeacher(nn.Module):
-    """Stand-in teacher: records its inputs, returns fixed logits."""
+    """Fake teacher: records its inputs and returns fixed logits."""
 
     def __init__(self):
         super().__init__()
@@ -72,7 +75,7 @@ def _record_single(model):
 
 # ------------------------------------------------------------------ model and loss
 @torch.no_grad()
-def test_f1_224_pass_equals_timm_single():
+def test_224_pass_equals_timm_single():
     mr = _mr(0).eval()
     ts = TimmSingle(ARCH, 45).eval()
     assert set(mr.state_dict()) == set(ts.state_dict())  # same keys: a timm-single checkpoint loads as timm-mr
@@ -85,7 +88,7 @@ def test_f1_224_pass_equals_timm_single():
     assert isinstance(m, TimmMR) and isinstance(m, TimmSingle) and m.mr_res == [160, 192]
 
 
-def test_f2_low_res_input_rule_and_teacher_sees_224_only():
+def test_low_res_input_rule_and_teacher_sees_224_only():
     a = _args()
     am = parser().parse_args(["--mode", "mrloop", "--arch", TI, "--out", "u", "--synthetic", "2",
                               "--mr-res", "160", "192"])
@@ -103,7 +106,7 @@ def test_f2_low_res_input_rule_and_teacher_sees_224_only():
         TR.compute_loss(v, t_v, x, y, am, g_v)
         # teacher: exactly one call, on the 224 crop itself
         assert len(t_s.seen) == 1 and torch.equal(t_s.seen[0], x) and t_s.seen[0].shape[-1] == 224
-        # student: pass 1 = the 224 crop, pass 2 = that crop resized (bicubic, antialias) -- as MRLoop
+        # student: pass 1 = the 224 crop, pass 2 = that crop resized (bicubic, antialias), as in MRLoop
         assert len(rec_s) == 2 and torch.equal(rec_s[0], x)
         r = rec_s[1].shape[-1]
         drawn.append(r)
@@ -115,7 +118,7 @@ def test_f2_low_res_input_rule_and_teacher_sees_224_only():
     assert set(drawn) == {160, 192}
 
 
-def test_f3_self_kd_target_detached():
+def test_self_kd_target_detached():
     # unit: no gradient reaches the 224 logits through self_kd
     a = _args(extra=["--mr-self-kd", "--mr-self-kd-weight", "0.7"])
     lf = torch.randn(4, 45, requires_grad=True)
@@ -156,15 +159,15 @@ def test_f3_self_kd_target_detached():
 
 
 # ------------------------------------------------------------------ MACs and chains
-def test_f4_macs_per_resolution():
+def test_macs_per_resolution():
     m = _mr(0)
     pm = res_macs(m, [160, 192, 224])
     existing = M.flop_macs(TimmSingle(ARCH, 45).deploy_copy(), 224)  # the timm-single counting path
     msg = f"  fastvit_t8 reparameterised MACs: {pm} rel {[round(v / M.REF, 5) for v in pm.values()]}; " \
           f"timm-single path at 224 {existing:,}"
-    if EXISTING_FASTVIT_EVAL.exists():
-        ex = json.loads(EXISTING_FASTVIT_EVAL.read_text(encoding="utf-8"))["macs"]["single"]
-        msg += f"; single_models ts_fastvit_lr2e4 eval.json {ex:,}"
+    if FASTVIT_EVAL.exists():
+        ex = json.loads(FASTVIT_EVAL.read_text(encoding="utf-8"))["macs"]["single"]
+        msg += f"; single_models fastvit_t8_r224_lr2e4_seed0 eval.json {ex:,}"
         assert pm[224] == ex
     print(msg)
     print(f"  ratios to 224: 192 {pm[192] / pm[224]:.4f} (pixels {192 ** 2 / 224 ** 2:.4f}), "
@@ -180,7 +183,7 @@ def test_f4_macs_per_resolution():
             assert (dep["module"](x) - m.eval().single(x)).abs().max().item() < 1e-3
 
 
-def test_f5_chain_cost_cumulative_each_sample_once():
+def test_chain_cost_cumulative_each_sample_once():
     pm = {160: 100, 192: 150, 224: 210}
     assert chain_costs(pm, (160, 224)) == [100, 310]
     assert chain_costs(pm, (160, 192, 224)) == [100, 250, 460]
@@ -207,7 +210,7 @@ def test_f5_chain_cost_cumulative_each_sample_once():
             return [torch.zeros(3, 160, 160), torch.zeros(3, 224, 224)], 0, 0
     dl = torch.utils.data.DataLoader(Dup(), batch_size=2)
     try:
-        H8.multi_model_logits({160: m, 224: m}, [160, 224], dl, torch.device("cpu"), False)
+        multires.multi_model_logits({160: m, 224: m}, [160, 224], dl, torch.device("cpu"), False)
         raise RuntimeError("duplicate accepted")
     except AssertionError:
         pass
@@ -231,7 +234,7 @@ class _Batches:
         return iter(self.batches)
 
 
-def test_f6_bn_recal_given_loader_bn_buffers_only():
+def test_bn_recal_given_loader_bn_buffers_only():
     m = _mr(3).eval()
     before = {k: v.clone() for k, v in m.state_dict().items()}
     loader = _Batches([3, 2, 4], 160, 0)
@@ -279,7 +282,7 @@ def test_f6_bn_recal_given_loader_bn_buffers_only():
     print(f"  first BN ({name}): |running_mean - weighted batch mean| {dm:.1e} (overall pixel mean diff "
           f"{(rbn.running_mean - allmean).abs().max().item():.1e}), rel |running_var - weighted var| {dv:.1e}")
     assert dm < 1e-4 and dv < 1e-4 and (rbn.running_mean - allmean).abs().max().item() < 1e-4
-    # deterministic in the loader; another loader gives other statistics
+    # The result depends only on the loader. Another loader gives other statistics.
     rc2, _ = bn_recalibrate(m, loader, None, 160)
     rc3, _ = bn_recalibrate(m, _Batches([3, 2, 4], 160, 1), None, 160)
     assert all(torch.equal(a_, b_) for a_, b_ in zip(rc.state_dict().values(), rc2.state_dict().values()))
@@ -305,10 +308,10 @@ def _fake_data(root, n=4):
         (root / "lists" / f"{split}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def test_f7_eval_bn_recal_reads_training_split_only():
+def test_eval_bn_recal_reads_training_split_only():
     root = OUT / "fake_data"
     _fake_data(root)
-    a = parser().parse_args(["--mode", "timm-mr", "--arch", ARCH, "--out", "~/lpcv/runs/mr_fake", "--synthetic", "4",
+    a = parser().parse_args(["--mode", "timm-mr", "--arch", ARCH, "--out", "runs/mr_fake", "--synthetic", "4",
                              "--mr-res", "160", "192"])
     torch.manual_seed(5)
     ck = OUT / "mr_fake.pt"
@@ -348,7 +351,7 @@ def test_f7_eval_bn_recal_reads_training_split_only():
 
 
 # ------------------------------------------------------------------ dry run, export, latency
-def test_f8_two_step_dry_run_and_eval():
+def test_two_step_dry_run_and_eval():
     out = OUT / "mr_run"
     r = TR.main(["--mode", "timm-mr", "--arch", ARCH, "--mr-res", "160", "192", "--mr-self-kd",
                  "--mr-self-kd-weight", "0.5", "--out", str(out), "--synthetic", "8", "--batch", "4",
@@ -398,7 +401,7 @@ def test_f8_two_step_dry_run_and_eval():
 
 
 def _save(mode, name):
-    a = parser().parse_args(["--mode", mode, "--arch", ARCH, "--out", f"~/lpcv/runs/{name}", "--synthetic", "4",
+    a = parser().parse_args(["--mode", mode, "--arch", ARCH, "--out", f"runs/{name}", "--synthetic", "4",
                              "--mr-res", "160", "192"])
     torch.manual_seed(1)
     path = OUT / f"{name}.pt"
@@ -406,7 +409,7 @@ def _save(mode, name):
     return path
 
 
-def test_f9_export_and_latency_160_192():
+def test_export_and_latency_160_192():
     try:
         import onnxruntime  # noqa: F401
         have_ort = True

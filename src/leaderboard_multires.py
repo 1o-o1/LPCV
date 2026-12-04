@@ -1,8 +1,11 @@
-"""Multi-resolution leaderboard from the collected eval JSONs (results/multires/<run>/...).
+"""Build results/multires/leaderboard.csv from the evaluation JSON files of the multi-resolution runs.
 
 Usage: python leaderboard_multires.py [results_dir]
-Rows: single runs (timm-single at their resolution); timm-mr runs: every pass alone and the val-match
-rows of every chain, for shared and recalibrated BN statistics (eval_a: target (a), eval_b: target (b)).
+Rows of a timm-single run: the run at its resolution.
+Rows of a timm-mr run: every pass alone and the val-match rows of every chain, for shared and for
+recalibrated BN statistics.
+eval_a uses the validation accuracy of fastvit_t8 at 224 as target. eval_b uses the validation
+accuracy of ViT-Ti at 224. Both targets come from the run with the same seed.
 """
 import csv
 import json
@@ -38,7 +41,7 @@ def main(root):
                 if not f.exists():
                     continue
                 s = load(f)
-                if ev == "eval_a":  # passes alone once (identical in eval_b)
+                if ev == "eval_a":  # Each pass alone is listed once. eval_b holds the same values.
                     for k, pp in s["per_pass"].items():
                         rows.append({**base, "res_or_chain": k[1:], "bn_mode": bn, "val_top1": pp["val"]["top1"],
                                      "test_top1": pp["test"]["top1"], "test_correct": pp["test"]["correct"],

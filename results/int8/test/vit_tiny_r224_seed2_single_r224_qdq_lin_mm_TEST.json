@@ -1,0 +1,1175 @@
+{
+ "file": "vit_tiny_r224_seed2_single_r224_qdq_lin_mm_TEST.onnx",
+ "mode": "single",
+ "architecture": "vit_tiny_patch16_224",
+ "resolution": 224,
+ "input_shapes": [
+  [
+   1,
+   3,
+   224,
+   224
+  ]
+ ],
+ "input_names": [
+  "input"
+ ],
+ "output_names": [
+  "logits"
+ ],
+ "batch": 1,
+ "dtype": "float32",
+ "depth": null,
+ "params": 5533101,
+ "macs": 1253499840,
+ "rel_macs_vs_vit_b_224": 0.07137123926142788,
+ "ref_macs_vit_b_224": 17563094784,
+ "preprocessing": {
+  "color": "RGB",
+  "layout": "NCHW",
+  "resize": "whole image to 224x224, bicubic",
+  "scale": "pixel / 255",
+  "mean": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "std": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "formula": "(pixel / 255 - mean) / std"
+ },
+ "source_run": "vit_tiny_r224_seed2",
+ "source_epoch": 9,
+ "description": "vit_tiny_patch16_224 12 blocks, one pass at 224; INT8 Q/DQ (linear, minmax calibration)",
+ "check": {
+  "onnx_checker": "passed",
+  "opset": 17
+ },
+ "source_onnx": {
+  "file": "vit_tiny_r224_seed2_single_r224.onnx",
+  "sha256": "b4733e1300cb8d63b81121fc9727ae9b1890733f0a8a52e5de1be6ff01cfe17c",
+  "json": "vit_tiny_r224_seed2_single_r224.json",
+  "json_sha256": "eecacb308b2badb9c2490872d536b5fabb0d5d5eabc8ac86b26ad07cc9d78576",
+  "export_check": {
+   "onnx_checker": "passed",
+   "opset": 17,
+   "onnxruntime": "1.32.0",
+   "n_inputs": 64,
+   "input_distribution": "N(0,1), seeded",
+   "max_abs_logit_diff": 8.64267349243164e-06,
+   "argmax_equal": 64,
+   "atol": 0.001,
+   "passed": true
+  }
+ },
+ "quantization": {
+  "format": "QDQ",
+  "tool": "src/quantize_qdq.py",
+  "preset": "linear",
+  "preset_kinds": [
+   "conv",
+   "weight_gemm",
+   "weight_matmul"
+  ],
+  "exclude_nodes": {
+   "regex": null,
+   "nodes": []
+  },
+  "calibration": {
+   "method": "minmax",
+   "percentile": null,
+   "num_bins": null,
+   "split": "train",
+   "list": "lists/train.txt",
+   "list_sha256": "cdc9b212c4ea524bc635e299fb358d5f0fac1a7f9b98289cdca7ae38f7e6ee42",
+   "n_images": 512,
+   "seed": 0,
+   "selection": "class balanced, seeded shuffle within each class",
+   "per_class": {
+    "0": 12,
+    "1": 12,
+    "2": 12,
+    "3": 12,
+    "4": 12,
+    "5": 12,
+    "6": 12,
+    "7": 12,
+    "8": 12,
+    "9": 12,
+    "10": 12,
+    "11": 12,
+    "12": 12,
+    "13": 12,
+    "14": 12,
+    "15": 12,
+    "16": 12,
+    "17": 11,
+    "18": 11,
+    "19": 11,
+    "20": 11,
+    "21": 11,
+    "22": 11,
+    "23": 11,
+    "24": 11,
+    "25": 11,
+    "26": 11,
+    "27": 11,
+    "28": 11,
+    "29": 11,
+    "30": 11,
+    "31": 11,
+    "32": 11,
+    "33": 11,
+    "34": 11,
+    "35": 11,
+    "36": 11,
+    "37": 11,
+    "38": 11,
+    "39": 11,
+    "40": 11,
+    "41": 11,
+    "42": 11,
+    "43": 11,
+    "44": 11
+   },
+   "calib_list_file": "vit_tiny_r224_seed2_single_r224_qdq_lin_mm_TEST.calib.txt",
+   "calib_list_sha256": "f5e75f2ca86a3e4b226bb81336018072ba26769bff21cef31df675dc0f822e86",
+   "seconds": 10.9
+  },
+  "activations": {
+   "dtype": "int8",
+   "granularity": "per tensor",
+   "symmetric": true,
+   "zero_point": 0,
+   "scale": "threshold / 127",
+   "quantize_range": [
+    -128,
+    127
+   ]
+  },
+  "weights": {
+   "dtype": "int8",
+   "granularity": "per output channel",
+   "symmetric": true,
+   "zero_point": 0,
+   "scale": "max |w| / 127",
+   "range": [
+    -127,
+    127
+   ],
+   "axis": "Conv 0; Gemm transB=1 0, transB=0 1; MatMul last axis of the [K, N] weight",
+   "form": "FP32 weight with Q/DQ pair"
+  },
+  "bias": "float32, not quantised",
+  "outputs_of_weighted_ops": "not quantised",
+  "qdq_pairs": "one dedicated pair per consumer input",
+  "high_precision_type": "float32 in the ONNX; build_engines.py sets the TensorRT FP16 flag, so the layers without Q/DQ may run in FP16",
+  "float_op_types": {
+   "Transpose": 37,
+   "Reshape": 25,
+   "ConstantOfShape": 1,
+   "Mul": 37,
+   "Equal": 1,
+   "Where": 1,
+   "Expand": 1,
+   "Add": 85,
+   "Concat": 1,
+   "LayerNormalization": 25,
+   "Split": 12,
+   "Squeeze": 36,
+   "MatMul": 24,
+   "Softmax": 12,
+   "Div": 12,
+   "Erf": 12,
+   "Gather": 1
+  },
+  "coverage": {
+   "gemm_nodes": 74,
+   "int8_nodes": 50,
+   "float_nodes": 24,
+   "int8_share_count": 0.6756756756756757,
+   "gemm_macs": 1253499840,
+   "int8_macs": 1074667968,
+   "float_macs": 178831872,
+   "int8_share_macs": 0.8573339490813178,
+   "macs_unknown_nodes": 0,
+   "partial_nodes": 0,
+   "by_kind": {
+    "conv": {
+     "nodes": 1,
+     "int8": 1,
+     "macs": 28901376,
+     "int8_macs": 28901376
+    },
+    "weight_matmul": {
+     "nodes": 48,
+     "int8": 48,
+     "macs": 1045757952,
+     "int8_macs": 1045757952
+    },
+    "act_matmul": {
+     "nodes": 24,
+     "int8": 0,
+     "macs": 178831872,
+     "int8_macs": 0
+    },
+    "weight_gemm": {
+     "nodes": 1,
+     "int8": 1,
+     "macs": 8640,
+     "int8_macs": 8640
+    }
+   },
+   "definition": "a Conv/MatMul/Gemm counts as INT8 when its data input and its weight (or second activation) input both come from a DequantizeLinear; MACs from static ONNX shapes"
+  },
+  "nodes": [
+   {
+    "name": "/patch_embed/proj/Conv",
+    "op": "Conv",
+    "kind": "conv",
+    "group": 1,
+    "macs": 28901376,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.0/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.0/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.0/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.0/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.0/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.0/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.1/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.1/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.1/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.1/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.1/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.1/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.2/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.2/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.2/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.2/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.2/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.2/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.3/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.3/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.3/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.3/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.3/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.3/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.4/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.4/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.4/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.4/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.4/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.4/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.5/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.5/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.5/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.5/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.5/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.5/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.6/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.6/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.6/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.6/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.6/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.6/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.7/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.7/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.7/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.7/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.7/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.7/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.8/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.8/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.8/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.8/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.8/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.8/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.9/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.9/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.9/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.9/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.9/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.9/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.10/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.10/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.10/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.10/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.10/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.10/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.11/attn/qkv/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 21786624,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.11/attn/MatMul",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.11/attn/MatMul_1",
+    "op": "MatMul",
+    "kind": "act_matmul",
+    "group": null,
+    "macs": 7451328,
+    "int8": false,
+    "partial": false
+   },
+   {
+    "name": "/blocks.11/attn/proj/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 7262208,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.11/mlp/fc1/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/blocks.11/mlp/fc2/MatMul",
+    "op": "MatMul",
+    "kind": "weight_matmul",
+    "group": null,
+    "macs": 29048832,
+    "int8": true,
+    "partial": false
+   },
+   {
+    "name": "/head/Gemm",
+    "op": "Gemm",
+    "kind": "weight_gemm",
+    "group": null,
+    "macs": 8640,
+    "int8": true,
+    "partial": false
+   }
+  ],
+  "activation_scales": {
+   "/Gather_output_0": {
+    "amax": 24.970069885253906,
+    "threshold": 24.970069885253906,
+    "scale": 0.19661472350593626
+   },
+   "/blocks.0/attn/Reshape_1_output_0": {
+    "amax": 6.5705037117004395,
+    "threshold": 6.5705037117004395,
+    "scale": 0.05173624969842866
+   },
+   "/blocks.0/mlp/act/Mul_1_output_0": {
+    "amax": 19.154674530029297,
+    "threshold": 19.154674530029297,
+    "scale": 0.1508242088978685
+   },
+   "/blocks.0/norm1/LayerNormalization_output_0": {
+    "amax": 6.666259765625,
+    "threshold": 6.666259765625,
+    "scale": 0.052490234375
+   },
+   "/blocks.0/norm2/LayerNormalization_output_0": {
+    "amax": 10.925433158874512,
+    "threshold": 10.925433158874512,
+    "scale": 0.0860270327470434
+   },
+   "/blocks.1/attn/Reshape_1_output_0": {
+    "amax": 3.5451819896698,
+    "threshold": 3.5451819896698,
+    "scale": 0.027914818816297635
+   },
+   "/blocks.1/mlp/act/Mul_1_output_0": {
+    "amax": 6.9845805168151855,
+    "threshold": 6.9845805168151855,
+    "scale": 0.05499669698279674
+   },
+   "/blocks.1/norm1/LayerNormalization_output_0": {
+    "amax": 7.6179962158203125,
+    "threshold": 7.6179962158203125,
+    "scale": 0.059984222171813484
+   },
+   "/blocks.1/norm2/LayerNormalization_output_0": {
+    "amax": 12.251304626464844,
+    "threshold": 12.251304626464844,
+    "scale": 0.0964669655627153
+   },
+   "/blocks.10/attn/Reshape_1_output_0": {
+    "amax": 4.383025169372559,
+    "threshold": 4.383025169372559,
+    "scale": 0.03451200920765794
+   },
+   "/blocks.10/mlp/act/Mul_1_output_0": {
+    "amax": 10.910412788391113,
+    "threshold": 10.910412788391113,
+    "scale": 0.08590876211331586
+   },
+   "/blocks.10/norm1/LayerNormalization_output_0": {
+    "amax": 7.890347480773926,
+    "threshold": 7.890347480773926,
+    "scale": 0.062128720321054536
+   },
+   "/blocks.10/norm2/LayerNormalization_output_0": {
+    "amax": 12.895537376403809,
+    "threshold": 12.895537376403809,
+    "scale": 0.10153966438113235
+   },
+   "/blocks.11/attn/Reshape_1_output_0": {
+    "amax": 5.241220951080322,
+    "threshold": 5.241220951080322,
+    "scale": 0.041269456307719075
+   },
+   "/blocks.11/mlp/act/Mul_1_output_0": {
+    "amax": 6.8082451820373535,
+    "threshold": 6.8082451820373535,
+    "scale": 0.05360822977982168
+   },
+   "/blocks.11/norm1/LayerNormalization_output_0": {
+    "amax": 9.368351936340332,
+    "threshold": 9.368351936340332,
+    "scale": 0.07376655067984514
+   },
+   "/blocks.11/norm2/LayerNormalization_output_0": {
+    "amax": 10.100349426269531,
+    "threshold": 10.100349426269531,
+    "scale": 0.07953031044306717
+   },
+   "/blocks.2/attn/Reshape_1_output_0": {
+    "amax": 4.536258220672607,
+    "threshold": 4.536258220672607,
+    "scale": 0.03571856866671345
+   },
+   "/blocks.2/mlp/act/Mul_1_output_0": {
+    "amax": 5.620309352874756,
+    "threshold": 5.620309352874756,
+    "scale": 0.04425440435334453
+   },
+   "/blocks.2/norm1/LayerNormalization_output_0": {
+    "amax": 6.986382007598877,
+    "threshold": 6.986382007598877,
+    "scale": 0.055010881949597454
+   },
+   "/blocks.2/norm2/LayerNormalization_output_0": {
+    "amax": 13.182839393615723,
+    "threshold": 13.182839393615723,
+    "scale": 0.10380188498910017
+   },
+   "/blocks.3/attn/Reshape_1_output_0": {
+    "amax": 3.284355878829956,
+    "threshold": 3.284355878829956,
+    "scale": 0.025861069912046897
+   },
+   "/blocks.3/mlp/act/Mul_1_output_0": {
+    "amax": 4.573690891265869,
+    "threshold": 4.573690891265869,
+    "scale": 0.036013314104455664
+   },
+   "/blocks.3/norm1/LayerNormalization_output_0": {
+    "amax": 8.301797866821289,
+    "threshold": 8.301797866821289,
+    "scale": 0.06536848714032512
+   },
+   "/blocks.3/norm2/LayerNormalization_output_0": {
+    "amax": 12.495526313781738,
+    "threshold": 12.495526313781738,
+    "scale": 0.09838997097465936
+   },
+   "/blocks.4/attn/Reshape_1_output_0": {
+    "amax": 2.9683780670166016,
+    "threshold": 2.9683780670166016,
+    "scale": 0.02337305564580001
+   },
+   "/blocks.4/mlp/act/Mul_1_output_0": {
+    "amax": 5.006290912628174,
+    "threshold": 5.006290912628174,
+    "scale": 0.03941961348526121
+   },
+   "/blocks.4/norm1/LayerNormalization_output_0": {
+    "amax": 10.980531692504883,
+    "threshold": 10.980531692504883,
+    "scale": 0.08646087946854239
+   },
+   "/blocks.4/norm2/LayerNormalization_output_0": {
+    "amax": 10.997175216674805,
+    "threshold": 10.997175216674805,
+    "scale": 0.08659193083995909
+   },
+   "/blocks.5/attn/Reshape_1_output_0": {
+    "amax": 3.2781102657318115,
+    "threshold": 3.2781102657318115,
+    "scale": 0.025811891856155997
+   },
+   "/blocks.5/mlp/act/Mul_1_output_0": {
+    "amax": 6.05811882019043,
+    "threshold": 6.05811882019043,
+    "scale": 0.047701722993625434
+   },
+   "/blocks.5/norm1/LayerNormalization_output_0": {
+    "amax": 8.214709281921387,
+    "threshold": 8.214709281921387,
+    "scale": 0.06468275025134951
+   },
+   "/blocks.5/norm2/LayerNormalization_output_0": {
+    "amax": 8.60692024230957,
+    "threshold": 8.60692024230957,
+    "scale": 0.06777102552999661
+   },
+   "/blocks.6/attn/Reshape_1_output_0": {
+    "amax": 2.6967804431915283,
+    "threshold": 2.6967804431915283,
+    "scale": 0.021234491678673452
+   },
+   "/blocks.6/mlp/act/Mul_1_output_0": {
+    "amax": 14.477249145507812,
+    "threshold": 14.477249145507812,
+    "scale": 0.11399408775990404
+   },
+   "/blocks.6/norm1/LayerNormalization_output_0": {
+    "amax": 6.355005741119385,
+    "threshold": 6.355005741119385,
+    "scale": 0.05003941528440461
+   },
+   "/blocks.6/norm2/LayerNormalization_output_0": {
+    "amax": 9.663247108459473,
+    "threshold": 9.663247108459473,
+    "scale": 0.0760885599091297
+   },
+   "/blocks.7/attn/Reshape_1_output_0": {
+    "amax": 3.3421480655670166,
+    "threshold": 3.3421480655670166,
+    "scale": 0.02631612650052769
+   },
+   "/blocks.7/mlp/act/Mul_1_output_0": {
+    "amax": 215.68016052246094,
+    "threshold": 215.68016052246094,
+    "scale": 1.6982689804918185
+   },
+   "/blocks.7/norm1/LayerNormalization_output_0": {
+    "amax": 6.459616184234619,
+    "threshold": 6.459616184234619,
+    "scale": 0.05086311956090251
+   },
+   "/blocks.7/norm2/LayerNormalization_output_0": {
+    "amax": 12.363310813903809,
+    "threshold": 12.363310813903809,
+    "scale": 0.09734890404648668
+   },
+   "/blocks.8/attn/Reshape_1_output_0": {
+    "amax": 3.1026957035064697,
+    "threshold": 3.1026957035064697,
+    "scale": 0.024430674830759603
+   },
+   "/blocks.8/mlp/act/Mul_1_output_0": {
+    "amax": 7.956895351409912,
+    "threshold": 7.956895351409912,
+    "scale": 0.06265271930244025
+   },
+   "/blocks.8/norm1/LayerNormalization_output_0": {
+    "amax": 8.903501510620117,
+    "threshold": 8.903501510620117,
+    "scale": 0.07010631110724502
+   },
+   "/blocks.8/norm2/LayerNormalization_output_0": {
+    "amax": 15.792479515075684,
+    "threshold": 15.792479515075684,
+    "scale": 0.12435023240217073
+   },
+   "/blocks.9/attn/Reshape_1_output_0": {
+    "amax": 3.7487435340881348,
+    "threshold": 3.7487435340881348,
+    "scale": 0.029517665622741218
+   },
+   "/blocks.9/mlp/act/Mul_1_output_0": {
+    "amax": 8.851582527160645,
+    "threshold": 8.851582527160645,
+    "scale": 0.06969750021386334
+   },
+   "/blocks.9/norm1/LayerNormalization_output_0": {
+    "amax": 8.268362998962402,
+    "threshold": 8.268362998962402,
+    "scale": 0.06510522046427089
+   },
+   "/blocks.9/norm2/LayerNormalization_output_0": {
+    "amax": 13.680992126464844,
+    "threshold": 13.680992126464844,
+    "scale": 0.10772434745247908
+   },
+   "input": {
+    "amax": 1.0,
+    "threshold": 1.0,
+    "scale": 0.007874015748031496
+   }
+  },
+  "source_json_macs": 1253499840,
+  "validation": {
+   "list": "lists/test.txt",
+   "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+   "selection_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+   "n_images": 6300,
+   "n_list": 6300,
+   "subset_seed": null,
+   "top1_fp32": 95.85714285714286,
+   "top1_qdq": 94.33333333333333,
+   "top1_delta": -1.5238095238095326,
+   "agreement": 0.9685714285714285,
+   "macro_f1_fp32": 95.8511992399101,
+   "macro_f1_qdq": 94.30608966984154,
+   "qdq_session": {
+    "provider": "cpu",
+    "graph_optimization": "disable"
+   }
+  },
+  "versions": {
+   "onnx": "1.23.2",
+   "onnxruntime": "1.23.2",
+   "numpy": "2.2.6"
+  },
+  "seconds_total": 1427.0,
+  "onnx_sha256": "57af60e384fbe4613dd7d28d250b5a8b05ba621cd1c769e49047ef9e0ccce691"
+ }
+}

@@ -1,14 +1,16 @@
-"""Depth-exit models: early-exit depth ViT (--mode depth) and nested-width loop (--mode wloop).
+"""Depth-exit ViT (--mode depth) and nested-width two-pass ViT (--mode wloop).
 
-DepthViT: one timm ViT at 224. exits(x, ns) runs the blocks once and, after block n for every n in ns,
-          applies the shared final norm and head to the tokens (cls token pooled by timm forward_head).
-          A later exit continues from the state of the earlier one, so nothing is recomputed.
-WLoop:    one timm ViT-S. Its first D/2 channels, first H/2 heads and first half of the MLP hidden units
-          form a narrow sub-network that has the shape of ViT-Ti (192 channels, 3 heads of 64, MLP 768).
-          Every narrow weight is a slice (a view, so gradients reach the shared parameters) of the full
-          weight: patch embed, cls token, pos embed, qkv per head, proj, fc1, fc2, LayerNorm weight/bias.
+DepthViT: one timm ViT at 224. exits(x, ns) runs the blocks once. After block n, for every n in ns,
+          it applies the shared final norm and head to the tokens (timm forward_head pools the cls
+          token). A later exit continues from the state of the earlier one, so nothing is recomputed.
+WLoop:    one timm ViT-S. Its first D/2 channels, first H/2 heads and first half of the MLP hidden
+          units form a narrow sub-network that has the shape of ViT-Ti (192 channels, 3 heads of 64,
+          MLP 768). Every narrow weight is a differentiable slice of the full weight, so gradients
+          reach the shared parameters. Sliced tensors: patch embed, cls token, pos embed, qkv per
+          head, proj, fc1, fc2, LayerNorm weight and bias.
           The narrow pass has its own 192-d final norm (norm_n) and head (head_n).
-          Pass 1 = narrow sub-network at the input resolution. Pass 2 = the full-width model (plain timm).
+          Pass 1 is the narrow sub-network at the input resolution. Pass 2 is the full-width model
+          (plain timm).
 """
 import torch
 import torch.nn as nn
@@ -114,7 +116,7 @@ class WLoop(nn.Module):
 
     @torch.no_grad()
     def narrow_state_dict(self):
-        """State dict of a standalone narrow timm ViT (e.g. vit_tiny_patch16_224) equal to pass 1."""
+        """State dict of a standalone narrow timm ViT (for example vit_tiny_patch16_224) equal to pass 1."""
         P = dict(self.vit.named_parameters())
         sd = {k: self.nar(P[k]).detach().clone() for k in self._narrow_names()}
         sd.update({"norm.weight": self.norm_n.weight.detach().clone(), "norm.bias": self.norm_n.bias.detach().clone(),
@@ -129,7 +131,7 @@ class WLoop(nn.Module):
 
     @torch.no_grad()
     def load_narrow(self, sd):
-        """Write a narrow (ViT-Ti-shaped) state dict into the slice and into norm_n/head_n."""
+        """Write a narrow state dict (shape of ViT-Ti) into the slice and into norm_n and head_n."""
         P = dict(self.vit.named_parameters())
         names = self._narrow_names()
         extra = set(sd) - set(names) - {"norm.weight", "norm.bias", "head.weight", "head.bias"}
@@ -145,7 +147,7 @@ class WLoop(nn.Module):
         self.head_n.weight.copy_(sd["head.weight"]); self.head_n.bias.copy_(sd["head.bias"])
 
     def load_vit(self, path):
-        """Full model from a fine-tuned checkpoint; the narrow norm/head are re-sliced from it."""
+        """Load the full model from a fine-tuned checkpoint. The narrow norm and head are sliced from it again."""
         self.vit.load_state_dict(_load_state(path), strict=True)
         self.reset_narrow_head_from_slice()
 

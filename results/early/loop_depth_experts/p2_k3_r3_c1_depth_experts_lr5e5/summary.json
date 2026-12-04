@@ -1,0 +1,62 @@
+{
+  "mode": "file_lists",
+  "device": "cuda",
+  "amp": true,
+  "epochs": 1,
+  "start_epoch": 1,
+  "steps": 591,
+  "mean_seconds_per_step": 2.152862183876531,
+  "timing_scope": "training batches including teacher and optimizer; excludes eval/checkpoint",
+  "peak_gpu_allocated_bytes": 4057302016,
+  "peak_gpu_reserved_bytes": 4339007488,
+  "final_loss": 1.6832834482192993,
+  "final_online_train_top1": 65.67195767195767,
+  "final_evaluated_top1": 85.01587301587301,
+  "best": {
+    "metric": "final_top1",
+    "value": 85.01587301587301,
+    "epoch": 1,
+    "path": "runs/p2_k3_r3_c1_depth_experts_lr5e5/best.pt"
+  },
+  "kept_epoch_checkpoints": [
+    "epoch_001.pt"
+  ],
+  "preprocess": {
+    "preset": "augreg",
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "val_resize": 224,
+    "val_crop": 224,
+    "rrc_scale_min": 0.5,
+    "hflip": true,
+    "vflip": true
+  },
+  "lists": {
+    "train": {
+      "path": "../data/resisc45/lists/train.txt",
+      "sha256": "cdc9b212c4ea524bc635e299fb358d5f0fac1a7f9b98289cdca7ae38f7e6ee42",
+      "count": 18900,
+      "skipped": []
+    },
+    "val": {
+      "path": "../data/resisc45/lists/val.txt",
+      "sha256": "3238bfc1331ece36d913ed9449b0192a1cd373cd9abe6aeee9a166a64a60e1e7",
+      "count": 6300,
+      "skipped": []
+    },
+    "test": {
+      "path": "../data/resisc45/lists/test.txt",
+      "sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+      "count": 6300,
+      "skipped": []
+    }
+  }
+}

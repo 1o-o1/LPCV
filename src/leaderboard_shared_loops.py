@@ -1,16 +1,24 @@
-"""Shared-loop leaderboard from results/shared_loops/<run>/ (eval JSON, history.json, log).
-usage: leaderboard_shared_loops.py [results_dir] [latency.csv]
-Final output = last key of per_pass. Exit runs: exit_fractions and expected latency at the val-match
-row of the all-output schedule (threshold chosen on VAL only); if val-match is not reached, the 95.5
-target row is used and the note says so. Expected latency (blockloop loop-exit, 2 loops), an estimate:
-an image that stops after loop 1 costs L(loop1) (measured, fixed loop count 1). An image that continues
-costs L(loop2) (measured, fixed loop count 2, tail once) plus one extra tail run, estimated as the
-block-proportional share Tn/(H+M+Tn) of L(loop1). Exit-head and confidence-check time is not included."""
+"""Build results/shared_loops/leaderboard.csv from the evaluation JSON, history.json and an optional
+latency CSV of the recloop and blockloop runs.
+
+Usage: python leaderboard_shared_loops.py [results_dir] [latency.csv]
+
+The final output is the last key of per_pass. For a run with exits, exit_fractions and the expected
+latency come from the val-match row of the schedule with all outputs. The threshold of that row is
+chosen on VAL only. If val-match is not reached, the row of target 95.5 is used and the note says so.
+
+The expected latency (blockloop with loop exit, 2 loops) is an estimate. An image that stops after
+loop 1 costs L(loop1), measured with the fixed loop count 1. An image that continues costs L(loop2),
+measured with the fixed loop count 2 and one tail run, plus one more tail run. The extra tail run is
+estimated as the share Tn/(H+M+Tn) of L(loop1). The time of the exit head and of the confidence
+check is not included. The latency CSV is not in this repository. Without it the column
+expected_latency_ms is empty.
+"""
 import csv, json, sys
 from pathlib import Path
 
 R = Path(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[1] / "results" / "shared_loops"))
-LAT = Path(sys.argv[2]) if len(sys.argv) > 2 else R / "latency" / "latency_h7.csv"
+LAT = Path(sys.argv[2]) if len(sys.argv) > 2 else R / "latency" / "latency_shared_loops.csv"
 lat = {}
 if LAT.exists():
     for r in csv.DictReader(open(LAT)):
@@ -19,7 +27,7 @@ cols = ["run", "seed", "E", "A", "init", "feat_loss", "step_norm", "lora_rank", 
         "val_top1", "test_top1", "test_correct", "test_total", "rel_macs", "exit_fractions", "expected_latency_ms",
         "lr", "note"]
 rows = []
-for d in sorted(p for p in R.iterdir() if p.is_dir() and p.name.startswith("h7_")):
+for d in sorted(p for p in R.iterdir() if p.is_dir() and p.name.startswith("vit_tiny_")):
     n = d.name
     h = json.loads((d / "history.json").read_text()) if (d / "history.json").exists() else {}
     iv = h.get("initial_val", {}).get("val")

@@ -1,0 +1,594 @@
+{
+ "engine": "vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224_qdq_lin_mm",
+ "builder_flags": [
+  "FP16",
+  "INT8"
+ ],
+ "network_typing": "weak (precision flags)",
+ "network_quantize_layers": 100,
+ "network_dequantize_layers": 100,
+ "n_layers": 138,
+ "n_reformat": 2,
+ "layers_by_output_precision": {
+  "FP32": 3,
+  "INT8": 61,
+  "FP16": 72
+ },
+ "layers_by_all_output_precisions": {
+  "FP32": 3,
+  "FP16+INT8": 1,
+  "FP16": 72,
+  "INT8": 60
+ },
+ "layers_with_int8_input": 62,
+ "gemm_like_layers": [
+  {
+   "name": "vit.patch_embed.proj.weight + vit.patch_embed.proj.weight_1_QuantizeLinear + /patch_embed/proj/Conv",
+   "type": "CaskConvolution",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": false,
+   "tactic": "ampere_fp32_icudnn_int8x4_128x64_relu_interior_nn_v1"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_1",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_5",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0x22b73c9ceade2dfdd0eac875ad5beb5d"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_7",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_0/mlp/fc1/MatMul_myl3_9",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_10",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_12",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_16",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0x2fa2fb12ff123016e3ddd7a01d59e369"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_18",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_1/mlp/fc1/MatMul_myl3_20",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_21",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_23",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_27",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0xc07aa8d46a4ef8959adc7e93a1ed00dc"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_29",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_2/mlp/fc1/MatMul_myl3_31",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_32",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_34",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_38",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0x6a9e15d66dd0a673776a245b10859b3e"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_40",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_3/mlp/fc1/MatMul_myl3_42",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_43",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_45",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_49",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0x30e91ada613397a67a54ae33ea12b52b"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_51",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_4/mlp/fc1/MatMul_myl3_53",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_54",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_56",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_60",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0x86d2ddf897188f07c9821e65a19ce274"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_62",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_5/mlp/fc1/MatMul_myl3_64",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_65",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_67",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_71",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0x4b4b9c7263b805a046f2f90139546391"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_73",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_6/mlp/fc1/MatMul_myl3_75",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_76",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_78",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_82",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0xb4c37aab204d2796775ec667aa954b47"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_84",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_7/mlp/fc1/MatMul_myl3_86",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_87",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_89",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_93",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0xf877bdc3dc6c2e8ee396923805fc8206"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_95",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_8/mlp/fc1/MatMul_myl3_97",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_98",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_100",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_104",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0xff0a5adc3f2a70eb5184e767ec4e845c"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_106",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_9/mlp/fc1/MatMul_myl3_108",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_109",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_111",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_115",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0xc0cbaf9e209cb29532238d26f3095670"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_117",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_10/mlp/fc1/MatMul_myl3_119",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_120",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcMulCastAdd_myl3_122",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "_gemm_mha_v2_myl3_126",
+   "type": "kgen",
+   "input_precision": "FP16",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "_gemm_mha_v2_0xf05b9311ad4ee8922d60165acb3be0a3"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_128",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "/blocks_11/mlp/fc1/MatMul_myl3_130",
+   "type": "gemm",
+   "input_precision": "INT8",
+   "output_precision": "INT8",
+   "output_precisions": "INT8",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x32_gelu_erf"
+  },
+  {
+   "name": "__myl_FcCastAddAdd_myl3_131",
+   "type": "fusion",
+   "input_precision": "FP16+INT8",
+   "output_precision": "FP16",
+   "output_precisions": "FP16",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8f32_i8i32_f32_tn_n_tilesize128x64x64_stage3_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  },
+  {
+   "name": "__myl_FcCastAddCast_myl3_133",
+   "type": "fusion",
+   "input_precision": "INT8",
+   "output_precision": "FP32",
+   "output_precisions": "FP32",
+   "myelin": true,
+   "tactic": "sm80_xmma_gemm_i8i8_i8i32_f32_tn_n_tilesize32x64x64_stage6_warpsize2x2x1_tensor16x8x32_by_fusion_tactic"
+  }
+ ],
+ "gemm_like_with_int8_input": 26,
+ "gemm_like_with_some_int8_input": 50,
+ "myelin_layers": 135,
+ "myelin_note": "Myelin layers run a fused subgraph; the inspector lists only the formats of their input and output tensors, so the precision of the operations inside them is not listed. Count INT8 coverage from the Q/DQ ONNX (quantize_qdq.py JSON) and use this report as a check.",
+ "gemm_like_note": "engine layers, not ONNX GEMMs: one '_gemm_mha_v2' layer holds both attention matrix products of a block and one '__myl_Fc' fusion layer holds an fc1 MatMul with its GELU, so the count differs from the ONNX count. gemm_like_with_int8_input counts layers whose input tensors are all INT8; gemm_like_with_some_int8_input counts layers with at least one INT8 input",
+ "counting_rule": "layers_by_output_precision (and engines.csv layers_*) uses the precision of the FIRST output tensor the course classifier recognises (or the format string when it recognises none), so it counts layers that emit an INT8 tensor first, for example a LayerNorm with a fused Quantize; INT8 GEMMs with FP16 outputs count as FP16. layers_by_all_output_precisions lists every output precision ('FP16+INT8'). Reformat layers excluded",
+ "onnx": "vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224_qdq_lin_mm.onnx",
+ "onnx_sha256": "2056912606623add1242097886afade466bb7658bbc26b9a75cc259a2468ed2a",
+ "engine_sha256": "9d2af8f0ea6c2b092a593eee83cd104b28f7a20ae6db55a15a801230215ccec5",
+ "tensorrt": "10.11.0.33"
+}

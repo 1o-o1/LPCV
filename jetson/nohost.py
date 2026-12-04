@@ -1,11 +1,12 @@
-"""Run bench_chain.py or bench_resloop.py unchanged, with socket.gethostname() returning "n/a".
+r"""Run bench_chain.py or bench_resloop.py with the host name replaced by "n/a".
 
-bench_chain.py (copied unchanged from code/jetson) writes socket.gethostname() into the "hostname" column of
-efficiency_chain.csv. This wrapper keeps the board's host name out of the result files and changes nothing
-else: same process, same arguments, same exit code, same protocol.
+bench_chain.py writes socket.gethostname() into the hostname column of efficiency_chain.csv. This wrapper
+keeps the host name of the board out of the result files and changes nothing else. The benchmark runs in
+the same process with the same arguments and returns the same exit code.
 
-    python3 nohost.py bench_chain.py --mode fixed --depth 1 --name ti224 --engines engines/t224_single_r224.engine
-    python3 nohost.py bench_resloop.py --name rl192_224 --threshold 0.39 --low ... --high ...
+    python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_r224 \
+        --engines engines/vit_tiny_r224_seed0_single_r224.engine
+    python3 nohost.py bench_resloop.py --name vit_tiny_resolution_loop_r192_r224 --threshold 0.39 --low ... --high ...
 """
 import os
 import runpy

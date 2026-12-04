@@ -1,0 +1,35 @@
+time	step	run	rc	seconds	note
+18:17:44	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+18:19:53	1	build_vit_base_teacher_dense_r224_qdq_lin_mm	0	129	ok
+18:19:53	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+18:19:53	1	build_vit_tiny_r224_seed0_single_r224_qdq_linattn_mm	-	0	skip: engine exists
+18:19:53	1	build_vit_tiny_r224_seed0_single_r224_qdq_lin_mm	-	0	skip: engine exists
+18:19:53	1	build_vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r176	-	0	skip: engine exists
+18:21:37	1	build_vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r176_qdq_linattn_mm	0	104	ok
+18:23:12	1	build_vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r176_qdq_lin_mm	0	95	ok
+18:23:12	1	build_vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224	-	0	skip: engine exists
+18:24:49	1	build_vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224_qdq_linattn_p9999	0	97	ok
+18:26:28	1	build_vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224_qdq_lin_mm	0	99	ok
+18:28:18	2	vit_base_teacher_fixed-d1_final	0	47	ok
+18:30:07	2	vit_base_teacher_int8_chosen_fixed-d1_final	0	45	ok
+18:31:50	2	vit_tiny_r224_fixed-d1_final	0	40	ok
+18:33:34	2	vit_tiny_r224_int8_chosen_fixed-d1_final	0	40	ok
+18:35:18	2	vit_tiny_r224_int8_ablation_fixed-d1_final	0	41	ok
+18:37:02	2	vit_tiny_resolution_loop_r176_seed0_fixed-d1_final	0	40	ok
+18:38:45	2	vit_tiny_resolution_loop_r176_seed0_int8_chosen_fixed-d1_final	0	39	ok
+18:40:29	2	vit_tiny_resolution_loop_r176_seed0_int8_ablation_fixed-d1_final	0	40	ok
+18:42:12	2	vit_tiny_resolution_loop_r224_seed0_fixed-d1_final	0	40	ok
+18:43:55	2	vit_tiny_resolution_loop_r224_seed0_int8_chosen_fixed-d1_final	0	39	ok
+18:45:39	2	vit_tiny_resolution_loop_r224_seed0_int8_ablation_fixed-d1_final	0	40	ok
+18:47:27	5	vit_base_teacher_fixed-d1_drift	0	45	ok
+18:51:14	4	eval_vit_base_teacher_t1	0	164	ok
+18:54:47	4	eval_vit_base_teacher_int8_chosen_t1	0	150	ok
+18:57:24	4	eval_vit_tiny_r224_t1	0	94	ok
+18:59:40	4	eval_vit_tiny_r224_int8_chosen_t1	0	73	ok
+19:02:14	4	eval_vit_tiny_r224_int8_ablationation_t1	0	90	ok
+19:04:11	4	eval_vit_tiny_resolution_loop_r176_seed0_t1	0	54	ok
+19:06:05	4	eval_vit_tiny_resolution_loop_r176_seed0_int8_chosen_t1	0	50	ok
+19:08:08	4	eval_vit_tiny_resolution_loop_r176_seed0_int8_ablationation_t1	0	59	ok
+19:10:45	4	eval_vit_tiny_resolution_loop_r224_seed0_t1	0	93	ok
+19:12:54	4	eval_vit_tiny_resolution_loop_r224_seed0_int8_chosen_t1	0	66	ok
+19:15:29	4	eval_vit_tiny_resolution_loop_r224_seed0_int8_ablationation_t1	0	92	ok

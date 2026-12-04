@@ -1,8 +1,8 @@
-"""Build results/single_models/leaderboard.csv from copied evaluate.py outputs (single-model runs: merge and timm-single).
+"""Build results/single_models/leaderboard.csv from the evaluation JSON files of the merge and
+timm-single runs.
 
-Every number is read from the copied JSON files (per_pass.pass1 of {run}_eval.json); params from
-params.json (state-dict element count of best.pt, training form). One row per run.
-Columns: run, seed, params, val_top1, test_top1, test_correct, test_total, rel_macs, lr, note.
+One row per run. The numbers are read from per_pass.pass1 of {run}_eval.json. Parameter counts come
+from params.json (number of elements in the state dict of best.pt, training form).
 """
 import csv
 import json

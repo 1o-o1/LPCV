@@ -1,6 +1,9 @@
-"""CPU tests of the Jetson scripts with a fake engine (no TensorRT, no GPU).
+"""CPU tests of bench_chain, eval_chain and trt_chain with a fake engine and a fake power window. No TensorRT
+and no GPU are needed.
 
-    set CUDA_VISIBLE_DEVICES= & python -m unittest discover -s jetson/tests -v      (from code/)
+Run from the repository root:
+
+    python -m unittest discover -s jetson/tests -v
 """
 import csv
 import importlib.util
@@ -11,7 +14,7 @@ import tempfile
 import time
 import unittest
 
-os.environ["CUDA_VISIBLE_DEVICES"] = ""          # never touch the GPU
+os.environ["CUDA_VISIBLE_DEVICES"] = ""          # hide the GPU from torch
 os.environ["JETSON_TEST_ALLOW_CPU"] = "1"        # read by bench_chain at import
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -29,8 +32,9 @@ CALLS = []   # (engine index, image id) of every fake engine call
 
 
 class FakeEngine:
-    """Segment k: input (1,4) whose first value is the image id; returns tokens = input and logits (1,3) that
-    are confident (class id % 3) when k >= exit_at[id], otherwise uniform (max softmax 1/3)."""
+    """Segment k. The input has shape (1,4) and its first value is the image id. Returns tokens = input and
+    logits of shape (1,3). The logits are confident for class id % 3 when k >= exit_at[id]. Otherwise they are
+    uniform (max softmax 1/3)."""
 
     def __init__(self, k, exit_at, last_has_tokens=True):
         self.k, self.exit_at = k, exit_at
@@ -60,7 +64,7 @@ def image(i):
 
 
 class FakePowerWindow:
-    """Same interface as the course PowerWindow; constant powers chosen by the class attribute below."""
+    """Same interface as the course PowerWindow. The class attribute next_mw holds the mean power of each window."""
     next_mw = []
 
     def __enter__(self):
@@ -197,7 +201,7 @@ class TestBench(Base):
         e = [float(rows[f"loop_fixed-d{k}_final"]["energy_mj"]) for k in (1, 2, 3)]
         self.assertEqual(json.loads(s["fixed_energies_mj"]), e)
         self.assertAlmostEqual(float(s["expected_energy_mj"]), 0.4 * e[0] + 0.3 * e[1] + 0.3 * e[2], places=5)
-        # never overwrite: the same run again is refused before any measurement
+        # The same run again is refused before any measurement.
         self.assertEqual(self.run_bench(["--mode", "stream", "--threshold", "0.9", "--name", "loop", "--list",
                                          lst, "--n-images", "10", "--engines", *self.engines],
                                         exit_at, [1.0, 2.0]), 3)

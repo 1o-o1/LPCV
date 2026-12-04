@@ -1,5 +1,8 @@
-"""Depth-exit and width-loop tests (CPU, random weights, no downloads). Run: python -B tests/test_depth_exit.py
-Dry-run outputs go to tests/_depth_exit/ (overwritten per run).
+"""CPU tests of the depth-exit and nested-width models, their MAC counts, exit accounting and dry runs.
+Random weights, no downloads.
+
+Run: python -B tests/test_depth_exit.py
+Outputs go to tests/_depth_exit/ and are overwritten per run.
 """
 import copy
 import csv
@@ -13,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-import cascade as C2  # noqa: E402
+import cascade as CASC  # noqa: E402
 import macs as M  # noqa: E402
 from evaluate import CURVE_GRID, curve_rows, exit_accounting, main as eval_main, multi_exit_accounting  # noqa: E402
 from model_depth_exit import EVAL_EXITS, SCHEDULES, DepthViT, WLoop  # noqa: E402
@@ -55,7 +58,7 @@ def _tiny_ckpt(seed=7):
 
 # ---------------------------------------------------------------- depth
 @torch.no_grad()
-def test_h1_depth_full_equals_timm():
+def test_depth_full_equals_timm():
     x = _x()
     for arch in (TI, S):
         torch.manual_seed(0)
@@ -69,7 +72,7 @@ def test_h1_depth_full_equals_timm():
 
 
 @torch.no_grad()
-def test_h2_truncated_equals_first_n_blocks():
+def test_truncated_equals_first_n_blocks():
     x = _x(seed=1)
     torch.manual_seed(0)
     m = DepthViT(TI, 45).eval()
@@ -83,10 +86,10 @@ def test_h2_truncated_equals_first_n_blocks():
         err = max((outs[n] - r).abs().max().item(), (ln - r).abs().max().item(), (alone - r).abs().max().item())
         print(f"  n={n}: max |truncated - timm first {n} blocks + norm + head| = {err:.2e}")
         assert err < TOL
-    assert (outs[6] - outs[12]).abs().max().item() > 1e-3  # the exits are really different
+    assert (outs[6] - outs[12]).abs().max().item() > 1e-3  # the exits differ
 
 
-def test_h3_cumulative_cost_by_hand():
+def test_cumulative_cost_by_hand():
     # 6 samples, schedule of 4 exits with cumulative costs 10, 25, 45, 70 (arbitrary units)
     conf = [np.array([0.9, 0.1, 0.1, 0.1, 0.6, 0.2]),
             np.array([0.0, 0.8, 0.1, 0.1, 0.9, 0.3]),
@@ -105,7 +108,7 @@ def test_h3_cumulative_cost_by_hand():
     assert counts == [6, 0, 0, 0] and cm == 10
     _, counts, _, cm = multi_exit_accounting(conf, preds, 1.01, cc)
     assert counts == [0, 0, 0, 6] and cm == 70
-    # K = 2 agrees with the existing two-pass accounting on random data
+    # K = 2 agrees with the two-pass accounting (exit_accounting) on random data
     rng = np.random.default_rng(0)
     c1 = rng.random(500); p1 = rng.integers(0, 45, 500); p2 = rng.integers(0, 45, 500)
     for th in (0.0, 0.3, 0.77, 1.01):
@@ -133,7 +136,7 @@ def test_h3_cumulative_cost_by_hand():
     print("  multi-exit accounting matches hand values; K=2 equals exit_accounting; curve counts sum to n")
 
 
-def test_h4_depth_loss():
+def test_depth_loss():
     args = parser().parse_args(["--mode", "depth", "--arch", TI, "--out", "u", "--synthetic", "4"])
     torch.manual_seed(0)
     m = DepthViT(TI, 45).train()
@@ -159,7 +162,7 @@ def test_h4_depth_loss():
 
 # ---------------------------------------------------------------- wloop
 @torch.no_grad()
-def test_h5_wloop_pass2_equals_timm_vits():
+def test_wloop_pass2_equals_timm_vits():
     m = _wloop()
     x = _x(seed=2)
     ref = _plain(S, m.vit.state_dict())(x)
@@ -171,7 +174,7 @@ def test_h5_wloop_pass2_equals_timm_vits():
 
 
 @torch.no_grad()
-def test_h6_wloop_pass1_equals_sliced_vit_ti():
+def test_wloop_pass1_equals_sliced_vit_ti():
     m = _wloop()
     with torch.no_grad():  # non-trivial narrow head so the slice copy matters
         m.vit.norm.weight.normal_(1.0, 0.1); m.vit.head.weight.normal_(0, 0.05); m.vit.head.bias.normal_(0, 0.05)
@@ -194,7 +197,7 @@ def test_h6_wloop_pass1_equals_sliced_vit_ti():
 
 
 @torch.no_grad()
-def test_h7_narrow_init_tiny():
+def test_narrow_init_tiny():
     path, ti = _tiny_ckpt()
     m = _wloop()
     before = {k: v.clone() for k, v in m.vit.state_dict().items()}
@@ -202,7 +205,7 @@ def test_h7_narrow_init_tiny():
     l2_before = m.pass2(x)
     m.load_tiny(path)
     err = (m.pass1(x) - ti(x)).abs().max().item()
-    # parameters outside the slice are untouched; inside they now hold ViT-Ti values
+    # Parameters outside the slice keep their values. Inside the slice they hold the ViT-Ti values.
     q_old, q_new = before["blocks.0.attn.qkv.weight"], m.vit.blocks[0].attn.qkv.weight
     outside = torch.ones_like(q_new, dtype=torch.bool)
     for j in range(3):
@@ -216,7 +219,7 @@ def test_h7_narrow_init_tiny():
     assert err < TOL and same_out and shift > 0
 
 
-def test_h8_gradients_from_both_passes_reach_slice():
+def test_gradients_from_both_passes_reach_slice():
     m = _wloop().train()
     x = _x(seed=5)
     W = m.vit.blocks[2].mlp.fc1.weight
@@ -245,7 +248,7 @@ def test_h8_gradients_from_both_passes_reach_slice():
     assert m.head_n.weight.grad.abs().sum() > 0 and all(p.grad is None for p in t.parameters())
 
 
-def test_h9_wloop_mixed_precision_runs():
+def test_wloop_mixed_precision_runs():
     m = _wloop().train()
     args = parser().parse_args(["--mode", "wloop", "--out", "u", "--synthetic", "4"])
     t = create_vit(TI, 45, dynamic=False).eval()
@@ -257,16 +260,16 @@ def test_h9_wloop_mixed_precision_runs():
 
 
 # ---------------------------------------------------------------- MACs
-def test_h10_macs_hand_formulas():
+def test_macs_hand_formulas():
     def hand_single(d, r):
         p = (r // 16) ** 2
         n = p + 1
         return 12 * (12 * n * d * d + 2 * n * n * d) + p * 768 * d + d * 45
-    ti224 = hand_single(192, 224)
+    macs_tiny_224 = hand_single(192, 224)
     w = M.wloop(384, 224)
-    assert w["pass1"] == ti224 == M.single(192, 224)
+    assert w["pass1"] == macs_tiny_224 == M.single(192, 224)
     assert w["pass2_only"] == hand_single(384, 224) == M.single(384, 224)
-    assert w["pass2_cum"] == ti224 + hand_single(384, 224) and w["narrow_dim"] == 192
+    assert w["pass2_cum"] == macs_tiny_224 + hand_single(384, 224) and w["narrow_dim"] == 192
     for d in (192, 384):
         assert M.depth_alone(d, 224, 12) == M.single(d, 224) == hand_single(d, 224)
         assert M.depth_schedule(d, 224, (12,)) == [M.single(d, 224)]
@@ -274,7 +277,7 @@ def test_h10_macs_hand_formulas():
             assert M.depth_alone(d, 224, n) == n * (12 * 197 * d * d + 2 * 197 * 197 * d) + 196 * 768 * d + d * 45
         for r in (176, 192):
             assert M.single(d, r) == hand_single(d, r)
-    # the narrow pass really runs 197 tokens at width 192 (shape check of what is counted)
+    # the narrow pass runs 197 tokens at width 192 (shape check of what is counted)
     m = _wloop()
     shapes = []
     hook = m.vit.blocks[0].mlp.fc1.register_forward_hook(lambda mod, i, o: shapes.append(tuple(o.shape)))
@@ -282,10 +285,10 @@ def test_h10_macs_hand_formulas():
         m(_x(1))
     hook.remove()
     rel = {k: round(v / M.REF, 5) for k, v in w.items() if k != "narrow_dim"}
-    print(f"  wloop rel MACs {rel}; ViT-Ti/224 {ti224 / M.REF:.5f}; S/192 {M.single(384, 192) / M.REF:.5f}, "
+    print(f"  wloop rel MACs {rel}; ViT-Ti/224 {macs_tiny_224 / M.REF:.5f}; S/192 {M.single(384, 192) / M.REF:.5f}, "
           f"S/176 {M.single(384, 176) / M.REF:.5f}, Ti/192 {M.single(192, 192) / M.REF:.5f}, "
           f"Ti/176 {M.single(192, 176) / M.REF:.5f}; full fc1 output {shapes}")
-    assert shapes == [(1, 197, 1536)]  # pass 2 goes through the module; pass 1 uses F.linear on the slice
+    assert shapes == [(1, 197, 1536)]  # pass 2 goes through the module, pass 1 uses F.linear on the slice
     for s in SCHEDULES:
         cc = M.depth_schedule(192, 224, s)
         assert all(b > a for a, b in zip(cc, cc[1:]))
@@ -308,8 +311,8 @@ def _read(path):
         return list(csv.DictReader(f))
 
 
-def test_h11_dry_runs():
-    for name, arch, res in (("single_ti192", TI, 192), ("single_s176", S, 176)):
+def test_dry_runs():
+    for name, arch, res in (("single_tiny_r192", TI, 192), ("single_small_r176", S, 176)):
         _, s, _ = _dry(name, ["--mode", "single", "--arch", arch, "--res", str(res)])
         pp = s["per_pass"]["pass1"]["test"]
         assert abs(pp["rel_macs"] - M.single(M.DIM[arch], res) / M.REF) < 1e-12 and pp["n"] == 6
@@ -343,9 +346,9 @@ def test_h11_dry_runs():
         print(f"  {name}: initial val top1 pass1/pass2 {iv['top1']} (random weights, synthetic), "
               f"curve rows {len(curve)}, chosen rows {len(s['chosen'])}")
     # non-shared cascade curve from two dry-run single runs
-    C2.main(["--a", str(OUT / "single_ti192" / "eval"), "single_ti192", "--b", str(OUT / "single_s176" / "eval"),
-             "single_s176", "--out", str(OUT / "casc"), "--tag", "casc_ti192_s176", "--targets", "0", "96.5"])
-    curve = _read(OUT / "casc" / "casc_ti192_s176_curve.csv")
+    CASC.main(["--a", str(OUT / "single_tiny_r192" / "eval"), "single_tiny_r192", "--b", str(OUT / "single_small_r176" / "eval"),
+             "single_small_r176", "--out", str(OUT / "cascade"), "--tag", "cascade_tiny_r192_small_r176", "--targets", "0", "96.5"])
+    curve = _read(OUT / "cascade" / "cascade_tiny_r192_small_r176_curve.csv")
     assert len(curve) == len(CURVE_GRID)
     exp_both = round((M.single(192, 192) + M.single(384, 176)) / M.REF, 5)
     assert float(curve[-1]["test_mean_rel_macs"]) == exp_both

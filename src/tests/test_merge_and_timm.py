@@ -1,5 +1,8 @@
-"""Tests of merge mode, timm-single mode, export_onnx.py, bench_latency.py (CPU, random weights,
-no downloads). Run: python -B tests/test_merge_and_timm.py. Outputs go to tests/_merge_and_timm/ (overwritten per run).
+"""CPU tests of merge mode, timm-single mode, export_onnx.py and bench_latency.py. Random weights, no
+downloads.
+
+Run: python -B tests/test_merge_and_timm.py
+Outputs go to tests/_merge_and_timm/ and are overwritten per run.
 """
 import json
 import math
@@ -56,7 +59,7 @@ def _hand_merge_macs(d, res, r, start, depth=12, k=45):
 
 # ------------------------------------------------------------------ merge model
 @torch.no_grad()
-def test_h1_r0_equals_plain_timm():
+def test_r0_equals_plain_timm():
     for arch in (TI, S):
         m = _merge(arch, r=0)
         plain = create_vit(arch, 45, dynamic=False)
@@ -77,7 +80,7 @@ def test_h1_r0_equals_plain_timm():
 
 
 @torch.no_grad()
-def test_h2_token_count_follows_schedule():
+def test_token_count_follows_schedule():
     for arch, res, r, start in ((TI, 224, 8, 0), (TI, 224, 16, 4), (TI, 192, 8, 2), (TI, 224, 50, 0),
                                 (TI, 224, 0, 0), (S, 224, 8, 0)):
         m = _merge(arch, r, start)
@@ -99,16 +102,16 @@ def _example():
     return x, size, keys
 
 
-def test_h3_size_weighted_mean_by_hand():
+def test_size_weighted_mean_by_hand():
     x, size, keys = _example()
-    # A = p0, p2, p4; B = p1, p3. Cosine: p0-p1 0.995, p2-p3 0.958, p4 best is p3 at -0.09.
+    # A = p0, p2, p4. B = p1, p3. Cosine: p0-p1 0.995, p2-p3 0.958, p4 best is p3 at -0.09.
     xo, so = bipartite_merge(x, size, keys, 2)
     exp = torch.tensor([[[9., 9.], [4., 4.],
                          [(2 * 1 + 3 * 3) / 5, (2 * 2 + 3 * 5) / 5],
                          [(1 * 7 + 4 * 2) / 5, (1 * 1 + 4 * 8) / 5]]])
     print(f"  r=2 output {xo.tolist()} sizes {so.tolist()}")
     assert torch.allclose(xo, exp, atol=1e-6) and so.tolist() == [[1., 5., 5., 5.]]
-    xo, so = bipartite_merge(x, size, keys, 1)   # only p0 -> p1; kept A tokens p2, p4 in order
+    xo, so = bipartite_merge(x, size, keys, 1)   # only p0 -> p1. The kept A tokens p2, p4 stay in order.
     exp = torch.tensor([[[9., 9.], [7., 1.], [4., 4.], [(2 * 1 + 3 * 3) / 5, (2 * 2 + 3 * 5) / 5], [2., 8.]]])
     assert torch.allclose(xo, exp, atol=1e-6) and so.tolist() == [[1., 1., 5., 5., 4.]]
     xo, so = bipartite_merge(x, size, keys, 9)   # capped at (6 - 1) // 2 = 2
@@ -116,7 +119,7 @@ def test_h3_size_weighted_mean_by_hand():
 
 
 @torch.no_grad()
-def test_h4_cls_never_merged_and_size_conserved():
+def test_cls_never_merged_and_size_conserved():
     x, size, keys = _example()
     keys[:, 0] = keys[:, 2]                      # cls key identical to p1 (a B token): still not merged
     for r in (1, 2):
@@ -143,7 +146,7 @@ def test_h4_cls_never_merged_and_size_conserved():
 
 
 @torch.no_grad()
-def test_h5_log_size_bias_applied():
+def test_log_size_bias_applied():
     torch.manual_seed(0)
     m = _merge(TI, 8, 0)
     a = m.vit.blocks[3].attn
@@ -179,7 +182,7 @@ def test_h5_log_size_bias_applied():
     assert (on - off).abs().max().item() > 1e-5 and (on0 - off0).abs().max().item() < 1e-6
 
 
-def test_h6_gradients_flow():
+def test_gradients_flow():
     m = _merge(TI, 8, 2).train()
     x, y = _x(2, seed=8), torch.tensor([3, 4])
     F.cross_entropy(m(x), y).backward()
@@ -194,7 +197,7 @@ def test_h6_gradients_flow():
 
 
 # ------------------------------------------------------------------ MACs
-def test_h7_macs_hand_formula_and_flop_counter():
+def test_macs_hand_formula_and_flop_counter():
     for d, res, r, start in ((192, 224, 8, 0), (192, 224, 16, 4), (192, 192, 8, 2), (384, 224, 8, 0),
                              (384, 224, 12, 3), (192, 224, 50, 0)):
         assert M.merge(d, res, r, start) == _hand_merge_macs(d, res, r, start), (d, res, r, start)
@@ -209,7 +212,7 @@ def test_h7_macs_hand_formula_and_flop_counter():
         assert fc == f, (arch, res, r, start, fc, f)
         assert m.vit.blocks[0].attn.fused_attn  # flag restored after counting
     print("  (arch, res, r, start, formula, FlopCounterMode, rel) " + "; ".join(map(str, rows)))
-    # FlopCounterMode helper against the existing analytic ViT-Ti/224 number
+    # FlopCounterMode helper against the analytic ViT-Ti/224 number
     plain = create_vit(TI, 45, dynamic=False).eval()
     fc, an = M.flop_macs(plain, 224), M.single(192, 224)
     from torch.utils.flop_counter import FlopCounterMode
@@ -224,7 +227,7 @@ def test_h7_macs_hand_formula_and_flop_counter():
 
 
 # ------------------------------------------------------------------ timm-single
-def test_h8_timm_single_build_and_dry_run():
+def test_timm_single_build_and_dry_run():
     for arch in TIMM_MODELS:
         torch.manual_seed(0)
         m = TimmSingle(arch, 45).eval()
@@ -239,12 +242,12 @@ def test_h8_timm_single_build_and_dry_run():
               f"({mt / M.REF:.5f}), reparameterised {mr:,} ({mr / M.REF:.5f}), |reparam - train| "
               f"{(y - yd).abs().max().item():.1e}")
         assert y.shape == (2, 45) and (y - yd).abs().max().item() < 1e-3
-        out = OUT / f"ts_{arch}"
+        out = OUT / f"timm_{arch}"
         r = TR.main(["--mode", "timm-single", "--arch", arch, "--out", str(out), "--synthetic", "8", "--batch", "4",
                      "--eval-batch", "4", "--epochs", "1", "--max-steps", "2", "--device", "cpu", "--no-amp",
                      "--teacher-arch", TI])
         assert r["steps"] == 2 and (out / "best.pt").exists()
-    s = ER.main(["--ckpt", str(OUT / "ts_repvit_m0_9" / "best.pt"), "--out", str(OUT / "ts_eval"), "--tag", "ts",
+    s = ER.main(["--ckpt", str(OUT / "timm_repvit_m0_9" / "best.pt"), "--out", str(OUT / "timm_eval"), "--tag", "ts",
                  "--synthetic", "4", "--device", "cpu", "--no-amp", "--batch", "4", "--targets", "0"])
     assert s["macs"]["single"] == M.flop_macs(TimmSingle("repvit_m0_9", 45).deploy_copy(), 224)
     assert len(s["chosen"]) == 1 and s["chosen"][0]["test_n"] == 4
@@ -255,7 +258,7 @@ def test_h8_timm_single_build_and_dry_run():
         pass
 
 
-def test_h9_merge_dry_run_and_eval():
+def test_merge_dry_run_and_eval():
     out = OUT / "merge"
     r = TR.main(["--mode", "merge", "--arch", TI, "--merge-r", "8", "--merge-start", "1", "--out", str(out),
                  "--synthetic", "8", "--batch", "4", "--eval-batch", "4", "--epochs", "1", "--max-steps", "2",
@@ -278,7 +281,7 @@ def test_h9_merge_dry_run_and_eval():
 
 # ------------------------------------------------------------------ export and latency
 def _save_ckpt(mode, extra, name):
-    a = parser().parse_args(["--mode", mode, "--arch", TI, "--out", f"~/lpcv/runs/{name}", "--synthetic", "4", *extra])
+    a = parser().parse_args(["--mode", mode, "--arch", TI, "--out", f"runs/{name}", "--synthetic", "4", *extra])
     torch.manual_seed(1)
     m = build_student(a)
     path = OUT / f"{name}.pt"
@@ -287,7 +290,7 @@ def _save_ckpt(mode, extra, name):
 
 
 @torch.no_grad()
-def test_h10a_deploy_graph_equals_model():
+def test_deploy_graph_equals_model():
     from model_merge_and_timm import deploy
     x = {r: _x(2, r, seed=11) for r in (112, 160, 176, 224)}
     errs = {}
@@ -310,7 +313,7 @@ def test_h10a_deploy_graph_equals_model():
     assert max(errs.values()) < TOL
 
 
-def test_h10_export_onnx():
+def test_export_onnx():
     try:
         import onnxruntime  # noqa: F401
         have_ort = True
@@ -323,7 +326,7 @@ def test_h10_export_onnx():
              (OUT / "merge" / "best.pt", []),
              (OUT / "merge" / "best.pt", ["--merge-r", "12", "--merge-start", "0", "--name", "merge_r12"]),
              (_save_ckpt("single", ["--res", "224"], "ti_single_d8"), ["--depth", "8"]),
-             (OUT / "ts_repvit_m0_9" / "best.pt", []),
+             (OUT / "timm_repvit_m0_9" / "best.pt", []),
              (_save_ckpt("rloop", [], "rl_ti"), [])]
     secrets = [s for s in {os.environ.get("USERNAME"), os.environ.get("USER"), os.environ.get("COMPUTERNAME"),
                            str(Path.home())} if s]
@@ -355,7 +358,7 @@ def test_h10_export_onnx():
     assert dims == [1, 3, 224, 224] and g.opset_import[0].version == 17
 
 
-def test_h11_bench_latency_cpu_smoke():
+def test_bench_latency_cpu_smoke():
     common = ["--device", "cpu", "--warmup", "1", "--iters", "5", "--out", str(OUT / "bench.jsonl")]
     if (OUT / "bench.jsonl").exists():
         (OUT / "bench.jsonl").unlink()

@@ -1,5 +1,5 @@
 {
- "h8_R1_mr_s0": {
+ "fastvit_t8_multires_seed0": {
   "params_deploy": 3261645,
   "epoch": 9,
   "mode": "timm-mr",
@@ -11,7 +11,7 @@
   "lr": 0.0002,
   "seed": 0
  },
- "h8_R2_r192_s0": {
+ "fastvit_t8_r192_seed0": {
   "params_deploy": 3261645,
   "epoch": 10,
   "mode": "timm-single",
@@ -20,7 +20,7 @@
   "lr": 0.0002,
   "seed": 0
  },
- "h8_R3_r160_s0": {
+ "fastvit_t8_r160_seed0": {
   "params_deploy": 3261645,
   "epoch": 8,
   "mode": "timm-single",

@@ -1,23 +1,30 @@
-"""Latency and energy of a chain of TensorRT segment engines (or one engine) on the Jetson, course protocol.
+r"""Measure latency and energy per inference of one TensorRT engine or a chain of engines on the Jetson.
 
-One run per fresh process, like the Lab 1 bench.py:
+Each call measures one run in a new process.
 
-    # fixed depth k: every inference runs engines 1..k and exits at k
-    python3 bench_chain.py --mode fixed --depth 2 --name loop --engines engines/S1.engine ... engines/S4.engine
-    # stream: real preprocessed images on the GPU, exit when max softmax >= threshold
+    # One engine: a model exported as one ONNX file.
+    python3 bench_chain.py --mode fixed --depth 1 --name vit_tiny_r224 --engines engines/vit_tiny_r224.engine
+    # Fixed mode with a chain of segment engines. Every inference runs engines 1..k and exits at depth k.
+    # No script in this repository exports segment engines.
+    python3 bench_chain.py --mode fixed --depth 2 --name loop \
+        --engines engines/segment1.engine ... engines/segment4.engine
+    # Stream mode. Preprocessed images are on the GPU. An image exits when max softmax >= threshold.
     python3 bench_chain.py --mode stream --threshold 0.8 --name loop --engines ... --list test.txt --root DATA
-    # single-engine baseline (dense model, or the whole looped model exported as one engine)
-    python3 bench_chain.py --mode fixed --depth 1 --name dense --engines engines/dense.engine
 
-Protocol (Lab 1 bench.py): load, inputs on the GPU, 2 s settle, GR3D_FREQ must read 0%, idle window >= 10 s
-before any inference, 2 s warm-up synchronized after each inference, 1,000 timed inferences (perf_counter,
-torch.cuda.synchronize before and after each), sustained loop >= 20 s in a second PowerWindow;
-energy per inference = (busy mean mW - idle mean mW) * T / N, T the measured busy-window length.
+The steps follow the course measurement protocol:
+  1. Load the engines and put the inputs on the GPU. Wait 2 s. GR3D_FREQ, the GPU load in the telemetry log,
+     must then read 0%.
+  2. Record an idle power window of at least 10 s. No inference runs before it.
+  3. Warm up for 2 s. Synchronize after each inference.
+  4. Time 1,000 inferences with perf_counter. torch.cuda.synchronize runs before and after each one.
+  5. Run synchronized inferences for at least 20 s in a second power window.
+Energy per inference = (busy mean mW - idle mean mW) * T / N. T is the measured length of the busy window.
+N is the number of inferences in it.
 
-Stream mode: the timed pass runs each selected image exactly once (default 1,000 images, a seeded sample of the
-list), recording its exit depth and latency. The sustained loop cycles through the same images in order.
-It also computes sum_k p_k E_k from the fixed-depth rows of the same chain and prints it next to the measured
-stream energy.
+Stream mode: the timed pass runs each selected image once and records its exit depth and latency. The
+default is 1,000 images, a seeded sample of the list. The busy window cycles through the same images in
+order. The script also computes sum_k p_k E_k with the fixed-depth rows of the same chain and prints it next
+to the measured stream energy.
 """
 import argparse
 import datetime
@@ -37,7 +44,7 @@ from trt_chain import load_chain
 FULL = {"idle_s": 10.0, "warmup_s": 2.0, "timed_runs": 1000, "busy_s": 20.0}
 QUICK = {"idle_s": 3.0, "warmup_s": 1.0, "timed_runs": 100, "busy_s": 5.0}
 SETTLE_S = 2.0
-ALLOW_CPU = os.environ.get("JETSON_TEST_ALLOW_CPU") == "1"   # CPU tests only; never valid data
+ALLOW_CPU = os.environ.get("JETSON_TEST_ALLOW_CPU") == "1"   # For CPU tests only. The data are never valid.
 
 COLUMNS = [
     "timestamp_utc", "run_id", "name", "mode", "depth", "threshold", "run_type", "n_engines", "engines",
@@ -56,7 +63,7 @@ ENERGY_COLUMNS = ["timestamp_utc", "run_id", "interval", "n_samples", "duration_
 # ---------------- inputs ----------------
 
 def fixed_input(shape, device):
-    """One fixed FP32 input from its own generator seeded with 0 (as Lab 1 bench.py)."""
+    """One fixed FP32 input from its own generator seeded with 0, as in the course measurement protocol."""
     gen = torch.Generator().manual_seed(0)
     return torch.randn(*shape, generator=gen, dtype=torch.float32).to(device)
 
@@ -77,7 +84,7 @@ def load_images(items, root, preset, indices, device):
 # ---------------- measurement steps ----------------
 
 def run_one(chain, x, mode, depth, threshold):
-    """One inference. Returns (logits, exit depth). Fixed mode has no host wait inside; stream mode waits for
+    """One inference. Returns (logits, exit depth). Fixed mode has no host wait inside. Stream mode waits for
     the GPU once per non-final engine (trt_chain.max_softmax)."""
     if mode == "fixed":
         return chain.run(x, depth), depth
@@ -94,8 +101,8 @@ def warmup(chain, inputs, mode, depth, threshold, device, seconds):
 
 
 def timed_loop(chain, inputs, mode, depth, threshold, device, runs):
-    """runs timed inferences over inputs in order (stream: runs == len(inputs), each image exactly once).
-    Returns lists of latency_ms, exit depth and predicted class, one entry per inference."""
+    """Time `runs` inferences over inputs in order. In stream mode runs == len(inputs), so each image runs once.
+    Returns three lists with one entry per inference: latency in ms, exit depth and predicted class."""
     lat, depths, preds = [], [], []
     for i in range(runs):
         x = inputs[i % len(inputs)]
@@ -110,7 +117,7 @@ def timed_loop(chain, inputs, mode, depth, threshold, device, runs):
 
 
 def sustained_loop(PowerWindow, chain, inputs, mode, depth, threshold, device, seconds):
-    """>= seconds of synchronized inferences inside a PowerWindow; cycles through inputs in order."""
+    """Run synchronized inferences for at least `seconds` inside a PowerWindow. Cycles through inputs in order."""
     n, depths = 0, []
     with PowerWindow() as busy:
         t_end = time.perf_counter() + seconds
@@ -155,20 +162,25 @@ def fixed_energies(csv_path, name, engine_shas, run_type):
 def parse_args(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--engines", nargs="+", required=True, help="engine files in chain order")
-    p.add_argument("--name", required=True, help="label of the chain, e.g. loop or dense")
-    p.add_argument("--mode", choices=["fixed", "stream"], required=True)
+    p.add_argument("--name", required=True, help="label of the run in run_id, for example vit_tiny_r224")
+    p.add_argument("--mode", choices=["fixed", "stream"], required=True,
+                   help="fixed: every inference runs --depth engines. stream: images from --list with early exit")
     p.add_argument("--depth", type=int, help="fixed mode: exit depth k (1..number of engines)")
     p.add_argument("--threshold", type=float, help="stream mode: exit when max softmax >= threshold")
     p.add_argument("--list", help="stream mode: image list, 'relative/path<TAB>label' per line")
     p.add_argument("--root", default=".", help="stream mode: directory the list paths are relative to")
-    p.add_argument("--preprocess", choices=sorted(jcommon.PRESETS), default="augreg")
-    p.add_argument("--n-images", type=int, default=None, help="stream mode: images in the timed pass "
-                   "(default: the 1,000 timed inferences of the protocol; 100 with --quick)")
-    p.add_argument("--run-type", choices=["final", "drift"], default="final")
-    p.add_argument("--quick", action="store_true", help="short windows; run_type smoke, never final data")
-    p.add_argument("--out-dir", default=None, help="default: results_chain (smoke: smoke_results_chain)")
-    p.add_argument("--carry", default="tokens")
-    p.add_argument("--logits", default="logits")
+    p.add_argument("--preprocess", choices=sorted(jcommon.PRESETS), default="augreg",
+                   help="stream mode: mean and std preset of the image preprocessing")
+    p.add_argument("--n-images", type=int, default=None, help="stream mode: number of images in the timed pass "
+                   "(default: 1,000, with --quick: 100)")
+    p.add_argument("--run-type", choices=["final", "drift"], default="final",
+                   help="final: a measurement. drift: a repeat of a run measured earlier in the session")
+    p.add_argument("--quick", action="store_true",
+                   help="short windows. The run type becomes smoke and the output is not a valid measurement")
+    p.add_argument("--out-dir", default=None,
+                   help="output folder (default: results_chain, with --quick: smoke_results_chain)")
+    p.add_argument("--carry", default="tokens", help="name of the output tensor that the next engine takes as input")
+    p.add_argument("--logits", default="logits", help="name of the logits output tensor")
     a = p.parse_args(argv)
     if a.quick:
         a.run_type = "smoke"
@@ -193,7 +205,7 @@ def main(argv=None, load=load_chain, power=None, durations=None, images_fn=None)
         device = torch.device("cuda")
     elif ALLOW_CPU:
         device = torch.device("cpu")
-        print("TEST MODE: JETSON_TEST_ALLOW_CPU=1; never valid data")
+        print("TEST MODE: JETSON_TEST_ALLOW_CPU=1. The data are never valid.")
     else:
         print("ERROR: CUDA is not available", file=sys.stderr)
         return 2
@@ -204,7 +216,7 @@ def main(argv=None, load=load_chain, power=None, durations=None, images_fn=None)
     eff_path = os.path.join(args.out_dir, "efficiency_chain.csv")
     raw_path = os.path.join(args.out_dir, "latency_raw", f"{run_id}.csv")
     if args.run_type != "smoke" and (jcommon.existing_row(eff_path, run_id=run_id) or os.path.exists(raw_path)):
-        print(f"ERROR: {run_id} already measured in {args.out_dir}; start a new session", file=sys.stderr)
+        print(f"ERROR: {run_id} already measured in {args.out_dir}. Start a new session.", file=sys.stderr)
         return 3
     power_mode = os.environ.get("LPCV_POWER_MODE") or "n/a"
     if power_mode != "15W" and args.run_type != "smoke":
@@ -216,7 +228,7 @@ def main(argv=None, load=load_chain, power=None, durations=None, images_fn=None)
     for e, s in zip(args.engines, shas):
         print(f"  {e} sha256 {s}")
 
-    # Step 1: engines and inputs on the GPU; no inference before the idle window.
+    # Step 1: engines and inputs on the GPU. No inference runs before the idle window.
     chain = load(args.engines, carry=args.carry, logits=args.logits)
     items, indices, labels = None, None, None
     if args.mode == "fixed":
@@ -236,7 +248,7 @@ def main(argv=None, load=load_chain, power=None, durations=None, images_fn=None)
     gr3d_before = jcommon.last_gr3d(telemetry_log)
     print(f"GR3D_FREQ before idle window: {gr3d_before}%", flush=True)
     if gr3d_before != 0 and args.run_type != "smoke":
-        print(f"ERROR: GR3D_FREQ is {gr3d_before}% before the idle window; the GPU is not idle", file=sys.stderr)
+        print(f"ERROR: GR3D_FREQ is {gr3d_before}% before the idle window. The GPU is not idle.", file=sys.stderr)
         return 4
     with PowerWindow() as idle:              # Step 2: idle baseline
         time.sleep(durations["idle_s"])
@@ -307,7 +319,7 @@ def main(argv=None, load=load_chain, power=None, durations=None, images_fn=None)
                     for j, i in enumerate(indices)]
         header = ["inference", "path", "label", "pred", "exit_depth", "latency_ms"]
     if args.run_type == "smoke" and os.path.exists(raw_path):
-        os.remove(raw_path)                  # smoke files only; final files are guarded above
+        os.remove(raw_path)                  # Only smoke files are replaced. Final files are refused above.
     jcommon.write_new_csv(raw_path, header, raw_rows)
     win_path = os.path.join(args.out_dir, "energy_windows.csv")
     base = {"timestamp_utc": row["timestamp_utc"], "run_id": run_id}

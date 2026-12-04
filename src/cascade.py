@@ -1,13 +1,17 @@
-"""Non-shared two-model cascade from saved evaluate.py logits (single-mode runs), CPU only.
+"""Evaluate a cascade of two separately trained single-mode models from saved evaluate.py logits.
+CPU only.
 
-Pass 1 = model A (its own resolution), pass 2 = model B. An image exits after A when A's max softmax
->= threshold, else it takes B's prediction and pays cost(A) + cost(B). Same threshold grid, same
-VAL-only rule as evaluate.py: for each target VAL accuracy the cheapest threshold (lowest VAL mean
-MACs) reaching it on VAL is chosen; TEST is reported for that threshold. Every image counted once.
-Also writes {tag}_curve.csv: every threshold 0.00, 0.01, ..., 1.00, 1.01 with VAL/TEST acc and MACs.
+Pass 1 is model A at its own resolution. Pass 2 is model B. An image exits after A when the max
+softmax of A is >= threshold. Otherwise it takes the prediction of B and pays cost(A) + cost(B).
+The threshold grid and the validation-only rule are those of evaluate.py: for each target VAL
+accuracy the chosen threshold has the lowest VAL mean MACs among the thresholds that reach the
+target on VAL. TEST is reported for that threshold. Every image is counted once.
+The script also writes {tag}_curve.csv: every threshold 0.00, 0.01, ..., 1.00, 1.01 with VAL and
+TEST accuracy and MACs.
 
 Usage: python cascade.py --a DIR_A TAG_A --b DIR_B TAG_B --out DIR --tag NAME
-DIR_* is an evaluate.py --out directory; its {tag}_eval.json gives arch and resolution.
+DIR_A and DIR_B are evaluate.py --out directories. The file {tag}_eval.json in each of them gives
+the architecture and the resolution.
 """
 import argparse
 import csv

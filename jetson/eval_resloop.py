@@ -1,17 +1,21 @@
-"""Top-1 and exit counts of the two-resolution loop (or of one engine) over a whole image list, one threshold.
+r"""Top-1 accuracy and exit counts of the two-resolution loop, or of one engine, on an image list at one threshold.
 
-    python3 eval_resloop.py --name rl192_224 --threshold 0.39 --engines engines/<low>.engine engines/<224>.engine \
+    # Two-resolution loop
+    python3 eval_resloop.py --name vit_tiny_resolution_loop_r192_r224 --threshold 0.39 \
+        --engines engines/<low>.engine engines/<224>.engine \
         --list lists/test.txt --root DATA --onnx-dir onnx --out results_chain/eval
-    python3 eval_resloop.py --name ti224 --threshold 1 --engines engines/t224_single_r224.engine \
-        --list lists/test.txt --root DATA --onnx-dir onnx --out results_chain/eval      # single engine
+    # One engine
+    python3 eval_resloop.py --name vit_tiny_r224 --threshold 1 \
+        --engines engines/vit_tiny_r224_seed0_single_r224.engine \
+        --list lists/test.txt --root DATA --onnx-dir onnx --out results_chain/eval
 
-Each list entry is evaluated exactly once, batch 1, with the exit rule of bench_resloop.py (exit after the low
-pass when max softmax >= threshold, inclusive). Each engine gets the tensor made with its own export JSON
-(resolution, mean, std). The 224 tensor is made only for images that go on to the second pass.
+Each list entry is evaluated once at batch size 1. The exit rule is that of bench_resloop.py: exit after the
+low pass when max softmax >= threshold. Each engine gets the tensor made with its own export JSON
+(resolution, mean, std). The 224 tensor is made only for images that take the second pass.
 
 Writes <out>/<name>_t<threshold>.csv (index, path, label, pred, exit_depth, max_softmax_first,
-max_softmax_final) and .json (n_images, correct, top1, exit_counts, exit_fractions, correct_by_depth,
-sha256 of the list, engines and JSONs). Never overwrites either file.
+max_softmax_final) and <out>/<name>_t<threshold>.json (n_images, correct, top1, exit_counts, exit_fractions,
+correct_by_depth, SHA-256 of the list, the engines and the export JSONs). Neither file is ever overwritten.
 """
 import argparse
 import json
@@ -26,7 +30,7 @@ import resloop
 
 
 def evaluate(loop, items, root, threshold, device, tensors_fn=None):
-    """Rows [index, path, label, pred, path_taken, max_softmax_first, max_softmax_final], one per entry."""
+    """Rows [index, path, label, pred, exit_depth, max_softmax_first, max_softmax_final], one per list entry."""
     rows = []
     for i, (rel, label) in enumerate(items):
         path = os.path.join(root, rel)
@@ -42,7 +46,7 @@ def evaluate(loop, items, root, threshold, device, tensors_fn=None):
 
 
 class _Lazy:
-    """xs[k] on the device; the second tensor is decoded only when the loop asks for it."""
+    """Returns xs[k] on the device. The second tensor is decoded only when the loop asks for it."""
 
     def __init__(self, xs, path, metas, device):
         self.xs, self.path, self.metas, self.device = xs, path, metas, device
@@ -56,12 +60,13 @@ class _Lazy:
 def main(argv=None, engine_factory=None, tensors_fn=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--engines", nargs="+", required=True, help="low engine, then the 224 engine (or one engine)")
-    p.add_argument("--name", required=True)
-    p.add_argument("--threshold", type=float, required=True)
-    p.add_argument("--list", required=True)
-    p.add_argument("--root", default=".")
-    p.add_argument("--onnx-dir", default="onnx")
-    p.add_argument("--out", default="results_chain/eval")
+    p.add_argument("--name", required=True, help="label used in the output file names")
+    p.add_argument("--threshold", type=float, required=True,
+                   help="exit after the low pass when max softmax >= this value")
+    p.add_argument("--list", required=True, help="image list, 'relative/path<TAB>label' per line")
+    p.add_argument("--root", default=".", help="directory the list paths are relative to")
+    p.add_argument("--onnx-dir", default="onnx", help="folder with the <stem>.json export files")
+    p.add_argument("--out", default="results_chain/eval", help="output folder")
     args = p.parse_args(argv)
     if len(args.engines) not in (1, 2):
         p.error("one or two engines")

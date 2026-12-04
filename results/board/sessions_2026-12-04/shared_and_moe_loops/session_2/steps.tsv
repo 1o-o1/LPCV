@@ -1,0 +1,43 @@
+time	step	run	rc	seconds	note
+10:38:12	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_recurrent_loop_experts4_attn10_e40_seed0_recloop_r224_d12_e4a10	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_recurrent_loop_experts4_attn10_seed0_recloop_r224_d12_e4a10	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_recurrent_loop_experts4_attn1_seed0_recloop_r224_d12_e4a1	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_block_loop_3_3_2_3_e40_seed0_blockloop_r224_d2_h3m3l2t3	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_block_loop_3_3_2_3_seed0_blockloop_r224_d2_h3m3l2t3	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_block_loop_2_4_2_2_seed0_blockloop_r224_d2_h2m4l2t2	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_block_loop_2_4_2_2_exit_seed0_blockloop_r224_d1_h2m4l2t2	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_block_loop_2_4_2_2_exit_seed0_blockloop_r224_d2_h2m4l2t2	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_moe_loop_k12_a12_seed0_moeloop_r224_d12_k12a12_soft	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_moe_loop_k12_a12_exits_seed0_moeloop_r224_d12_k12a12_soft	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_moe_loop_k12_a12_exits_seed0_moeloop_r224_d10_k12a12_soft	-	0	skip: engine exists
+10:38:12	1	build_vit_tiny_moe_loop_k12_a12_exits_seed0_moeloop_r224_d8_k12a12_soft	-	0	skip: engine exists
+10:40:00	2	vit_base_teacher_fixed-d1_final	0	45	ok
+10:41:44	2	vit_tiny_r224_fixed-d1_final	0	40	ok
+10:43:28	2	vit_tiny_recurrent_loop_experts4_attn10_e40_fixed-d1_final	0	40	ok
+10:45:12	2	vit_tiny_recurrent_loop_experts4_attn10_fixed-d1_final	0	40	ok
+10:46:56	2	vit_tiny_recurrent_loop_experts4_attn1_fixed-d1_final	0	40	ok
+10:48:40	2	vit_tiny_block_loop_3_3_2_3_e40_fixed-d1_final	0	40	ok
+10:50:24	2	vit_tiny_block_loop_3_3_2_3_fixed-d1_final	0	40	ok
+10:52:07	2	vit_tiny_block_loop_2_4_2_2_fixed-d1_final	0	40	ok
+10:53:50	2	vit_tiny_block_loop_2_4_2_2_exit_pass1_fixed-d1_final	0	40	ok
+10:55:33	2	vit_tiny_block_loop_2_4_2_2_exit_pass2_fixed-d1_final	0	40	ok
+10:57:22	2	vit_tiny_moe_loop_k12_a12_fixed-d1_final	0	46	ok
+10:59:11	2	vit_tiny_moe_loop_k12_a12_exits_depth12_fixed-d1_final	0	45	ok
+11:00:58	2	vit_tiny_moe_loop_k12_a12_exits_depth10_fixed-d1_final	0	44	ok
+11:02:45	2	vit_tiny_moe_loop_k12_a12_exits_depth8_fixed-d1_final	0	44	ok
+11:04:33	5	vit_base_teacher_fixed-d1_drift	0	44	ok
+11:04:33	4	eval_vit_tiny_r224_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_recurrent_loop_experts4_attn10_e40_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_recurrent_loop_experts4_attn10_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_recurrent_loop_experts4_attn1_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_block_loop_3_3_2_3_e40_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_block_loop_3_3_2_3_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_block_loop_2_4_2_2_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_block_loop_2_4_2_2_exit_pass1_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_block_loop_2_4_2_2_exit_pass2_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_moe_loop_k12_a12_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_moe_loop_k12_a12_exits_depth12_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_moe_loop_k12_a12_exits_depth10_t1	-	0	skip: SKIP_EVAL=1
+11:04:33	4	eval_vit_tiny_moe_loop_k12_a12_exits_depth8_t1	-	0	skip: SKIP_EVAL=1

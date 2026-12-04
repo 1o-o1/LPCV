@@ -1,84 +1,140 @@
-"""Train RLoop (--mode rloop) or a one-pass baseline (--mode single) with one shared recipe.
+"""Train one student model with knowledge distillation from a fine-tuned ViT-B teacher.
 
-Recipe (every row): init from a fine-tuned checkpoint; frozen ViT-B teacher run at 224 on the same
-augmented image; loss per pass = CE (label smoothing 0.1) + 1.0 * KL(T=2) * T^2; rloop sums the
-pass-1 and pass-2 losses. AdamW lr 5e-5, weight decay 0.05 on weight matrices only (none on 1-D
-params, cls_token, pos_embed), batch 64, 10 epochs, 1 warmup epoch (per-iteration linear), cosine to
-1e-6, AMP fp16 on CUDA, seeded. The number of steps is fixed by --epochs (no wall-clock logic).
-Train aug: RandomResizedCrop 224 scale (0.5, 1) bicubic,
-hflip, vflip, mean = std = 0.5; lower-resolution student inputs are bicubic (antialias) resizes of
-that 224 tensor. VAL during training: whole image resized to r with PIL bicubic.
-Checkpoint: best VAL top-1 of pass 2 (rloop) or of the single pass (single).
+The option --mode selects the model family. All modes share one training recipe.
 
-Depth-exit modes (same recipe, model_depth_exit.py):
-  --mode depth: one ViT at --res (224). Each batch: the full 12-block pass plus a pass truncated after
-    n blocks, n drawn per batch from --depth-train-exits (default 6 8 10) with a generator seeded by
-    --seed; the shared prefix is computed once (same loss and gradients as two separate passes).
-    Loss = CE+KD(truncated) + CE+KD(full). Checkpoint: best VAL top-1 of the 12-block exit.
-  --mode wloop: one ViT-S; pass 1 = narrow (ViT-Ti-shaped) slice at --res, pass 2 = full width at --res.
-    Loss = CE+KD(pass 1) + CE+KD(pass 2). --narrow-init slice (default) keeps the slice of the fine-tuned
-    ViT-S; --narrow-init tiny copies --tiny-init (fine-tuned ViT-Ti) into the slice and the narrow
-    norm/head. The VAL accuracy of both passes before the first step is logged (EVAL0) and saved in
-    history.json as "initial_val". Checkpoint: best VAL top-1 of pass 2.
+Recipe (all modes):
+  Start weights: --init, a fine-tuned checkpoint of the student architecture. timm-single and
+    timm-mr can start from --timm-pretrained in its place.
+  Teacher: a frozen ViT-B. It runs at 224 on the same augmented image as the student.
+  Loss per pass: CE (label smoothing 0.1) + 1.0 * KL(T=2) * T^2. The shared-loop modes weight the
+    two terms with 0.5 each and add a feature term (see their section).
+  Optimiser: AdamW, lr 5e-5, batch 64. --lr sets the peak learning rate. Weight decay 0.05 applies
+    to weight matrices only. 1-D parameters, cls_token and pos_embed get none.
+  Schedule: 10 epochs. Linear warmup per iteration during 1 epoch, then cosine decay to 1e-6.
+    The number of steps is --epochs times the steps per epoch.
+  Precision: AMP fp16 on CUDA. Every random draw is seeded.
+  Training augmentation: RandomResizedCrop 224 with scale (0.5, 1) and bicubic interpolation,
+    horizontal flip, vertical flip, mean = std = 0.5. A student input below 224 is a bicubic
+    (antialias) resize of that 224 tensor.
+  Validation (VAL) during training: the whole image resized to r with PIL bicubic.
+  Checkpoint: the epoch with the best VAL top-1 of the pass named in the mode section.
 
-Resolution-loop mode (same recipe, model_resolution_loop.py):
-  --mode mrloop: one ViT (init from --init as single mode) used at several resolutions. Each batch: one
-    pass at 224 and one pass at r, r drawn per batch from --mr-res with a CPU generator seeded by --seed;
-    the r input is the same augmented 224 crop resized to r (bicubic, antialias); the teacher runs once
-    at 224. Loss = CE+KD(224) + CE+KD(r); --mr-self-kd adds --mr-self-kd-weight * KL(T=--kd-temp) * T^2
-    from the detached 224 student logits to the r logits. VAL is evaluated at every r in --mr-res and
-    at 224. Checkpoint: best VAL top-1 of the 224 pass.
+Single and two-pass modes (model_two_pass.py):
+  --mode single: one ViT, one pass at --res. Checkpoint: best VAL top-1 of that pass.
+  --mode rloop: one ViT applied twice with the same weights. Pass 1 at --r1 gives logits and an
+    attention map. Pass 2 at --r2 processes the fraction --keep of the patch tokens. They are chosen
+    by that map (--select attn) or at random (--select random). --carry adds pass-1 tokens to the
+    pass-2 input (see model_two_pass.py). Loss = CE+KD(pass 1) + CE+KD(pass 2).
+    Checkpoint: best VAL top-1 of pass 2.
 
-Token-merging and timm modes (same recipe, model_merge_and_timm.py; both are one pass at --res, trained and checkpointed as single):
-  --mode merge: timm ViT (init from --init as single mode) with token merging between the attention and
-    the MLP of every block i >= --merge-start, --merge-r tokens removed per block, log(size) attention
-    bias. The same schedule is used in training and evaluation.
-  --mode timm-single: any timm classifier by --arch (e.g. repvit_m0_9, fastvit_t8, efficientformerv2_s1),
-    45-class head. Init: --init (a checkpoint of this architecture) or --timm-pretrained (timm weights,
-    downloaded on first use; the classifier head is new). --res sets the input resolution (e.g. 160,
-    192, 224) as in single mode; --lr sets the peak learning rate in every mode.
+Depth-exit and nested-width modes (model_depth_exit.py):
+  --mode depth: one ViT at --res (224). Each batch runs the full 12-block pass and a pass truncated
+    after n blocks. n is drawn per batch from --depth-train-exits (default 6 8 10) with a generator
+    seeded by --seed. The shared prefix is computed once, which gives the same loss and gradients
+    as two separate passes. Loss = CE+KD(truncated) + CE+KD(full).
+    Checkpoint: best VAL top-1 of the 12-block exit.
+  --mode wloop: one ViT-S. Pass 1 is the narrow slice (shape of ViT-Ti) at --res. Pass 2 is the full
+    width at --res. Loss = CE+KD(pass 1) + CE+KD(pass 2). --narrow-init slice (default) keeps the
+    slice of the fine-tuned ViT-S. --narrow-init tiny copies --tiny-init (a fine-tuned ViT-Ti) into
+    the slice and into the narrow norm and head. The VAL accuracy of both passes before the first
+    step is logged (EVAL0) and saved in history.json as "initial_val".
+    Checkpoint: best VAL top-1 of pass 2.
 
-MoE-loop mode (same recipe, model_moe_loop.py):
-  --mode moeloop: a ViT (init from --init, a fine-tuned plain ViT of --arch) run for 12 steps with
-    --attn-groups shared attention modules and --moe-k shared expert MLPs mixed per image by a router
-    (see model_moe_loop). --exit-steps adds exits with their own norm and head. Loss = CE+KD on the final
-    step, plus for each earlier exit CE+KD(teacher) + KL(T)*T^2 from the detached final-step logits
-    (weight 1 each). VAL is evaluated at every exit; before the first step it is evaluated with soft
-    mixing and with the arg-max expert (EVAL0, history.json "initial_val"; --epochs 0 gives only
-    this). --moe-hard uses the arg-max expert at evaluation (training always mixes). Weight decay:
-    expert weights and the gate Linear weight; none on expert biases, gate table, scales, norms.
+Resolution-loop mode (model_resolution_loop.py):
+  --mode mrloop: one ViT (--init as in single mode) used at several resolutions. Each batch runs one
+    pass at 224 and one pass at r. r is drawn per batch from --mr-res with a CPU generator seeded
+    by --seed. The r input is the same augmented 224 crop resized to r (bicubic, antialias). The
+    teacher runs once at 224. Loss = CE+KD(224) + CE+KD(r). --mr-self-kd adds
+    --mr-self-kd-weight * KL(T=--kd-temp) * T^2 from the detached 224 student logits to the r
+    logits. VAL is evaluated at every r in --mr-res and at 224.
+    Checkpoint: best VAL top-1 of the 224 pass.
+
+Token-merging and timm modes (model_merge_and_timm.py). Both run one pass at --res. They are trained
+and checkpointed as single mode:
+  --mode merge: a timm ViT (--init as in single mode) with token merging between the attention and
+    the MLP of every block i >= --merge-start. --merge-r tokens are removed per block. The attention
+    gets a log(size) bias. Training and evaluation use the same schedule.
+  --mode timm-single: any timm classifier named by --arch (for example repvit_m0_9, fastvit_t8,
+    efficientformerv2_s1) with a 45-class head. Start weights: --init (a checkpoint of this
+    architecture) or --timm-pretrained (timm weights, downloaded on first use, with a new
+    classifier head). --res sets the input resolution (for example 160, 192, 224).
+
+MoE-loop mode (model_moe_loop.py):
+  --mode moeloop: a ViT (--init is a fine-tuned plain ViT of --arch) run for 12 steps with
+    --attn-groups shared attention modules and --moe-k shared expert MLPs. A router mixes the
+    experts per image (see model_moe_loop.py). --exit-steps adds exits with their own norm and
+    head. Loss = CE+KD on the final step. Each earlier exit adds CE+KD(teacher) + KL(T)*T^2 from
+    the detached final-step logits, with weight 1 each. VAL is evaluated at every exit. Before the
+    first step VAL is evaluated with soft mixing and with the arg-max expert (EVAL0, history.json
+    "initial_val"). --epochs 0 gives only this evaluation. --moe-hard uses the arg-max expert at
+    evaluation. Training always mixes. Weight decay applies to the expert weights and to the gate
+    Linear weight. It does not apply to expert biases, the gate table, scales and norms.
     Checkpoint: best VAL top-1 of the final step.
 
-Shared-loop modes (model_shared_loops.py), loss:
+Shared-loop modes (model_shared_loops.py). Loss:
   L = sum_j w_j [0.5 CE(y, z_j) + 0.5 T^2 KL(teacher || z_j)] + beta * feature term
-  (CE with --label-smoothing, T = --kd-temp, logit teacher = --teacher ViT-B). Feature term =
-  (1/K) sum_k mean over (batch, tokens) || LN0(h_k) - LN0(t_k) ||^2 against the frozen plain ViT-Ti
-  given by --init (or --feat-teacher); LN0 = LayerNorm without affine parameters. beta: --feat-beta,
-  or automatic (None): logit term / feature term on the first training batch (model_shared_loops.set_auto_beta);
-  0 disables. --feat-warm-epochs N: the first N epochs use beta * feature term only, with the
-  embedding, head/tail blocks, final norm/head and exit heads frozen (requires_grad False).
-  --mode recloop: block 1 and 12 dense, blocks 2..11 = 10 recursions with --rec-attn A attention
-    groups and --rec-experts E FFN experts (fixed contiguous tables), --rec-step-norm, --rec-step-lora r,
-    exits after --exit-recs (default 2 4 6), w_j equal (raw weight of the final output --exit-w-last).
-    Init (--rec-init): select = greedy one-block-per-group search on a fixed --select-n image subset of
-    the TRAINING split (eval transform, drawn with --select-seed), written to select_table.json; mean =
-    group mean. Feature pairs: recursion k against teacher block k+1.
-  --mode blockloop: --bl-head H --bl-mid M --bl-loops L --bl-tail Tn (H + M*L + Tn = 12). Annealed
-    tying over --bl-tie-epochs N (alpha = step / (N * steps per epoch), per step); at alpha = 1 the own
-    weights are dropped (optimizer state included). Checkpoints are written only after that (tied
-    model); N = 0 is hard tying from step 0. --bl-step-norm, --bl-gate (default on), --bl-kv-reuse,
-    --bl-exit (logits after every pass; loss: final 0.5 CE + 0.5 KD plus, for each earlier pass,
-    0.5 CE + 0.5 KD(teacher) + 0.5 T^2 KL from the detached final logits). Feature pairs: application j
-    against teacher block j, j = 1..12.
-  Both: EVAL0 before the first step (history.json "initial_val"), VAL at every output, checkpoint by
-  VAL top-1 of the final output.
+  CE uses --label-smoothing. T is --kd-temp. The logit teacher is the --teacher ViT-B.
+  Feature term = (1/K) sum_k mean over (batch, tokens) || LN0(h_k) - LN0(t_k) ||^2. The targets t_k
+  come from the frozen plain ViT-Ti given by --init (or --feat-teacher). LN0 is a LayerNorm without
+  affine parameters.
+  beta is --feat-beta. Without that option beta is set automatically to logit term / feature term
+  on the first training batch (model_shared_loops.set_auto_beta). beta = 0 disables the feature term.
+  --feat-warm-epochs N: the first N epochs use beta * feature term only. The embedding, the unshared
+  first and last blocks, the final norm, the classifier and the exit heads are frozen in these
+  epochs (requires_grad False).
+  --mode recloop: blocks 1 and 12 keep their own weights. Blocks 2..11 are 10 recursions with
+    --rec-attn A attention groups and --rec-experts E FFN experts (fixed contiguous tables). Options:
+    --rec-step-norm, --rec-step-lora r (per-recursion LoRA on qkv and proj), --rec-step-lora-ffn r
+    (per-recursion LoRA on fc1 and fc2) and --rec-lora-init. With --rec-lora-init zero, B starts at
+    0. With svd, the LoRA starts as the best rank-r approximation of the weight of the own block of
+    the recursion minus its group weight, set after --rec-init. Exits follow the recursions in
+    --exit-recs (default 2 4 6). The raw weights w_j are 1, except --exit-w-last for the final output.
+    They are normalised to sum 1.
+    Initialisation (--rec-init): "select" is a greedy search with one block per group. It runs on a
+    fixed subset of --select-n images of the TRAINING split (eval transform, drawn with
+    --select-seed) and writes select_table.json. "mean" takes the group mean.
+    Feature pairs: recursion k against teacher block k+1.
+  --mode blockloop: --bl-head H --bl-mid M --bl-loops L --bl-tail Tn (H + M*L + Tn = 12).
+    The tying is annealed over --bl-tie-epochs N epochs: alpha = step / (N * steps per epoch),
+    updated per step. At alpha = 1 the own weights and their optimizer state are dropped.
+    Checkpoints are written only after that, for the tied model. N = 0 is hard tying from step 0.
+    Options: --bl-step-norm, --bl-gate (default on), --bl-kv-reuse and --bl-exit.
+    --bl-exit gives logits after every pass. Its loss is 0.5 CE + 0.5 KD on the final pass. Each
+    earlier pass adds 0.5 CE + 0.5 KD(teacher) + 0.5 T^2 KL from the detached final logits.
+    Feature pairs: application j against teacher block j, j = 1..12.
+  Both modes: EVAL0 before the first step (history.json "initial_val"), VAL at every output,
+  checkpoint by VAL top-1 of the final output.
 
 Multi-resolution timm mode (model_multires.py):
-  --mode timm-mr: a timm classifier by --arch (init as timm-single: --init or --timm-pretrained; per-model
-    normalisation as TimmSingle) trained as mrloop: each batch one pass at 224 and one at r drawn from
-    --mr-res (same crop resized, bicubic antialias), teacher once at 224, CE+KD on both passes,
-    --mr-self-kd / --mr-self-kd-weight as mrloop. BN running statistics shared by all resolutions.
-    VAL at every r in --mr-res and 224; checkpoint by VAL top-1 of the 224 pass.
+  --mode timm-mr: a timm classifier named by --arch. Start weights and input normalisation are as
+    in timm-single. Training is as in mrloop: each batch runs one pass at 224 and one pass at r
+    drawn from --mr-res (same crop resized, bicubic antialias). The teacher runs once at 224.
+    CE+KD applies to both passes. --mr-self-kd and --mr-self-kd-weight work as in mrloop. All
+    resolutions share the BN running statistics. VAL is evaluated at every r in --mr-res and at
+    224. Checkpoint: best VAL top-1 of the 224 pass.
+
+Continuation and recipe options (every default keeps the recipe above):
+  --init-ckpt PATH: start from a train.py checkpoint. The student is built from the given options.
+    The options that fix the structure must equal the ones saved in the checkpoint. Its "model" is
+    loaded with strict=True in place of --init. recloop and blockloop skip init_from_vit, the select
+    search and the blockloop anneal, because the checkpoint is already tied. --init (or
+    --feat-teacher) is still the feature teacher. Without --feat-beta, beta is beta_info.beta of the
+    original run, read from history.json next to the checkpoint. The run stops if it is missing.
+    EVAL0 runs in every mode and is stored in history.json "initial_val" next to the VAL of the
+    checkpoint.
+  --crop-scale-min F: RandomResizedCrop scale (F, 1).
+  --rot90: random rotation by k * 90 degrees after the flips.
+  --mixup-alpha A, --cutmix-prob P: per batch on the device, CutMix with probability P, else mixup,
+    with lambda ~ Beta(A, A). The student and every teacher get the same mixed image. The label is
+    the mixed one-hot target. CE is linear in the target, so this is
+    lam * CE(y_a) + (1 - lam) * CE(y_b), both with label smoothing.
+  --mix-off-frac F: no mixing in the last floor(F * epochs + 0.5) epochs.
+  --ce-weight, --kd-weight: CE and T^2 KL weights per output. Most modes use
+    ce_weight * CE + kd_weight * KD. recloop and blockloop use 0.5 * ce_weight * CE +
+    0.5 * kd_weight * KD, so the defaults 1 and 1 give the 0.5 and 0.5 weights above.
+  --grad-clip G: clip the gradient norm to G.
+  --ema D: exponential moving average of the student weights after every optimizer step. Buffers
+    are copied. VAL and best.pt use the EMA weights. last.pt holds the EMA weights of the last epoch.
 """
 import argparse
 import copy
@@ -99,12 +155,12 @@ from model_depth_exit import EVAL_EXITS, DepthViT, WLoop
 from model_resolution_loop import FULL_RES, MRLoop, check_mr_res
 from model_merge_and_timm import MergeViT, TimmSingle
 from model_moe_loop import ATTN_GROUP_CHOICES, INIT_CHOICES, MoELoop
-import model_shared_loops as H7
+import model_shared_loops as shared_loops
 from model_shared_loops import SHARED_LOOP_MODES, BlockLoop, RecLoop
 from model_multires import TimmMR
 from model_two_pass import CARRY_CHOICES, SELECT_CHOICES, RLoop, create_vit
 
-DEFAULT_DATA = os.environ.get("LPCV_DATA", "~/lpcv/data/resisc45")  # folder with the RESISC45 images and lists/
+DEFAULT_DATA = os.environ.get("LPCV_DATA", "data/resisc45")  # folder with the RESISC45 images and lists/
 
 
 def read_list(path):
@@ -116,16 +172,28 @@ def read_list(path):
     return out
 
 
+class RandomRot90:
+    """Rotate a CHW tensor by k * 90 degrees, k uniform in 0..3. Uses the torch RNG, as the torchvision flips."""
+
+    def __call__(self, t):
+        k = int(torch.randint(4, (1,)))
+        return torch.rot90(t, k, dims=(-2, -1)).contiguous() if k else t
+
+    def __repr__(self):
+        return "RandomRot90()"
+
+
 class TrainDS(Dataset):
-    def __init__(self, root):
+    def __init__(self, root, scale_min=0.5, rot90=False):
         from torchvision import transforms
         from torchvision.transforms import InterpolationMode
         self.root = Path(root)
         self.items = read_list(self.root / "lists" / "train.txt")
-        self.tf = transforms.Compose([
-            transforms.RandomResizedCrop(224, scale=(0.5, 1.0), interpolation=InterpolationMode.BICUBIC),
-            transforms.RandomHorizontalFlip(), transforms.RandomVerticalFlip(),
-            transforms.ToTensor(), transforms.Normalize([0.5] * 3, [0.5] * 3)])
+        tfs = [transforms.RandomResizedCrop(224, scale=(scale_min, 1.0), interpolation=InterpolationMode.BICUBIC),
+               transforms.RandomHorizontalFlip(), transforms.RandomVerticalFlip(), transforms.ToTensor()]
+        if rot90:
+            tfs.append(RandomRot90())  # after the flips
+        self.tf = transforms.Compose(tfs + [transforms.Normalize([0.5] * 3, [0.5] * 3)])
 
     def __len__(self):
         return len(self.items)
@@ -186,7 +254,7 @@ class SyntheticMultiRes(SyntheticTrain):
 
 
 def tilde(v):
-    """Replace the home directory by ~ so no user name is written to files."""
+    """Replace the home directory by ~ so that no user name is written to files."""
     if isinstance(v, str):
         home = os.path.expanduser("~")
         return v.replace(home, "~") if home not in ("~", "") else v
@@ -223,8 +291,10 @@ def build_student(args):
         return MoELoop(args.arch, 45, args.moe_k, args.attn_groups, args.exit_steps, args.moe_init,
                        args.moe_gate_init, args.moe_hard)
     if args.mode == "recloop":
+        # getattr: args of checkpoints saved before these options existed
         return RecLoop(args.arch, 45, args.rec_experts, args.rec_attn, args.rec_step_norm, args.rec_step_lora,
-                       args.exit_recs)
+                       args.exit_recs, lora_rank_ffn=getattr(args, "rec_step_lora_ffn", 0),
+                       lora_init=getattr(args, "rec_lora_init", "zero"))
     if args.mode == "blockloop":
         return BlockLoop(args.arch, 45, args.bl_head, args.bl_mid, args.bl_loops, args.bl_tail,
                          anneal=float(args.bl_tie_epochs) > 0, step_norm=args.bl_step_norm, gate=args.bl_gate,
@@ -241,7 +311,53 @@ def kd_ce(logits, tl, y, args):
     ce = F.cross_entropy(logits.float(), y, label_smoothing=args.label_smoothing)
     kd = F.kl_div(F.log_softmax(logits.float() / T, 1), F.softmax(tl.float() / T, 1),
                   reduction="batchmean") * T * T
-    return ce + args.kd_weight * kd
+    return getattr(args, "ce_weight", 1.0) * ce + args.kd_weight * kd
+
+
+def mix_batch(x, y, args, rng, num_classes=45):
+    """Mixup or CutMix on a device batch (rng: numpy Generator). Returns the mixed images, the mixed
+    one-hot target (B, num_classes) and an info dict. The student and the teachers all receive the
+    returned images."""
+    a = float(args.mixup_alpha)
+    lam = float(rng.beta(a, a))
+    perm = torch.from_numpy(rng.permutation(x.shape[0])).to(x.device)
+    info = {"kind": "mixup", "perm": perm}
+    if rng.random() < float(args.cutmix_prob):
+        H, W = x.shape[-2:]
+        cut = math.sqrt(1.0 - lam)
+        ch, cw = int(H * cut), int(W * cut)
+        cy, cx = int(rng.integers(H)), int(rng.integers(W))
+        y1, y2 = max(cy - ch // 2, 0), min(cy + ch // 2, H)
+        x1, x2 = max(cx - cw // 2, 0), min(cx + cw // 2, W)
+        x = x.clone()
+        x[:, :, y1:y2, x1:x2] = x[perm][:, :, y1:y2, x1:x2]
+        lam = 1.0 - (y2 - y1) * (x2 - x1) / float(H * W)  # the area actually pasted
+        info.update(kind="cutmix", box=(y1, y2, x1, x2))
+    else:
+        x = lam * x + (1.0 - lam) * x[perm]
+    oh = F.one_hot(y, num_classes).float()
+    info["lam"] = lam
+    return x, lam * oh + (1.0 - lam) * oh[perm], info
+
+
+class ModelEMA:
+    """Exponential moving average of a model. After every optimizer step the parameters are updated as
+    p_ema <- d p_ema + (1 - d) p. The buffers (BatchNorm statistics) are copied from the model."""
+
+    def __init__(self, model, decay):
+        self.decay = float(decay)
+        self.model = copy.deepcopy(model).eval()
+        for q in self.model.parameters():
+            q.requires_grad_(False)
+
+    @torch.no_grad()
+    def update(self, model):
+        ep, eb = dict(self.model.named_parameters()), dict(self.model.named_buffers())
+        for n, q in model.named_parameters():
+            ep[n].lerp_(q.detach(), 1.0 - self.decay)
+        for n, b in model.named_buffers():
+            if n in eb:
+                eb[n].copy_(b)
 
 
 def self_kd(low, full, args):
@@ -260,7 +376,7 @@ def draw_res(args, gen):
 def compute_loss(student, teacher, x, y, args, gen=None, ctx=None):
     """x: augmented batch at 224. Returns (loss, list of per-pass logits). ctx: recloop and blockloop only."""
     if args.mode in SHARED_LOOP_MODES:
-        return H7.compute_loss(student, teacher, resize(x, args.res), y, args, ctx)
+        return shared_loops.compute_loss(student, teacher, resize(x, args.res), y, args, ctx)
     with torch.no_grad():
         tl = teacher(x)
     if args.mode in ("mrloop", "timm-mr"):
@@ -335,12 +451,14 @@ def parser():
     p.add_argument("--mode", choices=["rloop", "single", "depth", "wloop", "mrloop", "merge", "timm-single",
                                       "moeloop", "recloop", "blockloop", "timm-mr"], required=True)
     p.add_argument("--arch", default="vit_small_patch16_224")
-    p.add_argument("--init", help="fine-tuned student checkpoint (dense_ft_s16/best.pt for ViT-S)")
+    p.add_argument("--init", help="fine-tuned checkpoint of the student architecture")
     p.add_argument("--teacher-arch", default="vit_base_patch16_224")
     p.add_argument("--teacher", help="fine-tuned ViT-B checkpoint")
     p.add_argument("--out", required=True)
     p.add_argument("--data-root", default=DEFAULT_DATA)
-    p.add_argument("--res", type=int, default=224, help="single mode input resolution")
+    p.add_argument("--res", type=int, default=224,
+                   help="input resolution of single, depth, wloop, merge, timm-single and moeloop. "
+                        "recloop and blockloop accept 224 only")
     p.add_argument("--r1", type=int, default=112)
     p.add_argument("--r2", type=int, default=224)
     p.add_argument("--keep", type=float, default=0.5)
@@ -348,42 +466,51 @@ def parser():
     p.add_argument("--carry", choices=CARRY_CHOICES, default="cls+patch")
     p.add_argument("--depth-train-exits", type=int, nargs="+", default=[6, 8, 10],
                    help="depth mode: truncation depths sampled per batch")
-    p.add_argument("--narrow-init", choices=["slice", "tiny"], default="slice", help="wloop mode")
+    p.add_argument("--narrow-init", choices=["slice", "tiny"], default="slice",
+                   help="wloop: start of the narrow slice. slice = keep the slice of --init, tiny = copy --tiny-init")
     p.add_argument("--tiny-init", help="wloop --narrow-init tiny: fine-tuned ViT-Ti checkpoint")
     p.add_argument("--mr-res", type=int, nargs="+", default=[160, 176, 192],
-                   help="mrloop: low resolutions, one drawn per batch")
-    p.add_argument("--mr-self-kd", action="store_true", help="mrloop: KL from detached 224 logits to low-res")
+                   help="mrloop and timm-mr: low resolutions, one drawn per batch")
+    p.add_argument("--mr-self-kd", action="store_true",
+                   help="mrloop and timm-mr: add KL from the detached 224 logits to the low-resolution logits")
     p.add_argument("--mr-self-kd-weight", type=float, default=1.0)
     p.add_argument("--merge-r", type=int, default=8, help="merge mode: tokens removed per merging block")
     p.add_argument("--merge-start", type=int, default=0, help="merge mode: first block that merges")
     p.add_argument("--timm-pretrained", action="store_true",
-                   help="timm-single mode: start from timm pretrained weights (download) instead of --init")
+                   help="timm-single and timm-mr: start from timm pretrained weights (downloaded on first use) "
+                        "instead of --init")
     p.add_argument("--moe-k", type=int, default=12, help="moeloop: number of expert MLPs (1..12)")
     p.add_argument("--attn-groups", type=int, choices=ATTN_GROUP_CHOICES, default=12,
                    help="moeloop: step t uses attention group floor(t*A/12)")
     p.add_argument("--moe-init", choices=INIT_CHOICES, default="mean",
                    help="moeloop: merged expert / attention = mean of the group's blocks, or its first block")
     p.add_argument("--moe-gate-init", type=float, default=16.0,
-                   help="moeloop: initial gate-table logit of each step's own expert group (others 0); "
-                        "16 keeps the K=A=12 start within 1e-4 of the plain ViT (12 did not)")
+                   help="moeloop: initial gate-table logit of each step's own expert group (others 0). "
+                        "16 keeps the K=A=12 start within 1e-4 of the plain ViT.")
     p.add_argument("--moe-hard", action="store_true", help="moeloop: arg-max expert at evaluation")
     p.add_argument("--exit-steps", type=int, nargs="+", default=None,
                    help="moeloop: exits (steps 1..12, 12 always added), each with its own norm and head")
     # recloop and blockloop (model_shared_loops.py)
-    p.add_argument("--rec-experts", type=int, choices=H7.REC_EXPERT_CHOICES, default=4, help="recloop: FFN experts E")
-    p.add_argument("--rec-attn", type=int, choices=H7.REC_ATTN_CHOICES, default=1, help="recloop: attention groups A")
+    p.add_argument("--rec-experts", type=int, choices=shared_loops.REC_EXPERT_CHOICES, default=4, help="recloop: FFN experts E")
+    p.add_argument("--rec-attn", type=int, choices=shared_loops.REC_ATTN_CHOICES, default=1, help="recloop: attention groups A")
     p.add_argument("--rec-step-norm", action="store_true", help="recloop: own LN1/LN2 per recursion")
     p.add_argument("--rec-step-lora", type=int, default=0, help="recloop: per-recursion LoRA rank on qkv and proj (0 off)")
-    p.add_argument("--rec-init", choices=H7.REC_INIT_CHOICES, default="select",
-                   help="recloop: select = greedy one-block-per-group search on a training subset; mean = group mean")
+    p.add_argument("--rec-step-lora-ffn", type=int, default=0,
+                   help="recloop: per-recursion LoRA rank on fc1 and fc2 (0 off)")
+    p.add_argument("--rec-lora-init", choices=shared_loops.REC_LORA_INIT_CHOICES, default="zero",
+                   help="recloop: zero = LoRA B starts at 0 (no change at the start). svd = after --rec-init the LoRA "
+                        "is the best rank-r approximation of (own block weight - group weight) per recursion")
+    p.add_argument("--rec-init", choices=shared_loops.REC_INIT_CHOICES, default="select",
+                   help="recloop: select = greedy one-block-per-group search on a training subset. mean = group mean")
     p.add_argument("--select-n", type=int, default=1000, help="recloop select: training-subset size")
     p.add_argument("--select-seed", type=int, default=0, help="recloop select: seed of the training-subset draw")
-    p.add_argument("--exit-recs", type=int, nargs="*", default=list(H7.DEFAULT_EXIT_RECS),
-                   help="recloop: exits after these recursions (1..9); none = final output only")
+    p.add_argument("--exit-recs", type=int, nargs="*", default=list(shared_loops.DEFAULT_EXIT_RECS),
+                   help="recloop: exits after these recursions (1..9). No value = final output only")
     p.add_argument("--exit-w-last", type=float, default=1.0,
                    help="recloop: raw loss weight of the final output (others 1), weights normalised to sum 1")
     p.add_argument("--feat-beta", type=float, default=None,
-                   help="recloop/blockloop: feature-term weight (default: automatic at step 0; 0 disables)")
+                   help="recloop/blockloop: feature-term weight. Default: set automatically at step 0, or with "
+                        "--init-ckpt the value of the original run. 0 disables the feature term")
     p.add_argument("--feat-warm-epochs", type=int, default=0,
                    help="recloop/blockloop: first N epochs train the feature term only (head/tail/exits frozen)")
     p.add_argument("--feat-teacher", help="recloop/blockloop: plain ViT checkpoint for the feature term (default: --init)")
@@ -392,13 +519,16 @@ def parser():
     p.add_argument("--bl-loops", type=int, default=2, help="blockloop: passes of the middle block L")
     p.add_argument("--bl-tail", type=int, default=2, help="blockloop: unshared tail blocks Tn")
     p.add_argument("--bl-tie-epochs", type=float, default=2.0,
-                   help="blockloop: anneal length in epochs (alpha 0 -> 1 per step); 0 = hard tying from step 0")
+                   help="blockloop: anneal length in epochs (alpha goes from 0 to 1, updated per step). "
+                        "0 = hard tying from step 0")
     p.add_argument("--bl-step-norm", action=argparse.BooleanOptionalAction, default=True,
                    help="blockloop: own LN1/LN2 per middle application")
     p.add_argument("--bl-gate", action=argparse.BooleanOptionalAction, default=True,
                    help="blockloop: per-application per-channel write-back gate (init 1)")
     p.add_argument("--bl-kv-reuse", action="store_true", help="blockloop: passes 2..L reuse pass-1 keys and values")
-    p.add_argument("--bl-exit", action="store_true", help="blockloop: loop-count exit (tail + head after every pass)")
+    p.add_argument("--bl-exit", action="store_true",
+                   help="blockloop: output after every pass of the middle blocks. The last blocks, the final norm "
+                        "and the classifier run for each output")
     p.add_argument("--epochs", type=int, default=10)
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--eval-batch", type=int, default=128)
@@ -414,9 +544,60 @@ def parser():
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--synthetic", type=int, default=0,
-                   help="N>0: random tensors (N train, N/2 val), random weights allowed; tests only")
-    p.add_argument("--max-steps", type=int, help="smoke runs only: stop after this many steps")
+                   help="N > 0: random tensors (N train, N/2 val), and random weights are allowed. For tests only")
+    p.add_argument("--max-steps", type=int, help="stop after this many steps (for short trial runs)")
+    # continuation and recipe options (the defaults keep the recipe above)
+    p.add_argument("--init-ckpt", help="train.py checkpoint to continue from (strict load in place of --init)")
+    p.add_argument("--crop-scale-min", type=float, default=0.5, help="RandomResizedCrop scale lower bound")
+    p.add_argument("--rot90", action="store_true", help="random rotation by 0, 90, 180 or 270 degrees")
+    p.add_argument("--mixup-alpha", type=float, default=0.0, help="mixup/CutMix lambda ~ Beta(a, a). 0 = off")
+    p.add_argument("--cutmix-prob", type=float, default=0.0, help="probability of CutMix instead of mixup")
+    p.add_argument("--mix-off-frac", type=float, default=0.1, help="no mixing in the last fraction of epochs")
+    p.add_argument("--ce-weight", type=float, default=1.0,
+                   help="CE weight per output (recloop and blockloop multiply the CE and KD weights by 0.5)")
+    p.add_argument("--grad-clip", type=float, default=0.0, help="clip the gradient norm (0 = off)")
+    p.add_argument("--ema", type=float, default=0.0, help="EMA decay of the student weights (0 = off)")
     return p
+
+
+STRUCT_KEYS = {  # options that fix the structure of the student or its evaluation. --init-ckpt requires them equal
+    "rloop": ("arch", "r1", "r2", "keep", "select", "carry"),
+    "single": ("arch", "res"), "depth": ("arch", "res"), "wloop": ("arch", "res"),
+    "mrloop": ("arch", "mr_res"), "timm-mr": ("arch", "mr_res"),
+    "merge": ("arch", "res", "merge_r", "merge_start"), "timm-single": ("arch", "res"),
+    "moeloop": ("arch", "res", "moe_k", "attn_groups", "exit_steps", "moe_hard"),
+    "recloop": ("arch", "res", "rec_experts", "rec_attn", "rec_step_norm", "rec_step_lora", "rec_step_lora_ffn",
+                "exit_recs"),
+    "blockloop": ("arch", "res", "bl_head", "bl_mid", "bl_loops", "bl_tail", "bl_step_norm", "bl_gate",
+                  "bl_kv_reuse", "bl_exit")}
+
+
+def load_init_ckpt(student, args):
+    """--init-ckpt: compare the structure options with the saved args of the checkpoint (a missing key
+    takes the parser default), then load its "model" with strict=True. Returns the checkpoint."""
+    ck = torch.load(os.path.expanduser(args.init_ckpt), map_location="cpu", weights_only=False)
+    saved = ck["args"]
+    if ck.get("mode", saved.get("mode")) != args.mode:
+        raise SystemExit(f"--init-ckpt is a {ck.get('mode')} checkpoint, --mode is {args.mode}")
+    defaults = vars(parser().parse_args(["--mode", args.mode, "--out", "unused"]))
+    norm = lambda v: list(v) if isinstance(v, (list, tuple)) else v  # noqa: E731
+    bad = {k: (norm(saved.get(k, defaults[k])), norm(getattr(args, k))) for k in STRUCT_KEYS[args.mode]
+           if norm(saved.get(k, defaults[k])) != norm(getattr(args, k))}
+    if bad:
+        raise SystemExit(f"--init-ckpt: options differ from the checkpoint (saved, given): {bad}")
+    student.load_state_dict(ck["model"], strict=True)
+    return ck
+
+
+def init_ckpt_beta(path):
+    """recloop and blockloop with --init-ckpt and without --feat-beta: the feature weight of the original
+    run, read from history.json next to the checkpoint. The checkpoint does not store beta."""
+    hp = Path(os.path.expanduser(path)).parent / "history.json"
+    try:
+        beta = float(json.loads(hp.read_text(encoding="utf-8"))["beta_info"]["beta"])
+    except (OSError, KeyError, TypeError, ValueError):
+        raise SystemExit(f"--init-ckpt: no beta_info.beta in {tilde(str(hp))}. Pass --feat-beta")
+    return beta, {"beta": beta, "source": "init-ckpt history.json", "history": tilde(str(hp))}
 
 
 def _plain_state(path):
@@ -455,12 +636,23 @@ def seed_worker(_):
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    # --init-ckpt replaces --init. recloop and blockloop still need --init as the feature teacher when the
+    # feature term is used.
+    init_needed = args.init_ckpt is None or (args.mode in SHARED_LOOP_MODES and args.feat_beta != 0
+                                             and not args.feat_teacher)
     if args.mode in ("timm-single", "timm-mr"):
-        if not args.synthetic and (args.teacher is None or (args.init is None and not args.timm_pretrained)):
+        if not args.synthetic and (args.teacher is None or (args.init is None and not args.timm_pretrained
+                                                            and args.init_ckpt is None)):
             raise SystemExit(f"{args.mode} needs --teacher and --init or --timm-pretrained "
                              "(random weights only with --synthetic)")
-    elif not args.synthetic and (args.init is None or args.teacher is None):
+    elif not args.synthetic and (args.teacher is None or (args.init is None and init_needed)):
         raise SystemExit("--init and --teacher are required (random weights only with --synthetic)")
+    if not 0 < args.crop_scale_min <= 1 or args.mixup_alpha < 0 or not 0 <= args.cutmix_prob <= 1:
+        raise SystemExit("--crop-scale-min must lie in (0, 1], --mixup-alpha >= 0, --cutmix-prob in [0, 1]")
+    if args.cutmix_prob > 0 and args.mixup_alpha <= 0:
+        raise SystemExit("--cutmix-prob needs --mixup-alpha > 0 (lambda ~ Beta(alpha, alpha))")
+    if not 0 <= args.mix_off_frac <= 1 or args.ce_weight < 0 or args.grad_clip < 0 or not 0 <= args.ema <= 1:
+        raise SystemExit("--mix-off-frac and --ema must lie in [0, 1], --ce-weight and --grad-clip >= 0")
     if args.mode == "merge" and (args.merge_r < 0 or not 0 <= args.merge_start < 12):
         raise SystemExit("--merge-r must be >= 0 and --merge-start in 0..11")
     if args.mode == "wloop" and args.narrow_init == "tiny" and not args.tiny_init:
@@ -491,6 +683,10 @@ def main(argv=None):
             raise SystemExit("--exit-recs must lie in 1..9")
         if args.rec_step_lora < 0:
             raise SystemExit("--rec-step-lora must be >= 0")
+        if args.rec_step_lora_ffn < 0:
+            raise SystemExit("--rec-step-lora-ffn must be >= 0")
+        if args.rec_lora_init == "svd" and args.rec_step_lora == 0 and args.rec_step_lora_ffn == 0:
+            raise SystemExit("--rec-lora-init svd needs --rec-step-lora or --rec-step-lora-ffn > 0")
     if args.mode == "blockloop":
         if (min(args.bl_head, args.bl_mid, args.bl_loops, args.bl_tail) < 1
                 or args.bl_head + args.bl_mid * args.bl_loops + args.bl_tail != 12):
@@ -507,9 +703,15 @@ def main(argv=None):
         print(s, flush=True); log.write(s + "\n"); log.flush()
 
     student = build_student(args)
-    if args.init and args.mode not in SHARED_LOOP_MODES:  # recloop/blockloop: initialised below (select search needs data)
+    ck0 = None
+    if args.init_ckpt:
+        ck0 = load_init_ckpt(student, args)
+        say(f"INIT-CKPT {tilde(args.init_ckpt)}: epoch {ck0.get('epoch')}, step {ck0.get('step')}, "
+            f"saved val top1 {(ck0.get('val') or {}).get('top1')}")
+    elif args.init and args.mode not in SHARED_LOOP_MODES:
+        # recloop and blockloop are initialised further down, because the select search needs data.
         student.load_vit(os.path.expanduser(args.init))
-    if args.mode == "wloop" and args.narrow_init == "tiny":
+    if args.mode == "wloop" and args.narrow_init == "tiny" and not args.init_ckpt:
         student.load_tiny(os.path.expanduser(args.tiny_init))
     student = student.to(device).train()
     teacher = create_vit(args.teacher_arch, 45, dynamic=False)
@@ -527,13 +729,14 @@ def main(argv=None):
         workers = 0
     else:
         root = Path(os.path.expanduser(args.data_root))
-        train_ds, val_ds, workers = TrainDS(root), MultiRes(root, "val", res), args.workers
+        train_ds, val_ds, workers = (TrainDS(root, args.crop_scale_min, args.rot90), MultiRes(root, "val", res),
+                                     args.workers)
     dl = DataLoader(train_ds, batch_size=args.batch, shuffle=True, num_workers=workers, drop_last=True,
                     generator=torch.Generator().manual_seed(args.seed), worker_init_fn=seed_worker,
                     persistent_workers=workers > 0, pin_memory=device.type == "cuda")
     vdl = DataLoader(val_ds, batch_size=args.eval_batch, shuffle=False, num_workers=workers)
 
-    h7ctx, h7_init = None, None
+    loop_ctx, loop_init = None, None
     if args.mode in SHARED_LOOP_MODES:
         src = create_vit(args.arch, 45)  # plain ViT: init source and feature teacher (random only with --synthetic)
         if args.init:
@@ -542,30 +745,37 @@ def main(argv=None):
         if args.feat_teacher:
             fsrc = create_vit(args.arch, 45)
             fsrc.load_state_dict(_plain_state(args.feat_teacher), strict=True)
-        if args.mode == "recloop":
+        if args.init_ckpt:  # weights loaded above: no init_from_vit, no select search, no anneal (tied)
+            loop_init = {"method": "init-ckpt", "ckpt": tilde(args.init_ckpt), "ckpt_epoch": ck0.get("epoch"),
+                         "ckpt_step": ck0.get("step")}
+            say("INIT " + json.dumps(loop_init))
+        elif args.mode == "recloop":
             sel_dl = None
             if args.rec_init == "select":
                 sel_dl, sel_idx = select_subset_loader(args, workers)
-            h7_init = student.init_from_vit(src, args.rec_init, sel_dl, device, amp, say)
+            loop_init = student.init_from_vit(src, args.rec_init, sel_dl, device, amp, say)
             if sel_dl is not None:
-                h7_init["subset"] = {"split": "train", "n": len(sel_idx), "seed": args.select_seed,
+                loop_init["subset"] = {"split": "train", "n": len(sel_idx), "seed": args.select_seed,
                                      "transform": "whole image resized (eval transform), no augmentation",
                                      "indices_in_train_list": sel_idx}
-            (out / "select_table.json").write_text(json.dumps(h7_init, indent=1), encoding="utf-8")
-            say("INIT " + json.dumps({k: v for k, v in h7_init.items() if k not in ("subset",)}))
+            (out / "select_table.json").write_text(json.dumps(loop_init, indent=1), encoding="utf-8")
+            say("INIT " + json.dumps({k: v for k, v in loop_init.items() if k not in ("subset",)}))
         else:
-            h7_init = student.init_from_vit(src)
-            say("INIT " + json.dumps(h7_init))
+            loop_init = student.init_from_vit(src)
+            say("INIT " + json.dumps(loop_init))
         fteacher = copy.deepcopy(fsrc).to(device).eval()
         for q in fteacher.parameters():
             q.requires_grad_(False)
-        h7ctx = {"fteacher": fteacher, "beta": args.feat_beta, "warm": False}
+        loop_ctx = {"fteacher": fteacher, "beta": args.feat_beta, "warm": False}
         if args.feat_beta is not None:
-            h7ctx["beta_info"] = {"beta": args.feat_beta, "source": "--feat-beta"}
+            loop_ctx["beta_info"] = {"beta": args.feat_beta, "source": "--feat-beta"}
+        elif args.init_ckpt:  # a continuation keeps the beta of the original run and does not measure it again
+            loop_ctx["beta"], loop_ctx["beta_info"] = init_ckpt_beta(args.init_ckpt)
 
     decay, no_decay = [], []
-    # TimmSingle: weight matrices = Conv/Linear weights only (layer-scale gammas and attention-bias
-    # tables are >= 2-D but are not weight matrices). ViT students: unchanged rule.
+    # timm models: only Conv and Linear weights get weight decay. Layer-scale gammas and attention-bias
+    # tables have 2 or more dimensions but are not weight matrices.
+    # ViT models: every parameter with 2 or more dimensions except cls_token, pos_embed and reg_token.
     conv_lin = {id(mod.weight) for mod in student.modules() if isinstance(mod, (torch.nn.Conv2d, torch.nn.Linear))}
     timm_rule = isinstance(student, TimmSingle)
     for name, prm in student.named_parameters():
@@ -584,7 +794,7 @@ def main(argv=None):
     warm = min(args.warmup_epochs * spe, total)
     floor = args.min_lr / args.lr
 
-    def lr_scale(i):  # same per-iteration warmup + cosine-to-floor as code/finetune_dense.py
+    def lr_scale(i):  # Linear warmup per iteration, then cosine decay to min_lr.
         if i < warm:
             return (i + 1) / max(1, warm)
         prog = (i - warm) / max(1, total - warm - 1)
@@ -592,7 +802,11 @@ def main(argv=None):
 
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_scale)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
-    gen = torch.Generator(device=device).manual_seed(args.seed)  # random token selection
+    ema = ModelEMA(student, args.ema) if args.ema > 0 else None
+    mix_rng = np.random.default_rng(args.seed + 3000) if args.mixup_alpha > 0 else None  # own RNG, for mixing only
+    # mixing in epochs 1..mix_epochs. Adding 0.5 rounds .5 up (Python round() gives 0 for 0.5)
+    mix_epochs = args.epochs - int(math.floor(args.mix_off_frac * args.epochs + 0.5))
+    gen = torch.Generator(device=device).manual_seed(args.seed)  # rloop: generator for --select random
     if args.mode in ("depth", "mrloop", "timm-mr"):
         gen = torch.Generator().manual_seed(args.seed)  # CPU generator: truncation depth / low resolution
     vgen_seed = args.seed + 1000
@@ -622,43 +836,65 @@ def main(argv=None):
         anneal_steps = max(1, int(round(float(args.bl_tie_epochs) * spe)))
 
     def update_anneal(i):
-        """blockloop: alpha = i / anneal_steps before step i; at alpha = 1 the own weights are dropped."""
+        """blockloop: alpha = i / anneal_steps before step i. At alpha = 1 the own weights are dropped."""
         if args.mode != "blockloop" or student.own is None:
             return
         student.set_alpha(i / anneal_steps)
+        if ema is not None:
+            ema.model.set_alpha(i / anneal_steps)
         if i >= anneal_steps:
             student.drop_own()
+            if ema is not None:
+                ema.model.drop_own()
             prune_optimizer(opt, student)
             say(f"ANNEAL done at step {i}: own weights dropped, params {sum(q.numel() for q in student.parameters()):,}")
 
     if args.mode in SHARED_LOOP_MODES:
         v0 = evaluate(student, vdl, args, device, amp)
-        extra_hist["initial_val"] = {"val": v0, "outputs": list(student.exit_names), "init": h7_init,
+        extra_hist["initial_val"] = {"val": v0, "outputs": list(student.exit_names), "init": loop_init,
                                      "params_unique": int(sum(q.numel() for q in student.parameters()))}
         if args.mode == "blockloop":
             extra_hist["initial_val"].update(alpha=student.alpha, anneal_steps=anneal_steps)
         say("EVAL0 before training " + json.dumps({"val": v0, "outputs": list(student.exit_names)}))
         (out / "history.json").write_text(json.dumps({"steps_per_epoch": spe, "total_steps": total, "history": [],
                                                        **extra_hist}, indent=1, default=str), encoding="utf-8")
+    if args.init_ckpt:  # EVAL0 in every mode, next to the VAL of the checkpoint
+        if "initial_val" not in extra_hist:
+            v0 = evaluate(student, vdl, args, device, amp, torch.Generator(device=device).manual_seed(vgen_seed))
+            extra_hist["initial_val"] = {"val": v0}
+        extra_hist["initial_val"]["init_ckpt"] = {"path": tilde(args.init_ckpt), "epoch": ck0.get("epoch"),
+                                                  "step": ck0.get("step"), "val": ck0.get("val")}
+        say("EVAL0 init-ckpt " + json.dumps({"val_top1": extra_hist["initial_val"].get("val", {}).get("top1"),
+                                             "ckpt_val_top1": (ck0.get("val") or {}).get("top1")}))
+        (out / "history.json").write_text(json.dumps({"steps_per_epoch": spe, "total_steps": total, "history": [],
+                                                       **extra_hist}, indent=1, default=str), encoding="utf-8")
     best, hist, step, stop, t0 = -1.0, [], 0, False, time.time()
+    last = None
     for epoch in range(1, args.epochs + 1):
         loss_sum, nb = 0.0, 0
-        if h7ctx is not None:
-            h7ctx["warm"] = epoch <= args.feat_warm_epochs
-            student.set_warm(h7ctx["warm"])
+        if loop_ctx is not None:
+            loop_ctx["warm"] = epoch <= args.feat_warm_epochs
+            student.set_warm(loop_ctx["warm"])
         for x, y in dl:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            if mix_rng is not None and epoch <= mix_epochs:
+                x, y, _ = mix_batch(x, y, args, mix_rng)  # y: mixed one-hot target
             update_anneal(step)
             with autocast(amp):
-                loss, _ = compute_loss(student, teacher, x, y, args, gen, ctx=h7ctx)
-            if h7ctx is not None and "beta_info" in h7ctx and "beta_info" not in extra_hist:
-                extra_hist["beta_info"] = h7ctx["beta_info"]
-                say("BETA " + json.dumps(h7ctx["beta_info"]))
+                loss, _ = compute_loss(student, teacher, x, y, args, gen, ctx=loop_ctx)
+            if loop_ctx is not None and "beta_info" in loop_ctx and "beta_info" not in extra_hist:
+                extra_hist["beta_info"] = loop_ctx["beta_info"]
+                say("BETA " + json.dumps(loop_ctx["beta_info"]))
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"non-finite loss at step {step + 1}")
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
+            if args.grad_clip > 0:
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(student.parameters(), args.grad_clip)
             scaler.step(opt); scaler.update(); sched.step()
+            if ema is not None:
+                ema.update(student)
             step += 1; loss_sum += loss.item(); nb += 1
             if step % 50 == 0:
                 say(f"step {step} epoch {epoch} loss {loss.item():.4f} lr {opt.param_groups[0]['lr']:.2e} "
@@ -668,7 +904,8 @@ def main(argv=None):
                 break
         update_anneal(step)
         vgen = torch.Generator(device=device).manual_seed(vgen_seed)
-        v = evaluate(student, vdl, args, device, amp, vgen)
+        net = student if ema is None else ema.model  # --ema: validate and save the EMA weights
+        v = evaluate(net, vdl, args, device, amp, vgen)
         sel = v["top1"][-1]
         rec = {"epoch": epoch, "step": step, "train_loss": loss_sum / max(1, nb), "val": v,
                "selection_metric": {"rloop": "val top1 of pass 2", "wloop": "val top1 of pass 2",
@@ -681,28 +918,38 @@ def main(argv=None):
                                         args.mode, "val top1"),
                "seconds": time.time() - t0}
         eligible = True
-        if h7ctx is not None:
+        if loop_ctx is not None:
             rec["outputs"] = list(student.exit_names)
-            rec["feature_warm_epoch"] = bool(h7ctx["warm"])
+            rec["feature_warm_epoch"] = bool(loop_ctx["warm"])
             if args.mode == "blockloop":
                 rec["alpha"] = student.alpha
                 rec["tied"] = eligible = student.own is None
+        if ema is not None:
+            rec["weights"] = "ema"
+        if mix_rng is not None:
+            rec["mixing"] = epoch <= mix_epochs
         hist.append(rec)
         say("EVAL " + json.dumps(rec))
         if not eligible:
             say("not saved: anneal not finished (own weights still present)")
         if eligible and sel > best:
             best = sel
-            torch.save({"model": student.state_dict(), "mode": args.mode, "args": serial, "epoch": epoch,
+            torch.save({"model": net.state_dict(), "mode": args.mode, "args": serial, "epoch": epoch,
                         "step": step, "val": v}, out / "best.pt")
             say(f"saved best (val {sel:.3f})")
+        if ema is not None and eligible:  # written every epoch: at the end it holds the EMA weights of the last epoch
+            torch.save({"model": net.state_dict(), "mode": args.mode, "args": serial, "epoch": epoch,
+                        "step": step, "val": v}, out / "last.pt")
+            last = {"epoch": epoch, "val": sel}
         (out / "history.json").write_text(json.dumps({"steps_per_epoch": spe, "total_steps": total,
                                                        "stopped_by_max_steps": stop, "history": hist,
                                                        **extra_hist},
                                                       indent=1, default=str), encoding="utf-8")
         if stop:
             break
-    if h7ctx is not None:
+    if last is not None:
+        say(f"last.pt: EMA weights of epoch {last['epoch']} (val {last['val']:.3f})")
+    if loop_ctx is not None:
         student.set_warm(False)
     say("TRAINING DONE")
     log.close()

@@ -1,12 +1,14 @@
-"""Resolution-loop model: MRLoop, one ViT weight set looped over input resolution (--mode mrloop).
+"""Resolution loop (--mode mrloop): one ViT weight set run at increasing input resolutions with an
+early exit (class MRLoop).
 
-One timm ViT (dynamic_img_size=True, the same model as single mode). A pass at resolution r is the
-plain timm forward of the image at r; timm resamples the 224 position embedding to the r/16 grid at
-run time, exactly as single mode does at 176 or 192. At 224 no resampling happens, so the 224 pass
-equals the plain timm forward. All passes share every weight, the final norm and the head.
+The model is one timm ViT with dynamic_img_size=True, the same model as in single mode. A pass at
+resolution r is the plain timm forward of the image at r. timm resamples the 224 position embedding
+to the r/16 grid at run time, as single mode does at 176 or 192. At 224 nothing is resampled, so the
+224 pass equals the plain timm forward. All passes share every weight, the final norm and the head.
 
-Inference loop: pass at the lowest resolution, exit if max softmax >= threshold, otherwise the next
-resolution with the same weights, ending at 224. Nothing is carried between passes.
+Inference loop: run the pass at the lowest resolution. Exit if max softmax >= threshold. Otherwise
+run the next resolution with the same weights. The last pass is at 224. Nothing is carried between
+passes.
 """
 import torch
 import torch.nn as nn

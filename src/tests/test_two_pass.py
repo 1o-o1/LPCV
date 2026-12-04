@@ -1,5 +1,8 @@
-"""CPU tests with random weights (no downloads). Run: python -B tests/test_two_pass.py
-Also collectable by pytest if installed. Dry-run outputs go to tests/_dryrun/ (overwritten per run).
+"""CPU tests of the two-pass model, its MAC counts, exit accounting and dry runs. Random weights, no
+downloads.
+
+Run: python -B tests/test_two_pass.py
+pytest can also collect this file. Dry-run outputs go to tests/_dryrun/ and are overwritten per run.
 """
 import sys
 from pathlib import Path
@@ -38,7 +41,7 @@ def _plain(m, dynamic):
 
 
 @torch.no_grad()
-def test_1_pass2_equals_plain_224():
+def test_pass2_equals_plain_224():
     m = _model(keep=1.0, carry="none")
     x1, x2 = _inputs()
     _, l2 = m(x1, x2)
@@ -49,7 +52,7 @@ def test_1_pass2_equals_plain_224():
 
 
 @torch.no_grad()
-def test_2_pass1_equals_plain_112():
+def test_pass1_equals_plain_112():
     m = _model(keep=0.5, carry="none")
     x1, x2 = _inputs()
     l1, imp, _ = m.pass1(x1)
@@ -60,7 +63,7 @@ def test_2_pass1_equals_plain_112():
 
 
 @torch.no_grad()
-def test_3_zero_carry_is_identity_at_init():
+def test_zero_carry_is_identity_at_init():
     x1, x2 = _inputs()
     base = _model(keep=0.5, carry="none")
     for carry in ("cls", "cls+patch"):
@@ -74,7 +77,7 @@ def test_3_zero_carry_is_identity_at_init():
 
 
 @torch.no_grad()
-def test_4_kept_tokens_have_correct_pos_embed():
+def test_kept_tokens_have_correct_pos_embed():
     m = _model(keep=0.5, carry="none")
     _, x2 = _inputs()
     k = n_kept(224, 0.5)
@@ -91,7 +94,7 @@ def test_4_kept_tokens_have_correct_pos_embed():
     assert seq.shape[1] == k + 1 and e1 < TOL and e0 < TOL
 
 
-def test_5_macs():
+def test_macs():
     b, s = M.REF, M.single(384, 224)
     print(f"  ViT-B/224 {b:,}  ViT-S/224 {s:,}")
     assert b == 17_563_094_784
@@ -102,7 +105,7 @@ def test_5_macs():
         "pass2_only"] == 384 * 384 * (1 + 98)
 
 
-def test_6_exit_accounting():
+def test_exit_accounting():
     rng = np.random.default_rng(0)
     n = 37
     conf = rng.random(n); p1 = rng.integers(0, 45, n); p2 = rng.integers(0, 45, n)
@@ -115,7 +118,7 @@ def test_6_exit_accounting():
     print(f"  th 0 -> {n}/0, th 1.01 -> 0/{n}, th 0.5 -> {n1}/{n2}")
 
 
-def test_7_gradients():
+def test_gradients():
     args = parser().parse_args(["--mode", "rloop", "--out", "unused", "--synthetic", "4", "--carry", "cls+patch"])
     torch.manual_seed(0)
     m = RLoop(ARCH, 45, 0.5, "attn", "cls+patch").train()
@@ -145,7 +148,7 @@ def _dry(name, extra):
     print(f"  dry run {name}: 2 steps, eval rows {len(s['chosen'])}")
 
 
-def test_8_dry_runs():
+def test_dry_runs():
     _dry("rloop_attn_clspatch", ["--mode", "rloop", "--keep", "0.5", "--select", "attn", "--carry", "cls+patch"])
     _dry("rloop_random_none", ["--mode", "rloop", "--keep", "0.7", "--select", "random", "--carry", "none"])
     _dry("rloop_attn_cls", ["--mode", "rloop", "--keep", "0.7", "--select", "attn", "--carry", "cls"])

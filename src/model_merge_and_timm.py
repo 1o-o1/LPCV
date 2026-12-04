@@ -1,21 +1,26 @@
-"""One-pass models: token merging in a timm ViT (--mode merge) and any timm classifier
-(--mode timm-single), plus the deployment wrappers shared by export_onnx.py and bench_latency.py.
+"""Token-merging ViT (--mode merge) and a wrapper for any timm classifier (--mode timm-single).
+The function deploy() builds the fixed inference graph of any mode for export and timing.
 
-MergeViT (own implementation):
-  One timm ViT (dynamic_img_size=True, the same model and state-dict keys as single mode).
-  Every block i runs attention on the current tokens with log(size) of each key token added to the
-  attention logits (size = number of original patches a token stands for; log 1 = 0 before any merge).
+MergeViT:
+  One timm ViT with dynamic_img_size=True. The model and the state-dict keys are the same as in
+  single mode.
+  Every block i runs attention on the current tokens. log(size) of each key token is added to the
+  attention logits. size is the number of original patches that a token stands for, so the bias is
+  log 1 = 0 before any merge.
   If merge_r > 0 and i >= merge_start, the tokens are merged between the attention and the MLP
-  sub-layer: patch tokens (the cls token is excluded and kept as token 0) are split by position into
-  set A (patch positions 0, 2, 4, ...) and set B (1, 3, 5, ...). The attention keys of the block
-  (all heads concatenated, i.e. the key vector of each token) give a cosine similarity A x B; every
-  A token is matched to its most similar B token; the r A tokens with the highest match similarity
-  are merged into their B partner by the size-weighted mean, and their sizes are added to the
-  partner's size. r is capped at (number of patch tokens) // 2. Output order: cls, the kept A tokens
-  (original order), the B tokens. The MLP then runs on the reduced set. Merging is active in
-  training and evaluation with the same schedule. Classification uses the cls token, as timm does.
+  sub-layer:
+    1. The cls token is excluded and stays token 0.
+    2. The patch tokens are split by position into set A (patch positions 0, 2, 4, ...) and set B
+       (1, 3, 5, ...).
+    3. The attention keys of the block (the key vector of each token, all heads concatenated) give
+       a cosine similarity A x B. Every A token is matched to its most similar B token.
+    4. The r A tokens with the highest match similarity are merged into their B partner by the
+       size-weighted mean. Their sizes are added to the size of the partner.
+  r is capped at (number of patch tokens) // 2. Output order: cls, the kept A tokens in their
+  original order, the B tokens. The MLP then runs on the reduced set. Merging is active in training
+  and in evaluation with the same schedule. Classification uses the cls token, as in timm.
 
-TimmSingle: timm.create_model(arch, num_classes=45). For deployment (ONNX, latency, MACs) models
+TimmSingle: timm.create_model(arch, num_classes=45). For deployment (ONNX, latency, MACs), models
   with a reparameterisation (RepViT, FastViT) are converted by timm.utils.reparameterize_model.
 """
 import torch
@@ -29,9 +34,9 @@ FULL_RES = 224
 
 # ------------------------------------------------------------------ token merging
 def merge_attention(a, x, size=None):
-    """timm Attention on x with log(size) added to the logits of every key. Returns (output, keys),
-    keys = per-token key vectors with all heads concatenated (B, N, heads * head_dim).
-    Uses SDPA when a.fused_attn is set (as timm does), the explicit softmax path otherwise."""
+    """timm Attention on x with log(size) added to the logits of every key. Returns (output, keys).
+    keys are the key vectors per token with all heads concatenated (B, N, heads * head_dim).
+    Uses SDPA when a.fused_attn is set, as timm does. Otherwise it uses the explicit softmax path."""
     assert getattr(a, "gate", None) is None, "gated attention not supported"
     B, N, C = x.shape
     qkv = a.qkv(x).reshape(B, N, 3, a.num_heads, a.head_dim).permute(2, 0, 3, 1, 4)
@@ -135,9 +140,9 @@ RECIPE_MEAN = RECIPE_STD = (0.5, 0.5, 0.5)  # normalisation of every input in th
 
 
 class Renorm(nn.Module):
-    """Maps an input normalised with the recipe statistics (mean = std = 0.5) to the model's own
-    normalisation: x_own = (pixel - mean) / std with pixel = x * 0.5 + 0.5. Buffers are
-    non-persistent, so state-dict keys are unchanged. Elementwise only (not counted as MACs)."""
+    """Maps an input normalised with the recipe statistics (mean = std = 0.5) to the normalisation
+    of the model: x_own = (pixel - mean) / std with pixel = x * 0.5 + 0.5. Buffers are
+    non-persistent, so the state-dict keys stay the same. Elementwise only (not counted as MACs)."""
 
     def __init__(self, mean, std):
         super().__init__()
@@ -157,9 +162,9 @@ def timm_norm(net):
 
 
 class TimmSingle(nn.Module):
-    """The student receives the same recipe-normalised crop as the teacher and converts it to its own
-    timm normalisation (pretrained_cfg mean/std) inside forward, so training, evaluation, export and
-    timing all use the same conversion."""
+    """Wrapper for a timm classifier. The student receives the same recipe-normalised crop as the
+    teacher. Inside forward it converts the crop to its own timm normalisation (mean and std of
+    pretrained_cfg). Training, evaluation, export and timing therefore use the same conversion."""
 
     def __init__(self, arch, num_classes=45, pretrained=False):
         super().__init__()
@@ -168,7 +173,7 @@ class TimmSingle(nn.Module):
         self.net = timm.create_model(arch, pretrained=bool(pretrained), num_classes=num_classes)
         self.renorm = Renorm(*timm_norm(self.net))
 
-    def load_vit(self, path):  # same name as the ViT students so train.main can call it
+    def load_vit(self, path):  # Same name as in the ViT students, so that train.main can call it.
         st = torch.load(path, map_location="cpu", weights_only=False)
         self.net.load_state_dict(st.get("model", st), strict=True)
 
@@ -191,9 +196,9 @@ class TimmSingle(nn.Module):
 
 @torch.no_grad()
 def pos_table(vit, res):
-    """[cls_token + pos[0], pos for every patch] at resolution res, as timm _pos_embed builds it (timm
-    resamples the 224 table with bicubic antialias interpolation, which ONNX cannot export). Computed
-    once, so a deployed graph at a fixed resolution holds it as a constant."""
+    """[cls_token + pos[0], pos for every patch] at resolution res, as timm _pos_embed builds it. timm
+    resamples the 224 table with bicubic antialias interpolation, which ONNX cannot export. The table
+    is computed once, so a deployed graph at a fixed resolution holds it as a constant."""
     g, d = res // 16, vit.embed_dim
     z = torch.zeros(1, g, g, d) if getattr(vit, "dynamic_img_size", False) else torch.zeros(1, g * g, d)
     z = z.to(vit.pos_embed.device, vit.pos_embed.dtype)
@@ -214,8 +219,8 @@ def embed_with_table(vit, x, table):
 
 
 def fix_embed(model, *res):
-    """Deployment only: replace model.embed (RLoop, MergeViT) by the cached-table version for the given
-    resolutions. Tables are non-persistent buffers, so .to(device) moves them."""
+    """Deployment only: replace model.embed (models with an embed method) by a version that uses a cached
+    position table for each given resolution. Tables are non-persistent buffers, so .to(device) moves them."""
     for r in res:
         model.register_buffer(f"deploy_pos_r{r}", pos_table(model.vit, r), persistent=False)
     model.embed = lambda x: embed_with_table(model.vit, x, getattr(model, f"deploy_pos_r{x.shape[-1]}"))
@@ -263,10 +268,10 @@ def n_params(module):
 
 
 def deploy(model, a, res=None, depth=None, wloop_pass=2):
-    """Inference graph of a train student for export or timing, fixed to one input resolution
-    (ViT position tables are computed once for it; RLoop/MergeViT instances are modified in place, so
-    use a model loaded for this purpose). Returns dict(module, inputs (list of shapes), macs
-    (absolute), params, desc)."""
+    """Inference graph of a model built by train.build_student, fixed to one input resolution.
+    ViT position tables are computed once for that resolution. Models with an embed method are
+    modified in place, so use a model loaded for this purpose. Returns dict(module, inputs (list of
+    shapes), macs (absolute), params, desc)."""
     import macs as M
     mode = a.mode
     if mode == "moeloop":  # fixed number of steps, soft or hard as set in model.hard

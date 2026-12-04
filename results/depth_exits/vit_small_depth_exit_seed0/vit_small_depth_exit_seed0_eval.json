@@ -1,0 +1,311 @@
+{
+ "tag": "vit_small_depth_exit_seed0",
+ "ckpt": "runs/vit_small_depth_exit_seed0/best.pt",
+ "mode": "depth",
+ "arch": "vit_small_patch16_224",
+ "train_args": {
+  "mode": "depth",
+  "arch": "vit_small_patch16_224",
+  "init": "init/vit_small_finetuned.pt",
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "teacher/vit_b16_finetuned.pt",
+  "out": "runs/vit_small_depth_exit_seed0",
+  "data_root": "data/resisc45",
+  "res": 224,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "epochs": 10,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 5e-05,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 0,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 10,
+ "macs": {
+  "exit_alone": {
+   "exit6": 2328167808,
+   "exit8": 3084950400,
+   "exit10": 3841732992,
+   "exit12": 4598515584
+  },
+  "schedules": {
+   "8/12": [
+    3084950400,
+    4598532864
+   ],
+   "6/12": [
+    2328167808,
+    4598532864
+   ],
+   "6/8/10/12": [
+    2328167808,
+    3084967680,
+    3841767552,
+    4598567424
+   ]
+  }
+ },
+ "ref_macs_vit_b_224": 17563094784,
+ "macs_formula": "MAC counts (analytic formula for plain ViTs).\n\nN = (r/16)^2 + 1 tokens (pass 2: N = kept + 1); per block 12*N*d^2 + 2*N^2*d; 12 blocks;\nplus patch embed (r/16)^2*768*d over the full grid, plus head d*45.\nPass 2 additionally counts the carry Linears: cls d^2, patch kept*d^2 (biases ignored, as elsewhere).\nPass-2 cost is cumulative: it always includes the pass-1 cost.\nLayerNorm, softmax, GELU, biases, pos-embed resampling and bilinear upsampling are ignored.\nDepth exits: exit j of a schedule pays patch embed + blocks up to that exit + (j+1) heads. WLoop: pass 1 = single(d/2, r), pass 2 cumulative = single(d/2, r) + single(d, r).",
+ "per_pass": {
+  "exit6": {
+   "val": {
+    "correct": 5873,
+    "n": 6300,
+    "top1": 93.22222222222223,
+    "rel_macs": 0.13256022566825543
+   },
+   "test": {
+    "correct": 5806,
+    "n": 6300,
+    "top1": 92.15873015873017,
+    "rel_macs": 0.13256022566825543
+   }
+  },
+  "exit8": {
+   "val": {
+    "correct": 6047,
+    "n": 6300,
+    "top1": 95.98412698412699,
+    "rel_macs": 0.17564959011724934
+   },
+   "test": {
+    "correct": 5988,
+    "n": 6300,
+    "top1": 95.04761904761905,
+    "rel_macs": 0.17564959011724934
+   }
+  },
+  "exit10": {
+   "val": {
+    "correct": 6077,
+    "n": 6300,
+    "top1": 96.46031746031746,
+    "rel_macs": 0.21873895456624326
+   },
+   "test": {
+    "correct": 6047,
+    "n": 6300,
+    "top1": 95.98412698412699,
+    "rel_macs": 0.21873895456624326
+   }
+  },
+  "exit12": {
+   "val": {
+    "correct": 6102,
+    "n": 6300,
+    "top1": 96.85714285714286,
+    "rel_macs": 0.2618283190152372
+   },
+   "test": {
+    "correct": 6065,
+    "n": 6300,
+    "top1": 96.26984126984127,
+    "rel_macs": 0.2618283190152372
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "schedule": "8/12",
+   "threshold": 0.0,
+   "val_top1": 95.9841,
+   "val_mean_rel_macs": 0.17565,
+   "val_correct": 6047,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.0476,
+   "test_mean_rel_macs": 0.17565,
+   "test_correct": 5988,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 95.81,
+   "schedule": "8/12",
+   "threshold": 0.0,
+   "val_top1": 95.9841,
+   "val_mean_rel_macs": 0.17565,
+   "val_correct": 6047,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.0476,
+   "test_mean_rel_macs": 0.17565,
+   "test_correct": 5988,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 96.0,
+   "schedule": "8/12",
+   "threshold": 0.3,
+   "val_top1": 96.1587,
+   "val_mean_rel_macs": 0.17676,
+   "val_correct": 6058,
+   "val_n": 6300,
+   "val_exit_counts": "6219/81",
+   "test_top1": 95.4762,
+   "test_mean_rel_macs": 0.17733,
+   "test_correct": 6015,
+   "test_n": 6300,
+   "test_exit_counts": "6177/123"
+  },
+  {
+   "target_val_top1": 96.5,
+   "schedule": "8/12",
+   "threshold": 0.42,
+   "val_top1": 96.5238,
+   "val_mean_rel_macs": 0.1786,
+   "val_correct": 6081,
+   "val_n": 6300,
+   "val_exit_counts": "6084/216",
+   "test_top1": 95.8571,
+   "test_mean_rel_macs": 0.17975,
+   "test_correct": 6039,
+   "test_n": 6300,
+   "test_exit_counts": "6000/300"
+  },
+  {
+   "target_val_top1": 95.5,
+   "schedule": "6/12",
+   "threshold": 0.45,
+   "val_top1": 95.5873,
+   "val_mean_rel_macs": 0.14407,
+   "val_correct": 6022,
+   "val_n": 6300,
+   "val_exit_counts": "5739/561",
+   "test_top1": 94.8889,
+   "test_mean_rel_macs": 0.14526,
+   "test_correct": 5978,
+   "test_n": 6300,
+   "test_exit_counts": "5681/619"
+  },
+  {
+   "target_val_top1": 95.81,
+   "schedule": "6/12",
+   "threshold": 0.49,
+   "val_top1": 95.8889,
+   "val_mean_rel_macs": 0.14651,
+   "val_correct": 6041,
+   "val_n": 6300,
+   "val_exit_counts": "5620/680",
+   "test_top1": 95.1746,
+   "test_mean_rel_macs": 0.14791,
+   "test_correct": 5996,
+   "test_n": 6300,
+   "test_exit_counts": "5552/748"
+  },
+  {
+   "target_val_top1": 96.0,
+   "schedule": "6/12",
+   "threshold": 0.52,
+   "val_top1": 96.1429,
+   "val_mean_rel_macs": 0.14856,
+   "val_correct": 6057,
+   "val_n": 6300,
+   "val_exit_counts": "5520/780",
+   "test_top1": 95.4127,
+   "test_mean_rel_macs": 0.14971,
+   "test_correct": 6011,
+   "test_n": 6300,
+   "test_exit_counts": "5464/836"
+  },
+  {
+   "target_val_top1": 96.5,
+   "schedule": "6/12",
+   "threshold": 0.58,
+   "val_top1": 96.5238,
+   "val_mean_rel_macs": 0.15333,
+   "val_correct": 6081,
+   "val_n": 6300,
+   "val_exit_counts": "5288/1012",
+   "test_top1": 95.746,
+   "test_mean_rel_macs": 0.154,
+   "test_correct": 6032,
+   "test_n": 6300,
+   "test_exit_counts": "5255/1045"
+  },
+  {
+   "target_val_top1": 95.5,
+   "schedule": "6/8/10/12",
+   "threshold": 0.45,
+   "val_top1": 95.5238,
+   "val_mean_rel_macs": 0.13805,
+   "val_correct": 6018,
+   "val_n": 6300,
+   "val_exit_counts": "5739/379/123/59",
+   "test_top1": 94.8413,
+   "test_mean_rel_macs": 0.13936,
+   "test_correct": 5975,
+   "test_n": 6300,
+   "test_exit_counts": "5681/360/143/116"
+  },
+  {
+   "target_val_top1": 95.81,
+   "schedule": "6/8/10/12",
+   "threshold": 0.51,
+   "val_top1": 95.8413,
+   "val_mean_rel_macs": 0.1404,
+   "val_correct": 6038,
+   "val_n": 6300,
+   "val_exit_counts": "5560/449/176/115",
+   "test_top1": 95.3333,
+   "test_mean_rel_macs": 0.1417,
+   "test_correct": 6006,
+   "test_n": 6300,
+   "test_exit_counts": "5491/445/201/163"
+  },
+  {
+   "target_val_top1": 96.0,
+   "schedule": "6/8/10/12",
+   "threshold": 0.52,
+   "val_top1": 96.0,
+   "val_mean_rel_macs": 0.1408,
+   "val_correct": 6048,
+   "val_n": 6300,
+   "val_exit_counts": "5520/476/183/121",
+   "test_top1": 95.3016,
+   "test_mean_rel_macs": 0.14203,
+   "test_correct": 6004,
+   "test_n": 6300,
+   "test_exit_counts": "5464/459/206/171"
+  },
+  {
+   "target_val_top1": 96.5,
+   "schedule": "6/8/10/12",
+   "threshold": 0.61,
+   "val_top1": 96.5397,
+   "val_mean_rel_macs": 0.14523,
+   "val_correct": 6082,
+   "val_n": 6300,
+   "val_exit_counts": "5166/636/278/220",
+   "test_top1": 95.873,
+   "test_mean_rel_macs": 0.14614,
+   "test_correct": 6040,
+   "test_n": 6300,
+   "test_exit_counts": "5155/585/280/280"
+  }
+ ]
+}

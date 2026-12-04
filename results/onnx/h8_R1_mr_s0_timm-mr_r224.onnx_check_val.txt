@@ -1,7 +1,0 @@
-ONNX check for h8_R1_mr_s0_timm-mr_r224.onnx (server export script, not included, server CPU, 2026-12-03)
-export_onnx.py check on 64 N(0,1) inputs: max |ONNX - PyTorch| = 6.897e-03, argmax equal 64/64, atol 1e-3, passed=false.
-Real-image check, method of ts_fastvit_lr2e4_timm-single_r224.onnx_check_val.txt (every 100th VAL image, recipe preprocessing, 63 images):
-VALCHECK h8_R1_mr_s0_timm-mr_r224 res 224: n 63 max|ort-torch| 4.292e-05 argmax_equal 63/63 correct torch 61/63 onnx 61/63
-On real VAL images ONNX Runtime matches the PyTorch deploy copy within 4.292e-05.
-Weights: run h8_R1_mr_s0 (timm-mr, fastvit_t8 trained at 160/192/224), checkpoint epoch 9, shared BN statistics (one weight set).
-sha256 h8_R1_mr_s0_timm-mr_r224.onnx 6391e03fd34838bfc200e9861b9102a35fe03f752c0c40a36423affb2955829f

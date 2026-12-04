@@ -1,49 +1,59 @@
-"""Shared-loop models, ViT-Ti width (D = 192), own implementation.
+"""Shared-weight ViT-Ti loops (width D = 192): RecLoop (--mode recloop) and BlockLoop (--mode blockloop),
+with their losses, MAC summary and deploy wrapper.
 
 RecLoop (--mode recloop):
-  Block 1 (head) and block 12 (tail) are the dense, unshared timm blocks. Blocks 2..11 become 10
+  Block 1 (head) and block 12 (tail) are the unshared timm blocks. Blocks 2..11 become 10
   recursions k = 1..10. Recursion k runs the attention half (LN1, qkv, proj) of attention group
-  ga(k) and the FFN half (LN2, fc1, fc2) of expert e(k); both come from fixed contiguous tables
-  (rec_table), hard assignment, no router, nothing mixed at run time.
-    E = --rec-experts in {1, 2, 4, 5, 10}; E = 4 uses the groups 1-2, 3-4, 5-6, 7-10.
-    A = --rec-attn in {1, 2, 5, 10}; A = 1 is one shared attention, A = 10 is unshared.
-  --rec-step-norm: every recursion has its own LN1 and LN2 (taken from its own original block),
-  instead of the LN of its attention group / expert.
-  --rec-step-lora r: recursion k uses qkv weight W_qkv + B_qkv[k] A_qkv[k] and proj weight
-  W_proj + B_proj[k] A_proj[k] (rank r, B = 0 at init, A as nn.Linear's default init). fold_lora()
-  stores the summed weights per recursion for deployment (no extra MACs).
-  Exits after recursions in --exit-recs (default 2 4 6, i.e. after 3, 5, 7 blocks): LayerNorm(2D) +
-  Linear(2D, 45) on concat(cls, mean of patch tokens), Linear zero-initialised. Final output: tail
-  block, the ViT's final norm and head (cls token).
+  ga(k) and the FFN half (LN2, fc1, fc2) of expert e(k). Both come from fixed contiguous tables
+  (rec_table). The assignment is hard. There is no router and nothing is mixed at run time.
+    E = --rec-experts in {1, 2, 4, 5, 10}. E = 4 uses the groups 1-2, 3-4, 5-6, 7-10.
+    A = --rec-attn in {1, 2, 5, 10}. A = 1 is one shared attention. A = 10 is unshared.
+  --rec-step-norm: every recursion has its own LN1 and LN2, taken from its own original block.
+  Without this option a recursion uses the LN of its attention group and of its expert.
+  --rec-step-lora r: recursion k uses the qkv weight W_qkv + B_qkv[k] A_qkv[k] and the proj weight
+  W_proj + B_proj[k] A_proj[k] (rank r, B = 0 at init, A with the default init of nn.Linear).
+  fold_lora() stores the summed weights per recursion for deployment (no extra MACs).
+  --rec-step-lora-ffn r: the same on the FFN half. Recursion k uses the fc1 weight
+  W_fc1 + B_fc1[k] A_fc1[k] and the fc2 weight W_fc2 + B_fc2[k] A_fc2[k], with W from expert e(k)
+  (rank r, same init, also folded by fold_lora()). The biases stay shared in both options.
+  --rec-lora-init svd (default zero): after the groups are initialised from the plain ViT (after the
+  select search), B[k] A[k] is set to the best rank-r approximation (truncated SVD) of (weight of
+  block k+1 - group weight used by recursion k), for every weight that has a LoRA. At full rank
+  (192 for ViT-Ti) recursion k then has the weight of block k+1.
+  Exits follow the recursions in --exit-recs (default 2 4 6, which is after 3, 5 and 7 blocks). An
+  exit head is LayerNorm(2D) + Linear(2D, 45) on concat(cls, mean of patch tokens). The Linear is
+  zero-initialised. Final output: the tail block, then the final norm and head of the ViT (cls
+  token).
   Initialisation from a plain fine-tuned ViT-Ti (init_from_vit):
-    "select": every attention group copies the attention half of ONE member block and every expert
-    group the FFN half of ONE member block. With a loader (a fixed subset of the TRAINING split) the
-    member is chosen by greedy search: groups are visited in order of their first recursion
-    (attention before FFN at equal position); every member is tried with all other groups at their
-    current choice (initially the first member), and the member with the highest accuracy of the
-    final output on the subset is kept (ties: the lower block index). Forward passes only. Without a
-    loader every group takes its first member.
-    "mean": every group is the element-wise mean of its member blocks' tensors.
-  With E = A = 10 both give the plain ViT (exactly; exits are extra outputs).
+    "select": every attention group copies the attention half of ONE member block. Every expert
+    group copies the FFN half of ONE member block. With a loader (a fixed subset of the TRAINING
+    split) a greedy search chooses the member. Groups are visited in order of their first recursion,
+    attention before FFN at equal position. Every member is tried with all other groups at their
+    current choice, which is the first member at the start. The member with the highest accuracy of
+    the final output on the subset is kept. Ties go to the lower block index. The search uses
+    forward passes only. Without a loader every group takes its first member.
+    "mean": every group is the element-wise mean of the tensors of its member blocks.
+  With E = A = 10 both give exactly the plain ViT. The exits are extra outputs.
 
 BlockLoop (--mode blockloop):
   12 block applications: H head blocks (unshared), a middle block of M distinct layers applied L
   times, Tn tail blocks (unshared), H + M*L + Tn = 12. Application j (0-based) has original depth j.
-  Middle layer m in pass p = 0 uses the shared weights W_shared(m) (from original block H + m).
-  Annealed tying (anneal=True): pass p >= 1 uses W = (1 - alpha) W_own(p, m) + alpha W_shared(m),
-  W_own(p, m) initialised from original block H + p*M + m; alpha is set by the trainer; drop_own()
+  Middle layer m in pass p = 0 uses the shared weights W_shared(m), from original block H + m.
+  Annealed tying (anneal=True): pass p >= 1 uses W = (1 - alpha) W_own(p, m) + alpha W_shared(m).
+  W_own(p, m) is initialised from original block H + p*M + m. The trainer sets alpha. drop_own()
   removes the own weights (alpha = 1). With anneal=False the model is built hard-tied.
   Tied tensors: qkv, proj, fc1, fc2 (weights and biases), plus LN1 and LN2 when step_norm is off.
-  step_norm (default on): every middle application keeps its own LN1 and LN2 (from its original
-  block). gate (default on): every middle application has a per-channel vector g (init 1) and
-  returns h + g * (layer(h) - h). Head and tail blocks are plain timm blocks (no gate).
-  kv_reuse: in pass p >= 1 middle layer m uses the keys and values computed by the same layer in
-  pass 0; only the query projection is computed.
-  loop_exit: after each pass p < L the state goes through the same tail blocks, final norm and
-  head (a functional copy; the state that continues is not changed).
+  step_norm (default on): every middle application keeps its own LN1 and LN2, from its original
+  block.
+  gate (default on): every middle application has a per-channel vector g (init 1) and returns
+  h + g * (layer(h) - h). Head and tail blocks are plain timm blocks without a gate.
+  kv_reuse: in pass p >= 1 middle layer m uses the keys and values that the same layer computed in
+  pass 0. Only the query projection is computed.
+  loop_exit: after each pass p < L the state goes through the same tail blocks, final norm and head.
+  This is a functional copy. The state that continues is not changed.
 
-Shared helpers: loss terms (0.5 CE + 0.5 T^2 KL), the layer-matching feature term with
-LayerNorm without affine parameters, the feature-teacher block outputs, and the deploy wrapper.
+Shared helpers: loss terms (0.5 CE + 0.5 T^2 KL), the layer-matching feature term with LayerNorm
+without affine parameters, the block outputs of the feature teacher, and the deploy wrapper.
 """
 import copy
 import math
@@ -61,6 +71,8 @@ N_REC = 10
 REC_EXPERT_CHOICES = (1, 2, 4, 5, 10)
 REC_ATTN_CHOICES = (1, 2, 5, 10)
 REC_INIT_CHOICES = ("select", "mean")
+REC_LORA_INIT_CHOICES = ("zero", "svd")
+LORA_ATTN, LORA_FFN = ("qkv", "proj"), ("fc1", "fc2")
 DEFAULT_EXIT_RECS = (2, 4, 6)
 BL_CONFIGS = ((3, 3, 2, 3), (2, 4, 2, 2), (2, 2, 4, 2), (1, 5, 2, 1), (1, 2, 5, 1))
 LN0_EPS = 1e-6
@@ -77,8 +89,8 @@ def rec_table(n_groups, n_rec=N_REC):
 
 
 def _attention(x, w_qkv, b_qkv, w_proj, b_proj, nh, fused, kv=None):
-    """Multi-head self-attention as timm Attention (plain ViT). kv=(k, v) reuses given keys/values and
-    computes only the query projection. Returns (output, (k, v))."""
+    """Multi-head self-attention as timm Attention (plain ViT). kv=(k, v) reuses the given keys and
+    values and computes only the query projection. Returns (output, (k, v))."""
     B, N, C = x.shape
     hd = C // nh
     if kv is None:
@@ -163,18 +175,20 @@ class RecLoop(nn.Module):
     WARM_TRAINABLE = ("attn.", "ffn.", "norm1.", "norm2.", "lora_")
 
     def __init__(self, arch="vit_tiny_patch16_224", num_classes=45, experts=4, attn=1, step_norm=False,
-                 lora_rank=0, exit_recs=DEFAULT_EXIT_RECS):
+                 lora_rank=0, exit_recs=DEFAULT_EXIT_RECS, lora_rank_ffn=0, lora_init="zero"):
         super().__init__()
         src = create_vit(arch, num_classes)
         _check_src(src)
-        E, A, r = int(experts), int(attn), int(lora_rank)
-        assert E in REC_EXPERT_CHOICES and A in REC_ATTN_CHOICES and r >= 0, (E, A, r)
+        E, A, r, rf = int(experts), int(attn), int(lora_rank), int(lora_rank_ffn)
+        assert E in REC_EXPERT_CHOICES and A in REC_ATTN_CHOICES and r >= 0 and rf >= 0, (E, A, r, rf)
+        assert lora_init in REC_LORA_INIT_CHOICES, lora_init
         ex = tuple(sorted(set(int(e) for e in (exit_recs or []))))
         assert all(1 <= e <= N_REC - 1 for e in ex), ex
         b0 = src.blocks[0]
         d, nh, hdim, eps = src.embed_dim, b0.attn.num_heads, b0.mlp.fc1.out_features, b0.norm1.eps
         self.arch, self.num_classes, self.n_rec = arch, num_classes, N_REC
         self.E, self.A, self.step_norm, self.lora_rank = E, A, bool(step_norm), r
+        self.lora_rank_ffn, self.lora_init = rf, lora_init
         self.d, self.nh, self.hdim, self.eps = d, nh, hdim, eps
         self.expert_index, self.attn_index = rec_table(E), rec_table(A)
         self.exit_recs = ex
@@ -190,14 +204,19 @@ class RecLoop(nn.Module):
             self.lora_qkv_B = nn.Parameter(torch.zeros(N_REC, 3 * d, r))
             self.lora_proj_A = nn.Parameter(torch.empty(N_REC, r, d))
             self.lora_proj_B = nn.Parameter(torch.zeros(N_REC, d, r))
-            self.reset_lora()
+        if rf > 0:
+            self.lora_fc1_A = nn.Parameter(torch.empty(N_REC, rf, d))
+            self.lora_fc1_B = nn.Parameter(torch.zeros(N_REC, hdim, rf))
+            self.lora_fc2_A = nn.Parameter(torch.empty(N_REC, rf, hdim))
+            self.lora_fc2_B = nn.Parameter(torch.zeros(N_REC, d, rf))
+        self.reset_lora()
         self.exit_heads = nn.ModuleDict({str(e): _exit_head(d, num_classes, eps) for e in ex})
         self.fused_attn = True
         self.folded = False
         self.init_info = None
         blocks = src.blocks
         src.blocks = nn.ModuleList()
-        self.vit = src  # patch embed, cls, pos, final norm, head
+        self.vit = src  # keeps the patch embed, cls token, pos embed, final norm and head
         self._init_blocks(blocks, "select", None)
 
     # ---- groups and initialisation ----------------------------------------------------------
@@ -245,22 +264,63 @@ class RecLoop(nn.Module):
             table[(kind, j)] = b
         for h in self.exit_heads.values():
             _reset_exit_head(h)
-        if self.lora_rank:
-            self.lora_qkv_B.zero_(); self.lora_proj_B.zero_()
+        for n in self.lora_targets():
+            getattr(self, f"lora_{n}_B").zero_()
         self.folded = False
         return table
 
+    # ---- per-recursion LoRA -----------------------------------------------------------------
+    def lora_targets(self):
+        """Weights with a per-recursion LoRA: qkv, proj (lora_rank) and fc1, fc2 (lora_rank_ffn)."""
+        return (LORA_ATTN if self.lora_rank else ()) + (LORA_FFN if self.lora_rank_ffn else ())
+
+    def group_linear(self, k, name):
+        """The shared Linear (qkv, proj, fc1 or fc2) that recursion k (0-based) uses."""
+        if name in LORA_ATTN:
+            return getattr(self.attn[self.attn_index[k]], name)
+        return getattr(self.ffn[self.expert_index[k]], name)
+
     @torch.no_grad()
     def reset_lora(self):
-        for A in (self.lora_qkv_A, self.lora_proj_A):
+        for n in self.lora_targets():
+            A = getattr(self, f"lora_{n}_A")
             for k in range(N_REC):
                 nn.init.kaiming_uniform_(A[k], a=math.sqrt(5))
-        self.lora_qkv_B.zero_(); self.lora_proj_B.zero_()
+            getattr(self, f"lora_{n}_B").zero_()
+
+    @torch.no_grad()
+    def svd_lora(self, blocks):
+        """B[k] A[k] <- best rank-r approximation (truncated SVD, float64 on the CPU) of (weight of block
+        k+1 - group weight used by recursion k), for every weight with a LoRA. A singular direction with
+        value 0 (recursion k already has the weight of its own block) keeps its A row and gets B = 0, so
+        it can still train. Returns per weight the mean over the recursions of
+        ||block weight - recursion weight|| / ||block weight|| (Frobenius), without and with the LoRA."""
+        src = {"qkv": lambda b: b.attn.qkv, "proj": lambda b: b.attn.proj,
+               "fc1": lambda b: b.mlp.fc1, "fc2": lambda b: b.mlp.fc2}
+        out = {}
+        for n in self.lora_targets():
+            A, B = getattr(self, f"lora_{n}_A"), getattr(self, f"lora_{n}_B")
+            r, e0, e1 = A.shape[1], 0.0, 0.0
+            for k in range(N_REC):
+                w = src[n](blocks[k + 1]).weight.detach().double().cpu()
+                diff = w - self.group_linear(k, n).weight.detach().double().cpu()
+                U, S, Vh = torch.linalg.svd(diff, full_matrices=False)
+                wn = float(w.norm())
+                q = int((S[:r] > 1e-9 * wn).sum())
+                s = S[:q].sqrt()
+                B[k].zero_()
+                B[k, :, :q].copy_(U[:, :q] * s)
+                A[k, :q].copy_(s[:, None] * Vh[:q])
+                e0 += float(S.norm()) / wn / N_REC
+                e1 += float(S[q:].norm()) / wn / N_REC
+            out[n] = {"rank": r, "weight_err_rank0": e0, "weight_err": e1}
+        return out
 
     @torch.no_grad()
     def init_from_vit(self, vit, method="select", loader=None, device=None, amp=False, log=None):
         """Initialise from a plain (fine-tuned) ViT. Returns a JSON-able record of the chosen table and,
-        for select with a loader, every candidate's accuracy on the loader (training subset)."""
+        for select with a loader, every candidate's accuracy on the loader (training subset). With
+        lora_init "svd" the LoRA is then set by svd_lora (record key "lora_svd")."""
         assert method in REC_INIT_CHOICES
         _copy_non_block_state(self.vit, vit)
         blocks = vit.blocks
@@ -269,6 +329,8 @@ class RecLoop(nn.Module):
         if method == "select" and loader is not None:
             info["search"] = greedy_select(self, blocks, loader, device, amp, log)
             table = {(s["kind"], s["group"]): s["chosen_block"] for s in info["search"]}
+        if self.lora_init == "svd" and self.lora_targets():
+            info["lora_svd"] = self.svd_lora(blocks)
         info["table"] = [{"kind": kind, "group": j + 1, "recursions": [k + 1 for k in recs],
                           "member_blocks": [k + 2 for k in recs],
                           "source_block": table[(kind, j)] if table[(kind, j)] == "mean" else int(table[(kind, j)]) + 1}
@@ -285,34 +347,48 @@ class RecLoop(nn.Module):
 
     # ---- warm phase -------------------------------------------------------------------------
     def set_warm(self, warm):
-        """warm=True: only the recursions (shared attention, experts, recursion norms, LoRA) train;
-        embedding, head and tail blocks, final norm/head and exit heads are frozen."""
+        """warm=True: only the recursions (shared attention, experts, recursion norms, LoRA) train.
+        The embedding, the head and tail blocks, the final norm and head and the exit heads are frozen."""
         for name, p in self.named_parameters():
             p.requires_grad_(True if not warm else name.startswith(self.WARM_TRAINABLE))
 
     # ---- LoRA folding -----------------------------------------------------------------------
     @torch.no_grad()
     def fold_lora(self):
-        """Deployment: per-recursion summed qkv/proj weights as non-persistent buffers."""
-        if not self.lora_rank:
+        """Deployment: store the summed weights per recursion (qkv and proj, fc1 and fc2, whichever has a
+        LoRA) as non-persistent buffers fold_<name>."""
+        names = self.lora_targets()
+        if not names:
             return
-        qkv = torch.stack([self.attn[self.attn_index[k]].qkv.weight + self.lora_qkv_B[k] @ self.lora_qkv_A[k]
-                           for k in range(N_REC)])
-        proj = torch.stack([self.attn[self.attn_index[k]].proj.weight + self.lora_proj_B[k] @ self.lora_proj_A[k]
-                            for k in range(N_REC)])
-        self.register_buffer("fold_qkv", qkv.detach().clone(), persistent=False)
-        self.register_buffer("fold_proj", proj.detach().clone(), persistent=False)
+        for n in names:
+            A, B = getattr(self, f"lora_{n}_A"), getattr(self, f"lora_{n}_B")
+            w = torch.stack([self.group_linear(k, n).weight + B[k] @ A[k] for k in range(N_REC)])
+            self.register_buffer(f"fold_{n}", w.detach().clone(), persistent=False)
         self.folded = True
+
+    def load_state_dict(self, state_dict, strict=True, assign=False):
+        self.folded = False  # the folded weights belong to the old state. Fold again after loading
+        return super().load_state_dict(state_dict, strict=strict, assign=assign)
 
     def attn_weights(self, k):
         core = self.attn[self.attn_index[k]]
-        if self.folded:
+        if self.folded and self.lora_rank:
             return self.fold_qkv[k], core.qkv.bias, self.fold_proj[k], core.proj.bias
         wq, wp = core.qkv.weight, core.proj.weight
         if self.lora_rank:
             wq = wq + self.lora_qkv_B[k] @ self.lora_qkv_A[k]
             wp = wp + self.lora_proj_B[k] @ self.lora_proj_A[k]
         return wq, core.qkv.bias, wp, core.proj.bias
+
+    def ffn_weights(self, k):
+        f = self.ffn[self.expert_index[k]]
+        if self.folded and self.lora_rank_ffn:
+            return self.fold_fc1[k], f.fc1.bias, self.fold_fc2[k], f.fc2.bias
+        w1, w2 = f.fc1.weight, f.fc2.weight
+        if self.lora_rank_ffn:
+            w1 = w1 + self.lora_fc1_B[k] @ self.lora_fc1_A[k]
+            w2 = w2 + self.lora_fc2_B[k] @ self.lora_fc2_A[k]
+        return w1, f.fc1.bias, w2, f.fc2.bias
 
     # ---- forward ----------------------------------------------------------------------------
     def embed(self, x):
@@ -324,8 +400,7 @@ class RecLoop(nn.Module):
         wq, bq, wp, bp = self.attn_weights(k)
         y, _ = _attention(n1(t), wq, bq, wp, bp, self.nh, self.fused_attn)
         t = t + y
-        f = self.ffn[self.expert_index[k]]
-        return t + _ffn(n2(t), f.fc1.weight, f.fc1.bias, f.fc2.weight, f.fc2.bias)
+        return t + _ffn(n2(t), *self.ffn_weights(k))
 
     def exit_logits(self, j, t):
         pooled = torch.cat([t[:, 0], t[:, 1:].mean(1)], -1)
@@ -354,7 +429,7 @@ class RecLoop(nn.Module):
         return self.run(x)[0]
 
     def forward(self, x, depth=None):
-        """Fixed exit: depth = blocks run (1 + exit recursion, e.g. 3, 5, 7) or 12 (final output)."""
+        """Fixed exit: depth = blocks run (1 + exit recursion, for example 3, 5, 7) or 12 (final output)."""
         n = N_BLOCKS if depth is None else int(depth)
         t = self.head_block(self.embed(x))
         if n == N_BLOCKS:
@@ -552,7 +627,7 @@ class BlockLoop(nn.Module):
         self.alpha = float(min(1.0, max(0.0, a))) if self.own is not None else 1.0
 
     def drop_own(self):
-        """End of the anneal: the own weights are removed; only shared weights remain."""
+        """End of the anneal: the own weights are removed. Only shared weights remain."""
         if self.own is not None:
             del self.own
             self.own = None
@@ -609,7 +684,8 @@ class BlockLoop(nn.Module):
 
     def run(self, x, loops=None, exits=True, feats=False):
         """Returns (logits list, application outputs). loops = passes of the middle block (default L).
-        exits (with loop_exit): logits after every pass p < loops too (tail run on a copy of the state)."""
+        exits (with loop_exit): also return logits after every pass p < loops. The tail then runs on a
+        copy of the state."""
         L = self.L if loops is None else int(loops)
         assert 1 <= L <= self.L
         t, hs, outs, kv = self.embed(x), [], [], {}
@@ -659,11 +735,11 @@ def feature_term(pairs):
     return torch.stack(terms).mean()
 
 
-def plan_logit_loss(z, tl, y, T=2.0, label_smoothing=0.1):
-    """0.5 CE(y, z) (label smoothing) + 0.5 T^2 KL(teacher || z)."""
+def logit_loss(z, tl, y, T=2.0, label_smoothing=0.1, ce_w=0.5, kd_w=0.5):
+    """ce_w CE(y, z) (label smoothing) + kd_w T^2 KL(teacher || z). The default weights are 0.5 and 0.5."""
     ce = F.cross_entropy(z.float(), y, label_smoothing=label_smoothing)
     kd = F.kl_div(F.log_softmax(z.float() / T, 1), F.softmax(tl.float() / T, 1), reduction="batchmean") * T * T
-    return 0.5 * ce + 0.5 * kd
+    return ce_w * ce + kd_w * kd
 
 
 def self_kd(z, zf, T=2.0):
@@ -672,7 +748,7 @@ def self_kd(z, zf, T=2.0):
 
 
 def exit_weights(n, w_last=1.0):
-    """Equal weights over n exits summing to 1; the last exit's raw weight is w_last (others 1)."""
+    """Weights over n exits that sum to 1. The raw weight of the last exit is w_last, the others are 1."""
     raw = [1.0] * (n - 1) + [float(w_last)]
     s = sum(raw)
     return [r / s for r in raw]
@@ -680,19 +756,21 @@ def exit_weights(n, w_last=1.0):
 
 def logit_term(student, outs, tl, y, args):
     T, ls = args.kd_temp, args.label_smoothing
+    # --ce-weight and --kd-weight (default 1 and 1) scale the weights 0.5 and 0.5
+    cw, kw = 0.5 * getattr(args, "ce_weight", 1.0), 0.5 * getattr(args, "kd_weight", 1.0)
     if isinstance(student, RecLoop):
         w = exit_weights(len(outs), args.exit_w_last)
-        return sum(wj * plan_logit_loss(z, tl, y, T, ls) for wj, z in zip(w, outs))
+        return sum(wj * logit_loss(z, tl, y, T, ls, cw, kw) for wj, z in zip(w, outs))
     zf = outs[-1]
-    loss = plan_logit_loss(zf, tl, y, T, ls)
+    loss = logit_loss(zf, tl, y, T, ls, cw, kw)
     for z in outs[:-1]:
-        loss = loss + plan_logit_loss(z, tl, y, T, ls) + 0.5 * self_kd(z, zf, T)
+        loss = loss + logit_loss(z, tl, y, T, ls, cw, kw) + 0.5 * self_kd(z, zf, T)
     return loss
 
 
 def compute_loss(student, teacher, x, y, args, ctx):
-    """Training loss of recloop and blockloop. ctx: fteacher (frozen plain ViT-Ti), beta (None = set automatically on this
-    call), warm (feature term only). Returns (loss, logits list)."""
+    """Training loss of recloop and blockloop. ctx holds fteacher (frozen plain ViT-Ti), beta (None = set
+    automatically on this call) and warm (feature term only). Returns (loss, logits list)."""
     fteacher = ctx["fteacher"]
     if ctx.get("beta") is None:
         set_auto_beta(student, teacher, fteacher, x, y, args, ctx)
@@ -764,7 +842,8 @@ def macs_info(model, res, num_classes=None):
         for s in schedules(model.exit_names):
             recs = [int(n[3:]) for n in s[:-1]]
             sch["/".join(s)] = M.recloop_schedule(d, res, recs, C)
-        extra = {"experts": model.E, "attn_groups": model.A, "step_norm": model.step_norm, "lora_rank": model.lora_rank}
+        extra = {"experts": model.E, "attn_groups": model.A, "step_norm": model.step_norm, "lora_rank": model.lora_rank,
+                 "lora_rank_ffn": model.lora_rank_ffn}
     else:
         cfg = (model.H, model.M, model.L, model.Tn)
         alone = {f"loop{p}": M.blockloop_alone(d, res, cfg, p, model.kv_reuse, C) for p in range(1, model.L + 1)}
@@ -779,8 +858,8 @@ def macs_info(model, res, num_classes=None):
 
 
 def deploy_shared_loops(model, a, res=None, depth=None):
-    """Fixed-exit inference graph (model modified in place: position table cached, LoRA folded,
-    BlockLoop own weights dropped). recloop: depth = blocks run (3, 5, 7 for the exits, 12 = final);
+    """Fixed-exit inference graph. The model is modified in place: position table cached, LoRA folded,
+    BlockLoop own weights dropped. recloop: depth = blocks run (3, 5, 7 for the exits, 12 = final).
     blockloop: depth = loop count 1..L. Returns the same dict as model_merge_and_timm.deploy."""
     import macs as M
     from model_merge_and_timm import _Call, fix_embed, n_params
@@ -792,8 +871,9 @@ def deploy_shared_loops(model, a, res=None, depth=None):
         params = n_params(model)
         model.fold_lora()
         macs = M.recloop_alone(model.d, res, None if n == N_BLOCKS else n - 1, model.num_classes)
-        desc = (f"{a.arch} recloop E={model.E} A={model.A} step_norm={model.step_norm} lora={model.lora_rank}, "
-                f"{n} blocks at {res}, " + ("final head" if n == N_BLOCKS else f"exit head after recursion {n - 1}"))
+        desc = (f"{a.arch} recloop E={model.E} A={model.A} step_norm={model.step_norm} lora={model.lora_rank} "
+                f"lora_ffn={model.lora_rank_ffn}, {n} blocks at {res}, "
+                + ("final head" if n == N_BLOCKS else f"exit head after recursion {n - 1}"))
     else:
         n = model.L if depth is None else int(depth)
         if not 1 <= n <= model.L:

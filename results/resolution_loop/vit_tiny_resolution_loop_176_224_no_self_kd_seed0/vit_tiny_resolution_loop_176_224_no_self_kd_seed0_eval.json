@@ -1,0 +1,164 @@
+{
+ "tag": "vit_tiny_resolution_loop_176_224_no_self_kd_seed0",
+ "ckpt": "runs/vit_tiny_resolution_loop_176_224_no_self_kd_seed0/best.pt",
+ "mode": "mrloop",
+ "arch": "vit_tiny_patch16_224",
+ "train_args": {
+  "mode": "mrloop",
+  "arch": "vit_tiny_patch16_224",
+  "init": "init/vit_tiny_finetuned.pt",
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "teacher/vit_b16_finetuned.pt",
+  "out": "runs/vit_tiny_resolution_loop_176_224_no_self_kd_seed0",
+  "data_root": "data/resisc45",
+  "res": 224,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "mr_res": [
+   176
+  ],
+  "mr_self_kd": false,
+  "mr_self_kd_weight": 1.0,
+  "epochs": 10,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 5e-05,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 0,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 10,
+ "macs": {
+  "pass_alone": {
+   "r176": 734063040,
+   "r224": 1253499840
+  },
+  "chains": {
+   "176/224": [
+    734063040,
+    1987562880
+   ]
+  }
+ },
+ "ref_macs_vit_b_224": 17563094784,
+ "macs_formula": "MAC counts (analytic formula for plain ViTs).\n\nN = (r/16)^2 + 1 tokens (pass 2: N = kept + 1); per block 12*N*d^2 + 2*N^2*d; 12 blocks;\nplus patch embed (r/16)^2*768*d over the full grid, plus head d*45.\nPass 2 additionally counts the carry Linears: cls d^2, patch kept*d^2 (biases ignored, as elsewhere).\nPass-2 cost is cumulative: it always includes the pass-1 cost.\nLayerNorm, softmax, GELU, biases, pos-embed resampling and bilinear upsampling are ignored.\nMRLoop (one weight set, resolution chain r_0 < ... < 224): leaving after pass j pays sum over i <= j of [patch embed + 12 blocks at r_i] + (j+1) heads, i.e. the running sum of single(d, r_i).",
+ "per_pass": {
+  "r176": {
+   "val": {
+    "correct": 6012,
+    "n": 6300,
+    "top1": 95.42857142857143,
+    "rel_macs": 0.041795768287302776
+   },
+   "test": {
+    "correct": 5989,
+    "n": 6300,
+    "top1": 95.06349206349206,
+    "rel_macs": 0.041795768287302776
+   }
+  },
+  "r224": {
+   "val": {
+    "correct": 6064,
+    "n": 6300,
+    "top1": 96.25396825396825,
+    "rel_macs": 0.07137123926142788
+   },
+   "test": {
+    "correct": 6033,
+    "n": 6300,
+    "top1": 95.76190476190476,
+    "rel_macs": 0.07137123926142788
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "loop": "176/224",
+   "threshold": 0.3,
+   "val_top1": 95.619,
+   "val_mean_rel_macs": 0.04219,
+   "val_correct": 6024,
+   "val_n": 6300,
+   "val_exit_counts": "6265/35",
+   "test_top1": 95.2698,
+   "test_mean_rel_macs": 0.04241,
+   "test_correct": 6002,
+   "test_n": 6300,
+   "test_exit_counts": "6246/54"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "176/224",
+   "threshold": 0.47,
+   "val_top1": 95.8254,
+   "val_mean_rel_macs": 0.04367,
+   "val_correct": 6037,
+   "val_n": 6300,
+   "val_exit_counts": "6135/165",
+   "test_top1": 95.3175,
+   "test_mean_rel_macs": 0.04413,
+   "test_correct": 6005,
+   "test_n": 6300,
+   "test_exit_counts": "6094/206"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "176/224",
+   "threshold": 0.54,
+   "val_top1": 96.0159,
+   "val_mean_rel_macs": 0.0445,
+   "val_correct": 6049,
+   "val_n": 6300,
+   "val_exit_counts": "6061/239",
+   "test_top1": 95.4444,
+   "test_mean_rel_macs": 0.0449,
+   "test_correct": 6013,
+   "test_n": 6300,
+   "test_exit_counts": "6026/274"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "176/224",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.1587,
+   "loop": "176/224",
+   "threshold": 0.8,
+   "val_top1": 96.1587,
+   "val_mean_rel_macs": 0.04983,
+   "val_correct": 6058,
+   "val_n": 6300,
+   "val_exit_counts": "5591/709",
+   "test_top1": 95.746,
+   "test_mean_rel_macs": 0.05012,
+   "test_correct": 6032,
+   "test_n": 6300,
+   "test_exit_counts": "5565/735",
+   "note": "val-match 96.1587: cheapest val threshold with val >= 96.1587"
+  }
+ ],
+ "val_match": 96.1587
+}

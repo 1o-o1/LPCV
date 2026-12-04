@@ -1,27 +1,34 @@
-"""MoE-loop model: MoELoop (--mode moeloop), a ViT run for T = 12 steps with shared weights.
+"""MoE loop (--mode moeloop): a 12-step ViT with shared attention groups and K expert MLPs that a
+router mixes per image (class MoELoop).
 
-Step t (0-based) of the loop:
+Step t (0-based) of the T = 12 steps:
   x = x + s_attn[t] * Attn_{g(t)}(LN1_t(x))             attention group g(t) = floor(t * A / T)
-  a = softmax(table[t] + Gate(x[:, 0]))                  per image; x[:, 0] = cls token after the attention
-                                                         sub-layer (residual stream, not normalised)
+  a = softmax(table[t] + Gate(x[:, 0]))                  per image. x[:, 0] is the cls token after the
+                                                         attention sub-layer (residual stream, not
+                                                         normalised)
   W = sum_k a_k W_k (fc1 and fc2 weights and biases)     one mixed MLP per image
   x = x + s_mlp[t] * fc2_W(GELU(fc1_W(LN2_t(x))))        one batched-matmul MLP pass over all tokens
-K expert MLPs (d -> 4d -> d, with biases) are shared by all steps. A attention modules are shared by the
-steps of their group. Every step keeps its own two LayerNorms and two scalar residual scales (init 1).
-With K = 1 the router is omitted (softmax over one expert is constant): no table, no gate Linear.
-hard=True (evaluation only, model.eval()): every image uses the arg-max expert of the same gate logits
-instead of the mixture. Training always mixes.
-Exits: every step n in exit_steps (T always included) has its own final LayerNorm and Linear head on the
-cls token. A later exit continues from the state of the earlier one.
+All steps share the K expert MLPs (d -> 4d -> d, with biases). The steps of a group share one of the
+A attention modules. Every step keeps its own two LayerNorms and two scalar residual scales (init 1).
+With K = 1 there is no router: no table and no gate Linear, because a softmax over one expert is
+constant.
+hard=True (evaluation only, model.eval()): every image uses the arg-max expert of the same gate
+logits in place of the mixture. Training always mixes.
+Exits: every step n in exit_steps (T is always included) has its own final LayerNorm and Linear head
+on the cls token. A later exit continues from the state of the earlier one.
 
 Initialisation from a fine-tuned timm ViT (init_from_vit):
-  patch embed, cls token, pos embed copied; LN1_t / LN2_t = norm1 / norm2 of block t; scales = 1;
-  attention group j and expert j: mean (init="mean") or first member (init="first") of the blocks in
-  the contiguous group {t : floor(t * n_groups / T) = j}; table[t, expert group of t] = gate_init
-  (default 16), every other table entry and the gate Linear = 0; every exit norm and head = copies of
-  the final norm and head. With K = A = 12 this is the plain ViT up to the softmax leak
-  1 - p = 11 / (11 + e^g) per step: 1.2e-6 at g = 16. (g = 12 gives 6.8e-5 per step, which measured
-  up to 1.2e-4 logit difference on a random ViT-Ti, above the 1e-4 tolerance; hence 16.)
+  The patch embed, the cls token and the pos embed are copied.
+  LN1_t and LN2_t are norm1 and norm2 of block t. The scales are 1.
+  Attention group j and expert j are the mean (init="mean") or the first member (init="first") of
+  the blocks in the contiguous group {t : floor(t * n_groups / T) = j}.
+  table[t, expert group of t] = gate_init (default 16). Every other table entry and the gate Linear
+  are 0.
+  Every exit norm and head is a copy of the final norm and head.
+  With K = A = 12 this is the plain ViT up to the softmax leak 1 - p = 11 / (11 + e^g) per step,
+  which is 1.2e-6 at g = 16. The default 16 keeps the logit difference to the plain ViT below 1e-4.
+  With 12 the leak is 6.8e-5 per step and the difference reached 1.2e-4 on a ViT-Ti with random
+  weights.
 """
 import copy
 
@@ -100,13 +107,13 @@ class MoELoop(nn.Module):
         self.exit_head = nn.ModuleDict({str(n): copy.deepcopy(src.head) for n in ex})
         self.vit = src
         self.init_from_vit(src)
-        # the embedding stays in self.vit; its blocks, final norm and head are not used and are removed
+        # The embedding stays in self.vit. Its blocks, final norm and head are not used and are removed.
         src.blocks, src.norm, src.head = nn.ModuleList(), nn.Identity(), nn.Identity()
 
     # ---- initialisation ------------------------------------------------------------------------
     @torch.no_grad()
     def init_from_vit(self, vit, init=None):
-        """Copy / merge a (fine-tuned) plain timm ViT into the loop, see the module docstring."""
+        """Copy or merge a fine-tuned plain timm ViT into the loop. See the module docstring."""
         init = init or self.init_mode
         assert init in INIT_CHOICES
         blocks, T = vit.blocks, self.T
@@ -158,8 +165,8 @@ class MoELoop(nn.Module):
         return self.gate_table[t] + self.gate(cls)
 
     def mixed_weights(self, t, cls):
-        """(w1, b1, w2, b2) for step t. K = 1: the expert itself (2-D weights). Otherwise per image
-        (B, ...): soft mixture, or the arg-max expert when hard and in eval mode."""
+        """(w1, b1, w2, b2) for step t. K = 1: the expert itself (2-D weights). Otherwise one set per
+        image (B, ...): the soft mixture, or the arg-max expert when hard and in eval mode."""
         if self.K == 1:
             return self.fc1_w[0], self.fc1_b[0], self.fc2_w[0], self.fc2_b[0]
         lg = self.gate_logits(t, cls)
@@ -199,7 +206,7 @@ class MoELoop(nn.Module):
         return out
 
     def forward(self, x, steps=None):
-        """Fixed number of steps; uses the exit head of that step, or the step-T head if it has none."""
+        """Fixed number of steps. Uses the exit head of that step, or the step-T head if it has none."""
         n = self.T if steps is None else int(steps)
         assert 1 <= n <= self.T
         t = self.embed(x)

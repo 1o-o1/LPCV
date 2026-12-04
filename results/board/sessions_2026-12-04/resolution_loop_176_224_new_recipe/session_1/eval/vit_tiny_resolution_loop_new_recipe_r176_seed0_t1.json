@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 6041,
+  "top1": 95.88888888888889,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    6041
+  ],
+  "name": "vit_tiny_resolution_loop_new_recipe_r176_seed0",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_resolution_loop_176_224_new_recipe_seed0_mrloop_r176.engine"
+  ],
+  "engine_sha256": [
+    "43529ed0b38a4e9075def0d1432ee115717b4911df9f519ab502c89273f207b1"
+  ],
+  "json_sha256": [
+    "a8abd0b2b7e05a99a46ecad46a122cf0088e17e30b82f57e6f529c3046cc6445"
+  ],
+  "resolutions": [
+    176
+  ],
+  "device": "cuda"
+}

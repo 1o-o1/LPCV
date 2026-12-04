@@ -126,7 +126,7 @@ Found: three seeds exist for ViT-Ti/16, FastViT-T8 and the main model. Energy wa
 |---|---|
 | `src/` | Training, evaluation, models, compute counting, ONNX export, latency script, tests. See `src/README.md`. |
 | `jetson/` | Board scripts (TensorRT engines, accuracy, latency, energy) and `CHECKLIST.md`. |
-| `results/` | Result tables per experiment, `results/board/` with the board measurements, `results/summary/` with the tables over seeds, `results/onnx/` with seven exported models and the metadata of all exports, and `results/checkpoints/` with the trained checkpoints of the three best loop-over-depth models. |
+| `results/` | Result tables per experiment, `results/board/` with the board measurements, `results/summary/` with the tables over seeds, `results/onnx/` with seven exported models and the metadata of all exports, and `results/checkpoints/` with the ViT-B/16 teacher and five trained loop checkpoints. |
 | `docs/RUNS.md` | Every training run with its exact command-line arguments. |
 
 Main files in `src/`:
@@ -156,7 +156,7 @@ The tests run on a CPU with random weights and need no dataset. Each prints `0 f
 
 ## 5. Train and evaluate the main model
 
-`$DATA` is the RESISC45 folder (fixed timm/resisc45 splits: 18,900 train, 6,300 validation, 6,300 test). `$TEACHER` is the fine-tuned ViT-B/16 checkpoint. Neither is in this repository.
+`$DATA` is the RESISC45 folder (fixed timm/resisc45 splits: 18,900 train, 6,300 validation, 6,300 test). `$TEACHER` is the fine-tuned ViT-B/16 checkpoint, `results/checkpoints/teacher_vit_b16.pt` (stored with Git LFS, see `results/checkpoints/README.md`). The dataset is not in this repository.
 
 ```bash
 cd src

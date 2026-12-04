@@ -1,3 +1,4 @@
 * text=auto eol=lf
 *.onnx binary
 *.pt binary
+results/checkpoints/teacher_vit_b16.pt filter=lfs diff=lfs merge=lfs -text

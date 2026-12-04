@@ -1,8 +1,26 @@
-# Trained checkpoints: the three best loop-over-depth models
+# Trained checkpoints
 
-The three loop-over-depth models with the highest test top-1, one checkpoint each. All have ViT-Ti/16 width,
-224 px input and seed 0, and all were trained with distillation from the ViT-B/16 teacher. Each file is the
-epoch with the best validation accuracy of its run.
+Seed 0 in every file. Each file is the epoch with the best validation accuracy of its run. All students were
+trained with distillation from the teacher in this folder. Test set: 6,300 images.
+
+## Teacher
+
+| File | Model | Parameters | Validation top-1 (%) | Test top-1 (%) |
+|---|---|---|---|---|
+| `teacher_vit_b16.pt` | ViT-B/16 at 224 px, fine-tuned on RESISC45 | 85,833,261 | 97.13 | 96.71 |
+
+This file is 343 MB and is stored with Git LFS. Run `git lfs install` once before `git clone`, or run
+`git lfs pull` inside an existing clone. Without Git LFS the file is a small text pointer.
+Pass it to `train.py` as `--teacher results/checkpoints/teacher_vit_b16.pt`.
+
+## Loops over input resolution (one weight set, several input sizes)
+
+| File | Model | Parameters | Test top-1 (%), 224 px only | Test top-1 (%), with early exit |
+|---|---|---|---|---|
+| `h8_R1_mr_s0.pt` | FastViT-T8 trained at 160, 192 and 224 px (main model) | 3,261,645 | 95.95 | 95.86 (160 then 224 px, threshold 0.71) |
+| `m3_r3_skd.pt` | ViT-Ti/16 trained at 160, 176, 192 and 224 px | 5,533,101 | 95.62 | 95.51 (192 then 224 px, threshold 0.39) |
+
+## Loops over depth (ViT-Ti/16 width, 224 px)
 
 | File | Model | Parameters | Epochs trained | Epoch saved | Validation top-1 (%) | Test top-1 (%) |
 |---|---|---|---|---|---|---|
@@ -10,13 +28,19 @@ epoch with the best validation accuracy of its run.
 | `h7_W3_e4a10_e40.pt` | Recurrent loop: 4 shared MLPs, 10 attention blocks, 12 steps | 3,755,565 | 40 | 40 | 95.86 | 95.14 |
 | `h7_B2_3323_e40.pt` | Block loop 3-3-3: 3 first blocks, 3 middle blocks run twice, 3 last blocks | 4,201,965 | 40 | 34 | 96.17 | 95.06 |
 
-Plain ViT-Ti/16 at 224 px reaches 95.67% test top-1 (mean of three seeds), so none of the three is better
-than the model without a loop. The file name is the run name. The numbers are in
-`results/summary/results_main.csv`, and the training command of each run is in `docs/RUNS.md`.
+Plain ViT-Ti/16 at 224 px reaches 95.67% test top-1 (mean of three seeds). No loop over depth is better than
+that model.
 
-Each file is a `torch.save` dictionary with the keys `model` (state dict), `mode`, `args` (the training
+The file name is the run name. The numbers of all seeds are in `results/summary/results_main.csv` and
+`results/summary/mr_chains.csv`, and the training command of each run is in `docs/RUNS.md`.
+
+## File format
+
+Each student file is a `torch.save` dictionary with the keys `model` (state dict), `mode`, `args` (the training
 options), `epoch`, `step` and `val`. The paths inside `args` are the ones of the training machine and are not
-needed for evaluation or export.
+needed for evaluation or export. The teacher file has the keys `model`, `model_name`, `epoch`, `steps`,
+`preprocess`, `class_to_idx`, `args`, `lists`, `val` and `best`. Its weights are the ones used for all
+training runs. The absolute paths in its `args` and `lists` fields were replaced by relative ones.
 
 ## Use
 
@@ -25,17 +49,18 @@ From `src/`:
 ```
 python evaluate.py --ckpt ../results/checkpoints/h7_B2_3323_e40.pt --data-root $DATA --out $OUT/eval --tag h7_B2_3323_e40
 python export_onnx.py --ckpt ../results/checkpoints/h7_B2_3323_e40.pt --out-dir $OUT/onnx
+python export_onnx.py --ckpt ../results/checkpoints/h8_R1_mr_s0.pt --res 160 --out-dir $OUT/onnx
 ```
 
-The matching ONNX exports (full depth, 224 px) are in `results/onnx/`: `h6_moe_k12a12_*`, `h7_W3_e4a10_e40_*`
-and `h7_B2_3323_e40_*`.
-
-Training any model in this repository also needs the fine-tuned ViT-B/16 teacher checkpoint. It is not in this
-repository.
+ONNX exports are in `results/onnx/`: the three resolutions of `h8_R1_mr_s0` and one full-depth file for each
+loop over depth.
 
 ## SHA-256
 
 ```
+2c2e52a35f2ee57e39e8c822275e0640dbbc10d83f3acab1eb3bb2f484dd925a  teacher_vit_b16.pt
+bf0098d91f353647d6d5e0cb446b397af1c01946cf77b7d77c6baf42d272664a  h8_R1_mr_s0.pt
+f68b0a974fca3ece5f908e73d8c68c3e5ce3c7adf5e3a9dd0fdcc5fe4f2081f7  m3_r3_skd.pt
 11a84825862fb6b51f84c3dcc3560f00c9205bdec8f352b96b287e40a23ddd5f  h6_moe_k12a12.pt
 b2dbd2e9c55ad4beffe249d8e13cc91e562b16db6c6fba3bcce4331ac55d7f6c  h7_W3_e4a10_e40.pt
 284f46a06d77935e011c7435e1763be48be816ad1a7e7f30ceb4f5f462925819  h7_B2_3323_e40.pt

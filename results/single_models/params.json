@@ -1,0 +1,16 @@
+{
+ "ts_effv2_lr5e5": 5755810,
+ "ts_effv2_lr2e4": 5755810,
+ "ts_fastvit_lr5e5": 3291837,
+ "ts_fastvit_lr2e4": 3291837,
+ "ts_repvit_lr5e5": 4753978,
+ "ts_repvit_lr2e4": 4753978,
+ "mg_s_r16": 21682989,
+ "mg_s_r32": 21682989,
+ "mg_t_r7": 5533101,
+ "mg_t_r12": 5533101,
+ "ts_effv2_lr2e4_s1": 5755810,
+ "ts_effv2_lr2e4_s2": 5755810,
+ "mg_t_r7_s1": 5533101,
+ "mg_t_r7_s2": 5533101
+}

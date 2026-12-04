@@ -1,0 +1,10 @@
+# Package names read from the imports. Versions are the ones installed where the CPU tests passed
+# (Python 3.10.18). The ONNX JSON files record the server versions used for training and export.
+torch          # tested 2.5.1
+torchvision    # tested 0.20.1
+timm           # tested 1.0.29
+numpy          # tested 2.2.6
+Pillow         # tested 11.3.0
+onnx           # tested 1.23.2
+onnxruntime    # tested 1.23.2
+# On the Jetson board only (not installed with pip here): tensorrt, and the course helpers power_window.py and lab1_trt.py

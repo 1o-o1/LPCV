@@ -1,0 +1,6 @@
+target_val_top1,schedule,threshold,val_top1,val_mean_rel_macs,val_correct,val_n,val_exit_counts,test_top1,test_mean_rel_macs,test_correct,test_n,test_exit_counts,note
+95.5,loop2,0.0,95.6508,0.07137,6026,6300,6300,94.2857,0.07137,5940,6300,6300,
+95.81,loop2,,,,,,,,,,,,target not reached on val
+96.0,loop2,,,,,,,,,,,,target not reached on val
+96.5,loop2,,,,,,,,,,,,target not reached on val
+96.1587,loop2,,,,,,,,,,,,"val-match 96.1587: cheapest val threshold with val >= 96.1587, not reached"

@@ -1,0 +1,32 @@
+{
+ "h8_R1_mr_s0": {
+  "params_deploy": 3261645,
+  "epoch": 9,
+  "mode": "timm-mr",
+  "res": 224,
+  "mr_res": [
+   160,
+   192
+  ],
+  "lr": 0.0002,
+  "seed": 0
+ },
+ "h8_R2_r192_s0": {
+  "params_deploy": 3261645,
+  "epoch": 10,
+  "mode": "timm-single",
+  "res": 192,
+  "mr_res": null,
+  "lr": 0.0002,
+  "seed": 0
+ },
+ "h8_R3_r160_s0": {
+  "params_deploy": 3261645,
+  "epoch": 8,
+  "mode": "timm-single",
+  "res": 160,
+  "mr_res": null,
+  "lr": 0.0002,
+  "seed": 0
+ }
+}

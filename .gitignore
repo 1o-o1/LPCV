@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.pt
+*.npy
+runs/
+src/tests/_*/
+tests/_*/
+jetson/engines/
+jetson/results_chain/
+jetson/smoke_results_chain/
+jetson/logs/

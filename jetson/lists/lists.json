@@ -1,0 +1,15 @@
+{
+  "source": "data/resisc45/lists/test.txt",
+  "source_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "test.txt": {
+    "n": 6300,
+    "sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7"
+  },
+  "test_quick.txt": {
+    "n": 90,
+    "per_class": 2,
+    "sha256": "5c3fd14e75442c3bcdd83688da73b24cd58c7d299fe35d832cedc774d4281e73"
+  },
+  "n_classes": 45,
+  "root_checked": true
+}

@@ -1,0 +1,120 @@
+{
+ "tag": "h2_t176_s2",
+ "ckpt": "~/lpcv/resloop2/runs/h2_t176_s2/best.pt",
+ "mode": "single",
+ "arch": "vit_tiny_patch16_224",
+ "train_args": {
+  "mode": "single",
+  "arch": "vit_tiny_patch16_224",
+  "init": "~/lpcv/code/runs/dense_ft_ti16/best.pt",
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "~/lpcv/teacher/dense_ft_b16_best.pt",
+  "out": "~/lpcv/resloop2/runs/h2_t176_s2",
+  "data_root": "~/lpcv/data/resisc45",
+  "res": 176,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "epochs": 10,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 5e-05,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 2,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 10,
+ "macs": {
+  "single": 734063040
+ },
+ "ref_macs_vit_b_224": 17563094784,
+ "macs_formula": "MAC counts, same formula as spark_results/resloop/cascade.py (verified there).\n\nN = (r/16)^2 + 1 tokens (pass 2: N = kept + 1); per block 12*N*d^2 + 2*N^2*d; 12 blocks;\nplus patch embed (r/16)^2*768*d over the full grid, plus head d*45.\nPass 2 additionally counts the carry Linears: cls d^2, patch kept*d^2 (biases ignored, as elsewhere).\nPass-2 cost is cumulative: it always includes the pass-1 cost.\nLayerNorm, softmax, GELU, biases, pos-embed resampling and bilinear upsampling are ignored.",
+ "per_pass": {
+  "pass1": {
+   "val": {
+    "correct": 6031,
+    "n": 6300,
+    "top1": 95.73015873015873,
+    "rel_macs": 0.041795768287302776
+   },
+   "test": {
+    "correct": 5971,
+    "n": 6300,
+    "top1": 94.77777777777777,
+    "rel_macs": 0.041795768287302776
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "threshold": null,
+   "reached_on_val": true,
+   "val_correct": 6031,
+   "val_n": 6300,
+   "val_top1": 95.73015873015873,
+   "val_mean_rel_macs": 0.041795768287302776,
+   "test_correct": 5971,
+   "test_n": 6300,
+   "test_top1": 94.77777777777777,
+   "test_mean_rel_macs": 0.041795768287302776
+  },
+  {
+   "target_val_top1": 95.81,
+   "threshold": null,
+   "reached_on_val": false,
+   "val_correct": 6031,
+   "val_n": 6300,
+   "val_top1": 95.73015873015873,
+   "val_mean_rel_macs": 0.041795768287302776,
+   "test_correct": 5971,
+   "test_n": 6300,
+   "test_top1": 94.77777777777777,
+   "test_mean_rel_macs": 0.041795768287302776
+  },
+  {
+   "target_val_top1": 96.0,
+   "threshold": null,
+   "reached_on_val": false,
+   "val_correct": 6031,
+   "val_n": 6300,
+   "val_top1": 95.73015873015873,
+   "val_mean_rel_macs": 0.041795768287302776,
+   "test_correct": 5971,
+   "test_n": 6300,
+   "test_top1": 94.77777777777777,
+   "test_mean_rel_macs": 0.041795768287302776
+  },
+  {
+   "target_val_top1": 96.5,
+   "threshold": null,
+   "reached_on_val": false,
+   "val_correct": 6031,
+   "val_n": 6300,
+   "val_top1": 95.73015873015873,
+   "val_mean_rel_macs": 0.041795768287302776,
+   "test_correct": 5971,
+   "test_n": 6300,
+   "test_top1": 94.77777777777777,
+   "test_mean_rel_macs": 0.041795768287302776
+  }
+ ]
+}

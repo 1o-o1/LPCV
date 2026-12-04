@@ -1,0 +1,187 @@
+{
+ "steps_per_epoch": 295,
+ "total_steps": 2950,
+ "stopped_by_max_steps": false,
+ "history": [
+  {
+   "epoch": 1,
+   "step": 295,
+   "train_loss": 1.9396578736224417,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5928,
+     5991
+    ],
+    "top1": [
+     94.0952380952381,
+     95.0952380952381
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 225.46303033828735
+  },
+  {
+   "epoch": 2,
+   "step": 590,
+   "train_loss": 1.8899051581398916,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5949,
+     5988
+    ],
+    "top1": [
+     94.42857142857143,
+     95.04761904761905
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 448.0931565761566
+  },
+  {
+   "epoch": 3,
+   "step": 885,
+   "train_loss": 1.7921240612611933,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5964,
+     6024
+    ],
+    "top1": [
+     94.66666666666667,
+     95.61904761904762
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 670.6630611419678
+  },
+  {
+   "epoch": 4,
+   "step": 1180,
+   "train_loss": 1.7065234798496052,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5970,
+     6035
+    ],
+    "top1": [
+     94.76190476190476,
+     95.7936507936508
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 891.6906955242157
+  },
+  {
+   "epoch": 5,
+   "step": 1475,
+   "train_loss": 1.6578964148537587,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5985,
+     6048
+    ],
+    "top1": [
+     95.0,
+     96.0
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 1113.0881776809692
+  },
+  {
+   "epoch": 6,
+   "step": 1770,
+   "train_loss": 1.6236709627054506,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5986,
+     6045
+    ],
+    "top1": [
+     95.01587301587301,
+     95.95238095238095
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 1333.38072681427
+  },
+  {
+   "epoch": 7,
+   "step": 2065,
+   "train_loss": 1.5905190067776178,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6017,
+     6071
+    ],
+    "top1": [
+     95.5079365079365,
+     96.36507936507937
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 1555.3853080272675
+  },
+  {
+   "epoch": 8,
+   "step": 2360,
+   "train_loss": 1.5628601150997614,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6013,
+     6065
+    ],
+    "top1": [
+     95.44444444444444,
+     96.26984126984127
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 1777.962479352951
+  },
+  {
+   "epoch": 9,
+   "step": 2655,
+   "train_loss": 1.5524685904131097,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6018,
+     6070
+    ],
+    "top1": [
+     95.52380952380952,
+     96.34920634920636
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 1999.7855670452118
+  },
+  {
+   "epoch": 10,
+   "step": 2950,
+   "train_loss": 1.547848942724325,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6023,
+     6071
+    ],
+    "top1": [
+     95.60317460317461,
+     96.36507936507937
+    ]
+   },
+   "selection_metric": "val top1 of the 224 pass",
+   "seconds": 2213.6942930221558
+  }
+ ]
+}

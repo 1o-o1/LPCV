@@ -1,0 +1,374 @@
+{
+ "tag": "h8_R1_mr_s0_a",
+ "ckpt": "~/lpcv/resloop2/runs/h8_R1_mr_s0/best.pt",
+ "mode": "timm-mr",
+ "arch": "fastvit_t8",
+ "train_args": {
+  "mode": "timm-mr",
+  "arch": "fastvit_t8",
+  "init": null,
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "~/lpcv/teacher/dense_ft_b16_best.pt",
+  "out": "~/lpcv/resloop2/runs/h8_R1_mr_s0",
+  "data_root": "~/lpcv/data/resisc45",
+  "res": 224,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "mr_res": [
+   160,
+   192
+  ],
+  "mr_self_kd": true,
+  "mr_self_kd_weight": 1.0,
+  "merge_r": 8,
+  "merge_start": 0,
+  "timm_pretrained": false,
+  "moe_k": 12,
+  "attn_groups": 12,
+  "moe_init": "mean",
+  "moe_gate_init": 16.0,
+  "moe_hard": false,
+  "exit_steps": null,
+  "rec_experts": 4,
+  "rec_attn": 1,
+  "rec_step_norm": false,
+  "rec_step_lora": 0,
+  "rec_init": "select",
+  "select_n": 1000,
+  "select_seed": 0,
+  "exit_recs": [
+   2,
+   4,
+   6
+  ],
+  "exit_w_last": 1.0,
+  "feat_beta": null,
+  "feat_warm_epochs": 0,
+  "feat_teacher": null,
+  "bl_head": 2,
+  "bl_mid": 4,
+  "bl_loops": 2,
+  "bl_tail": 2,
+  "bl_tie_epochs": 2.0,
+  "bl_step_norm": true,
+  "bl_gate": true,
+  "bl_kv_reuse": false,
+  "bl_exit": false,
+  "epochs": 10,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 0.0002,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 0,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 9,
+ "ref_macs_vit_b_224": 17563094784,
+ "macs": {
+  "pass_alone": {
+   "r160": 267420288,
+   "r192": 385037568,
+   "r224": 524039808
+  },
+  "chains": {
+   "160/224": [
+    267420288,
+    791460096
+   ],
+   "192/224": [
+    385037568,
+    909077376
+   ],
+   "160/192/224": [
+    267420288,
+    652457856,
+    1176497664
+   ]
+  }
+ },
+ "macs_formula": "timm-mr: MACs per pass = torch FlopCounterMode on the reparameterised deploy copy at that resolution (1x3xRxR, eval, MACs = FLOPs / 2; matmul and convolution only, head included). Leaving after pass j of a chain pays the running sum of the per-pass MACs of passes 0..j.",
+ "bn_stats": "shared",
+ "storage": "one weight set for every resolution",
+ "per_pass": {
+  "r160": {
+   "val": {
+    "correct": 5988,
+    "n": 6300,
+    "top1": 95.04761904761905,
+    "rel_macs": 0.015226262301084897
+   },
+   "test": {
+    "correct": 5975,
+    "n": 6300,
+    "top1": 94.84126984126983,
+    "rel_macs": 0.015226262301084897
+   }
+  },
+  "r192": {
+   "val": {
+    "correct": 6058,
+    "n": 6300,
+    "top1": 96.15873015873017,
+    "rel_macs": 0.02192310482494063
+   },
+   "test": {
+    "correct": 6026,
+    "n": 6300,
+    "top1": 95.65079365079364,
+    "rel_macs": 0.02192310482494063
+   }
+  },
+  "r224": {
+   "val": {
+    "correct": 6074,
+    "n": 6300,
+    "top1": 96.41269841269842,
+    "rel_macs": 0.029837555080406496
+   },
+   "test": {
+    "correct": 6045,
+    "n": 6300,
+    "top1": 95.95238095238095,
+    "rel_macs": 0.029837555080406496
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "loop": "160/224",
+   "bn_stats": "shared",
+   "threshold": 0.43,
+   "val_top1": 95.5238,
+   "val_mean_rel_macs": 0.01587,
+   "val_correct": 6018,
+   "val_n": 6300,
+   "val_exit_counts": "6164/136",
+   "test_top1": 95.3492,
+   "test_mean_rel_macs": 0.01595,
+   "test_correct": 6007,
+   "test_n": 6300,
+   "test_exit_counts": "6148/152"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "160/224",
+   "bn_stats": "shared",
+   "threshold": 0.53,
+   "val_top1": 95.8254,
+   "val_mean_rel_macs": 0.01648,
+   "val_correct": 6037,
+   "val_n": 6300,
+   "val_exit_counts": "6036/264",
+   "test_top1": 95.6508,
+   "test_mean_rel_macs": 0.01661,
+   "test_correct": 6026,
+   "test_n": 6300,
+   "test_exit_counts": "6007/293"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "160/224",
+   "bn_stats": "shared",
+   "threshold": 0.6,
+   "val_top1": 96.0,
+   "val_mean_rel_macs": 0.01688,
+   "val_correct": 6048,
+   "val_n": 6300,
+   "val_exit_counts": "5951/349",
+   "test_top1": 95.6825,
+   "test_mean_rel_macs": 0.01704,
+   "test_correct": 6028,
+   "test_n": 6300,
+   "test_exit_counts": "5918/382"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "160/224",
+   "bn_stats": "shared",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.22222222222223,
+   "loop": "160/224",
+   "bn_stats": "shared",
+   "threshold": 0.77,
+   "val_top1": 96.2381,
+   "val_mean_rel_macs": 0.01848,
+   "val_correct": 6063,
+   "val_n": 6300,
+   "val_exit_counts": "5612/688",
+   "test_top1": 95.873,
+   "test_mean_rel_macs": 0.01861,
+   "test_correct": 6040,
+   "test_n": 6300,
+   "test_exit_counts": "5586/714",
+   "note": "val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223"
+  },
+  {
+   "target_val_top1": 95.5,
+   "loop": "192/224",
+   "bn_stats": "shared",
+   "threshold": 0.0,
+   "val_top1": 96.1587,
+   "val_mean_rel_macs": 0.02192,
+   "val_correct": 6058,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.6508,
+   "test_mean_rel_macs": 0.02192,
+   "test_correct": 6026,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "192/224",
+   "bn_stats": "shared",
+   "threshold": 0.0,
+   "val_top1": 96.1587,
+   "val_mean_rel_macs": 0.02192,
+   "val_correct": 6058,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.6508,
+   "test_mean_rel_macs": 0.02192,
+   "test_correct": 6026,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "192/224",
+   "bn_stats": "shared",
+   "threshold": 0.0,
+   "val_top1": 96.1587,
+   "val_mean_rel_macs": 0.02192,
+   "val_correct": 6058,
+   "val_n": 6300,
+   "val_exit_counts": "6300/0",
+   "test_top1": 95.6508,
+   "test_mean_rel_macs": 0.02192,
+   "test_correct": 6026,
+   "test_n": 6300,
+   "test_exit_counts": "6300/0"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "192/224",
+   "bn_stats": "shared",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.22222222222223,
+   "loop": "192/224",
+   "bn_stats": "shared",
+   "threshold": 0.34,
+   "val_top1": 96.254,
+   "val_mean_rel_macs": 0.02216,
+   "val_correct": 6064,
+   "val_n": 6300,
+   "val_exit_counts": "6251/49",
+   "test_top1": 95.746,
+   "test_mean_rel_macs": 0.02224,
+   "test_correct": 6032,
+   "test_n": 6300,
+   "test_exit_counts": "6233/67",
+   "note": "val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223"
+  },
+  {
+   "target_val_top1": 95.5,
+   "loop": "160/192/224",
+   "bn_stats": "shared",
+   "threshold": 0.44,
+   "val_top1": 95.5397,
+   "val_mean_rel_macs": 0.01601,
+   "val_correct": 6019,
+   "val_n": 6300,
+   "val_exit_counts": "6152/92/56",
+   "test_top1": 95.381,
+   "test_mean_rel_macs": 0.01616,
+   "test_correct": 6009,
+   "test_n": 6300,
+   "test_exit_counts": "6133/93/74"
+  },
+  {
+   "target_val_top1": 95.81,
+   "loop": "160/192/224",
+   "bn_stats": "shared",
+   "threshold": 0.58,
+   "val_top1": 95.8413,
+   "val_mean_rel_macs": 0.01713,
+   "val_correct": 6038,
+   "val_n": 6300,
+   "val_exit_counts": "5975/162/163",
+   "test_top1": 95.6667,
+   "test_mean_rel_macs": 0.01733,
+   "test_correct": 6027,
+   "test_n": 6300,
+   "test_exit_counts": "5937/186/177"
+  },
+  {
+   "target_val_top1": 96.0,
+   "loop": "160/192/224",
+   "bn_stats": "shared",
+   "threshold": 0.62,
+   "val_top1": 96.0,
+   "val_mean_rel_macs": 0.01753,
+   "val_correct": 6048,
+   "val_n": 6300,
+   "val_exit_counts": "5915/181/204",
+   "test_top1": 95.7302,
+   "test_mean_rel_macs": 0.01772,
+   "test_correct": 6031,
+   "test_n": 6300,
+   "test_exit_counts": "5891/182/227"
+  },
+  {
+   "target_val_top1": 96.5,
+   "loop": "160/192/224",
+   "bn_stats": "shared",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.22222222222223,
+   "loop": "160/192/224",
+   "bn_stats": "shared",
+   "threshold": 0.79,
+   "val_top1": 96.2381,
+   "val_mean_rel_macs": 0.02014,
+   "val_correct": 6063,
+   "val_n": 6300,
+   "val_exit_counts": "5556/254/490",
+   "test_top1": 95.9206,
+   "test_mean_rel_macs": 0.02051,
+   "test_correct": 6043,
+   "test_n": 6300,
+   "test_exit_counts": "5519/240/541",
+   "note": "val-match 96.22222222222223: cheapest val threshold with val >= 96.22222222222223"
+  }
+ ],
+ "val_match": 96.22222222222223
+}

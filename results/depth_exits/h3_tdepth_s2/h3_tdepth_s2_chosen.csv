@@ -1,0 +1,13 @@
+target_val_top1,schedule,threshold,val_top1,val_mean_rel_macs,val_correct,val_n,val_exit_counts,test_top1,test_mean_rel_macs,test_correct,test_n,test_exit_counts,note
+95.5,8/12,0.53,95.5397,0.05038,6019,6300,5689/611,94.9683,0.05079,5983,6300,5578/722,
+95.81,8/12,,,,,,,,,,,,target not reached on val
+96.0,8/12,,,,,,,,,,,,target not reached on val
+96.5,8/12,,,,,,,,,,,,target not reached on val
+95.5,6/12,0.61,95.5238,0.04485,6018,6300,4793/1507,94.9048,0.04504,5979,6300,4758/1542,
+95.81,6/12,,,,,,,,,,,,target not reached on val
+96.0,6/12,,,,,,,,,,,,target not reached on val
+96.5,6/12,,,,,,,,,,,,target not reached on val
+95.5,6/8/10/12,0.65,95.5238,0.04211,6018,6300,4600/831/403/466,95.0,0.04256,5985,6300,4533/787/447/533,
+95.81,6/8/10/12,,,,,,,,,,,,target not reached on val
+96.0,6/8/10/12,,,,,,,,,,,,target not reached on val
+96.5,6/8/10/12,,,,,,,,,,,,target not reached on val

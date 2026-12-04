@@ -1,0 +1,176 @@
+{
+ "tag": "h7_B2_3323",
+ "ckpt": "~/lpcv/resloop2/runs/h7_B2_3323/best.pt",
+ "mode": "blockloop",
+ "arch": "vit_tiny_patch16_224",
+ "train_args": {
+  "mode": "blockloop",
+  "arch": "vit_tiny_patch16_224",
+  "init": "~/lpcv/resloop2/init/t224_vit.pt",
+  "teacher_arch": "vit_base_patch16_224",
+  "teacher": "~/lpcv/teacher/dense_ft_b16_best.pt",
+  "out": "~/lpcv/resloop2/runs/h7_B2_3323",
+  "data_root": "~/lpcv/data/resisc45",
+  "res": 224,
+  "r1": 112,
+  "r2": 224,
+  "keep": 0.5,
+  "select": "attn",
+  "carry": "cls+patch",
+  "depth_train_exits": [
+   6,
+   8,
+   10
+  ],
+  "narrow_init": "slice",
+  "tiny_init": null,
+  "mr_res": [
+   160,
+   176,
+   192
+  ],
+  "mr_self_kd": false,
+  "mr_self_kd_weight": 1.0,
+  "merge_r": 8,
+  "merge_start": 0,
+  "timm_pretrained": false,
+  "moe_k": 12,
+  "attn_groups": 12,
+  "moe_init": "mean",
+  "moe_gate_init": 16.0,
+  "moe_hard": false,
+  "exit_steps": null,
+  "rec_experts": 4,
+  "rec_attn": 1,
+  "rec_step_norm": false,
+  "rec_step_lora": 0,
+  "rec_init": "select",
+  "select_n": 1000,
+  "select_seed": 0,
+  "exit_recs": [
+   2,
+   4,
+   6
+  ],
+  "exit_w_last": 1.0,
+  "feat_beta": null,
+  "feat_warm_epochs": 0,
+  "feat_teacher": null,
+  "bl_head": 3,
+  "bl_mid": 3,
+  "bl_loops": 2,
+  "bl_tail": 3,
+  "bl_tie_epochs": 8.0,
+  "bl_step_norm": true,
+  "bl_gate": true,
+  "bl_kv_reuse": false,
+  "bl_exit": false,
+  "epochs": 20,
+  "batch": 64,
+  "eval_batch": 128,
+  "lr": 5e-05,
+  "min_lr": 1e-06,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.1,
+  "kd_weight": 1.0,
+  "kd_temp": 2.0,
+  "seed": 0,
+  "amp": true,
+  "device": "cuda",
+  "workers": 6,
+  "synthetic": 0,
+  "max_steps": null
+ },
+ "ckpt_epoch": 19,
+ "macs": {
+  "exit_alone": {
+   "loop2": 1253499840
+  },
+  "schedules": {
+   "loop2": [
+    1253499840
+   ]
+  },
+  "params_unique": 4201965,
+  "config_h_m_l_t": [
+   3,
+   3,
+   2,
+   3
+  ],
+  "kv_reuse": false,
+  "loop_exit": false,
+  "step_norm": true,
+  "gate": true
+ },
+ "ref_macs_vit_b_224": 17563094784,
+ "macs_formula": "MAC counts, same formula as spark_results/resloop/cascade.py (verified there).\n\nN = (r/16)^2 + 1 tokens (pass 2: N = kept + 1); per block 12*N*d^2 + 2*N^2*d; 12 blocks;\nplus patch embed (r/16)^2*768*d over the full grid, plus head d*45.\nPass 2 additionally counts the carry Linears: cls d^2, patch kept*d^2 (biases ignored, as elsewhere).\nPass-2 cost is cumulative: it always includes the pass-1 cost.\nLayerNorm, softmax, GELU, biases, pos-embed resampling and bilinear upsampling are ignored.\nRecLoop (recloop mode): every recursion is one full block (12*n*d^2 + 2*n^2*d); exit heads Linear(2d, 45) = 2*d*45 MACs (token mean and LayerNorm not counted); LoRA folded, no extra MACs. Leaving at the j-th exit of a schedule pays patch embed + blocks up to it + (j+1) exit heads; the final output pays 12 blocks + all exit heads + d*45. BlockLoop (blockloop mode): head, middle passes and tail are full blocks; kv reuse removes 2*n*d^2 per middle attention in passes 2..L; with the loop-count exit every check runs the tail blocks and the head again (cumulative).",
+ "per_pass": {
+  "loop2": {
+   "val": {
+    "correct": 6039,
+    "n": 6300,
+    "top1": 95.85714285714286,
+    "rel_macs": 0.07137123926142788
+   },
+   "test": {
+    "correct": 5965,
+    "n": 6300,
+    "top1": 94.68253968253968,
+    "rel_macs": 0.07137123926142788
+   }
+  }
+ },
+ "chosen": [
+  {
+   "target_val_top1": 95.5,
+   "schedule": "loop2",
+   "threshold": 0.0,
+   "val_top1": 95.8571,
+   "val_mean_rel_macs": 0.07137,
+   "val_correct": 6039,
+   "val_n": 6300,
+   "val_exit_counts": "6300",
+   "test_top1": 94.6825,
+   "test_mean_rel_macs": 0.07137,
+   "test_correct": 5965,
+   "test_n": 6300,
+   "test_exit_counts": "6300"
+  },
+  {
+   "target_val_top1": 95.81,
+   "schedule": "loop2",
+   "threshold": 0.0,
+   "val_top1": 95.8571,
+   "val_mean_rel_macs": 0.07137,
+   "val_correct": 6039,
+   "val_n": 6300,
+   "val_exit_counts": "6300",
+   "test_top1": 94.6825,
+   "test_mean_rel_macs": 0.07137,
+   "test_correct": 5965,
+   "test_n": 6300,
+   "test_exit_counts": "6300"
+  },
+  {
+   "target_val_top1": 96.0,
+   "schedule": "loop2",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.5,
+   "schedule": "loop2",
+   "threshold": null,
+   "note": "target not reached on val"
+  },
+  {
+   "target_val_top1": 96.1587,
+   "schedule": "loop2",
+   "threshold": null,
+   "note": "val-match 96.1587: cheapest val threshold with val >= 96.1587, not reached"
+  }
+ ],
+ "val_match": 96.1587
+}

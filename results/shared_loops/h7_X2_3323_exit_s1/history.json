@@ -1,0 +1,557 @@
+{
+ "steps_per_epoch": 295,
+ "total_steps": 5900,
+ "stopped_by_max_steps": false,
+ "history": [
+  {
+   "epoch": 1,
+   "step": 295,
+   "train_loss": 2.644251623396146,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5710,
+     6047
+    ],
+    "top1": [
+     90.63492063492063,
+     95.98412698412699
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 240.813649892807,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 0.125,
+   "tied": false
+  },
+  {
+   "epoch": 2,
+   "step": 590,
+   "train_loss": 1.5327596830109418,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5878,
+     6016
+    ],
+    "top1": [
+     93.3015873015873,
+     95.4920634920635
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 481.458621263504,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 0.25,
+   "tied": false
+  },
+  {
+   "epoch": 3,
+   "step": 885,
+   "train_loss": 1.7832800642918731,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5942,
+     6011
+    ],
+    "top1": [
+     94.31746031746032,
+     95.41269841269842
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 723.0175821781158,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 0.375,
+   "tied": false
+  },
+  {
+   "epoch": 4,
+   "step": 1180,
+   "train_loss": 2.1849589081133827,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5925,
+     5976
+    ],
+    "top1": [
+     94.04761904761905,
+     94.85714285714286
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 963.6875593662262,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 0.5,
+   "tied": false
+  },
+  {
+   "epoch": 5,
+   "step": 1475,
+   "train_loss": 2.6226146811145847,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5965,
+     5987
+    ],
+    "top1": [
+     94.68253968253968,
+     95.03174603174604
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 1199.571515083313,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 0.625,
+   "tied": false
+  },
+  {
+   "epoch": 6,
+   "step": 1770,
+   "train_loss": 3.0036368062940695,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5977,
+     5977
+    ],
+    "top1": [
+     94.87301587301587,
+     94.87301587301587
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 1435.560439825058,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 0.75,
+   "tied": false
+  },
+  {
+   "epoch": 7,
+   "step": 2065,
+   "train_loss": 3.284296817294622,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5980,
+     5966
+    ],
+    "top1": [
+     94.92063492063492,
+     94.6984126984127
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 1660.3398699760437,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 0.875,
+   "tied": false
+  },
+  {
+   "epoch": 8,
+   "step": 2360,
+   "train_loss": 3.468967489468849,
+   "val": {
+    "n": 6300,
+    "correct": [
+     5991,
+     5943
+    ],
+    "top1": [
+     95.0952380952381,
+     94.33333333333333
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 1881.8694014549255,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 9,
+   "step": 2655,
+   "train_loss": 3.3840716806508726,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6005,
+     5982
+    ],
+    "top1": [
+     95.31746031746032,
+     94.95238095238095
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 2107.3970170021057,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 10,
+   "step": 2950,
+   "train_loss": 3.2027917861938477,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6013,
+     6004
+    ],
+    "top1": [
+     95.44444444444444,
+     95.3015873015873
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 2327.322976589203,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 11,
+   "step": 3245,
+   "train_loss": 3.1016290866722493,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6011,
+     5997
+    ],
+    "top1": [
+     95.41269841269842,
+     95.19047619047619
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 2548.565083503723,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 12,
+   "step": 3540,
+   "train_loss": 3.0373282085030766,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6010,
+     6017
+    ],
+    "top1": [
+     95.39682539682539,
+     95.5079365079365
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 2765.736444234848,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 13,
+   "step": 3835,
+   "train_loss": 2.9758065045890163,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6027,
+     6008
+    ],
+    "top1": [
+     95.66666666666667,
+     95.36507936507937
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 2983.855932235718,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 14,
+   "step": 4130,
+   "train_loss": 2.9365026183047536,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6022,
+     6016
+    ],
+    "top1": [
+     95.58730158730158,
+     95.4920634920635
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 3201.5536229610443,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 15,
+   "step": 4425,
+   "train_loss": 2.9028347290168375,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6030,
+     6043
+    ],
+    "top1": [
+     95.71428571428571,
+     95.92063492063492
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 3420.6081414222717,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 16,
+   "step": 4720,
+   "train_loss": 2.883813603449676,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6024,
+     6032
+    ],
+    "top1": [
+     95.61904761904762,
+     95.74603174603175
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 3638.522641181946,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 17,
+   "step": 5015,
+   "train_loss": 2.8671006881584558,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6027,
+     6038
+    ],
+    "top1": [
+     95.66666666666667,
+     95.84126984126983
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 3857.843956232071,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 18,
+   "step": 5310,
+   "train_loss": 2.8597603555453026,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6025,
+     6029
+    ],
+    "top1": [
+     95.63492063492063,
+     95.6984126984127
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 4075.3852360248566,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 19,
+   "step": 5605,
+   "train_loss": 2.849468132600946,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6026,
+     6035
+    ],
+    "top1": [
+     95.65079365079364,
+     95.7936507936508
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 4295.209465265274,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  },
+  {
+   "epoch": 20,
+   "step": 5900,
+   "train_loss": 2.8481527385065113,
+   "val": {
+    "n": 6300,
+    "correct": [
+     6025,
+     6035
+    ],
+    "top1": [
+     95.63492063492063,
+     95.7936507936508
+    ]
+   },
+   "selection_metric": "val top1 of the final output (tied model only)",
+   "seconds": 4513.097823381424,
+   "outputs": [
+    "loop1",
+    "loop2"
+   ],
+   "feature_warm_epoch": false,
+   "alpha": 1.0,
+   "tied": true
+  }
+ ],
+ "initial_val": {
+  "val": {
+   "n": 6300,
+   "correct": [
+    687,
+    6068
+   ],
+   "top1": [
+    10.904761904761905,
+    96.31746031746032
+   ]
+  },
+  "outputs": [
+   "loop1",
+   "loop2"
+  ],
+  "init": {
+   "method": "copy",
+   "head_blocks": [
+    1,
+    2,
+    3
+   ],
+   "middle_pass1_blocks": [
+    4,
+    5,
+    6
+   ],
+   "tail_blocks": [
+    10,
+    11,
+    12
+   ],
+   "own_blocks": [
+    7,
+    8,
+    9
+   ]
+  },
+  "params_unique": 5534253,
+  "alpha": 0.0,
+  "anneal_steps": 2360
+ },
+ "beta_info": {
+  "beta": 0.0525047706333153,
+  "logit_term_step0": 6.600289344787598,
+  "feature_term_step0": 125.7083740234375,
+  "source": "auto",
+  "note": "logit term / feature term on the first training batch; measured at alpha = 1 (hard-tied weights)"
+ }
+}

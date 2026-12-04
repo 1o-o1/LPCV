@@ -1,0 +1,5 @@
+target_val_top1,threshold,val_correct,val_n,val_top1,val_exit1,val_exit2,val_exit1_frac,val_mean_rel_macs,test_correct,test_n,test_top1,test_exit1,test_exit2,test_exit1_frac,test_mean_rel_macs,note
+95.5,0.0,6031,6300,95.7302,6300,0,1.0,0.0418,5971,6300,94.7778,6300,0,1.0,0.0418,
+95.81,0.32,6038,6300,95.8413,6252,48,0.99238,0.04234,5987,6300,95.0317,6246,54,0.99143,0.04241,
+96.0,0.57,6049,6300,96.0159,6027,273,0.95667,0.04489,6025,6300,95.6349,6001,299,0.95254,0.04518,
+96.5,,,,,,,,,,,,,,,,target not reached on val

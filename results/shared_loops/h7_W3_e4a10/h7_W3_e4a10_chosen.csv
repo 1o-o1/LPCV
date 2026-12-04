@@ -1,0 +1,6 @@
+target_val_top1,schedule,threshold,note
+95.5,final,,target not reached on val
+95.81,final,,target not reached on val
+96.0,final,,target not reached on val
+96.5,final,,target not reached on val
+96.1587,final,,"val-match 96.1587: cheapest val threshold with val >= 96.1587, not reached"

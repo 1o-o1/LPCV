@@ -1,0 +1,11 @@
+ONNX check for ts_fastvit_lr2e4_timm-single_r224.onnx (script jetson/server/export_tonight.sh, server CPU, 2026-12-03)
+export_onnx.py check on 64 N(0,1) inputs: max |ONNX - PyTorch| = 1.045e-03, argmax equal 64/64, atol 1e-3, passed=false.
+Real-image check, method of hill5/ts_effv2_lr2e4/onnx_check_diagnosis.txt (every 100th VAL image, recipe preprocessing, 63 images):
+VALCHECK ts_fastvit_lr2e4_timm-single_r224 res 224: n 63 max|ort-torch| 4.351e-05 argmax_equal 63/63 correct torch 61/63 onnx 61/63
+Same check for the teacher export:
+VALCHECK teacher_b16_dense_r224 res 224: n 63 max|ort-torch| 1.937e-05 argmax_equal 63/63 correct torch 63/63 onnx 63/63
+On real VAL images ONNX Runtime matches PyTorch within 4.4e-05 for fastvit_t8.
+sha256 ts_fastvit_lr2e4_timm-single_r224.onnx b78d7bb6b5a10fc4c616bc71c601ed434646231a0f4397453c7e251b7b520c21
+sha256 teacher_b16_dense_r224.onnx            73244d601215876e4acb1f928b0b4f08a49ac249e47c9e802c36365630e289db
+The older code/runs/export_check/dense.onnx (and export_review/dense.onnx) was not reused: its
+export_check.json records no checkpoint, so a match with teacher/dense_ft_b16_best.pt could not be shown.

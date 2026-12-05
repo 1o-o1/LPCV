@@ -1,4 +1,5 @@
 """Two-resolution exit loop over two engines of one model, with preprocessing read from the export JSON.
+The same loop also runs a depth cascade: two engines at the same resolution, the first one with fewer blocks.
 
 This module does not import TensorRT when it is loaded. TrtEngine is imported only when a loader needs it,
 so every other function runs on a CPU.
@@ -99,9 +100,15 @@ class ResLoop:
         paths = paths or [f"engine{k + 1}" for k in range(len(engines))]
         for e, m, p in zip(engines, metas, paths):
             check_engine_meta(e, m, p)
-        if len(engines) == 2 and int(metas[0]["resolution"]) >= int(metas[1]["resolution"]):
-            raise ValueError(f"low resolution {metas[0]['resolution']} must be below the second engine's "
-                             f"{metas[1]['resolution']}")
+        if len(engines) == 2:
+            r0, r1 = int(metas[0]["resolution"]), int(metas[1]["resolution"])
+            d0, d1 = metas[0].get("depth"), metas[1].get("depth")
+            # A resolution cascade needs r0 < r1. A depth cascade runs both engines at the same resolution,
+            # and the first engine has fewer blocks than the second.
+            depth_cascade = r0 == r1 and d0 is not None and d1 is not None and int(d0) < int(d1)
+            if r0 > r1 or (r0 == r1 and not depth_cascade):
+                raise ValueError(f"low resolution {r0} must be below the second engine's {r1}, or the same "
+                                 f"resolution with a shallower first engine (depths {d0}, {d1})")
         self.engines, self.metas, self.logits = list(engines), list(metas), logits
         self.image_input = engines[0].inputs[0]
 

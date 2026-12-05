@@ -1,0 +1,68 @@
+{
+  "model": "vit_base_patch16_224.augreg_in21k_ft_in1k",
+  "pretrained": true,
+  "device": "cuda",
+  "amp": true,
+  "steps": 5910,
+  "steps_per_epoch": 591,
+  "batch_size": 32,
+  "mean_seconds_per_step_all": 1.0141628918355385,
+  "mean_seconds_per_step_after_first_5": 1.0137673595279082,
+  "timing_scope": "wall time per training step incl. data wait; excludes eval/checkpoints",
+  "peak_gpu_allocated_bytes": 3469769728,
+  "peak_gpu_reserved_bytes": 3923771392,
+  "best": {
+    "val_top1": 97.34920634920636,
+    "epoch": 10
+  },
+  "test_with_best_val_weights": {
+    "count": 6300,
+    "correct": 6087,
+    "top1": 96.61904761904762,
+    "ce": 0.21530217753516304,
+    "weights_epoch": 10,
+    "subset": false
+  },
+  "evaluated_images_total": 69300,
+  "preprocess": {
+    "preset": "augreg",
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "val_resize": 224,
+    "val_crop": 224,
+    "rrc_scale_min": 0.5,
+    "hflip": true,
+    "vflip": true
+  },
+  "lists": {
+    "train": {
+      "path": "~/lpcv/data/resisc45/lists/train.txt",
+      "sha256": "cdc9b212c4ea524bc635e299fb358d5f0fac1a7f9b98289cdca7ae38f7e6ee42",
+      "count": 18900,
+      "skipped": []
+    },
+    "val": {
+      "path": "~/lpcv/data/resisc45/lists/val.txt",
+      "sha256": "3238bfc1331ece36d913ed9449b0192a1cd373cd9abe6aeee9a166a64a60e1e7",
+      "count": 6300,
+      "skipped": []
+    },
+    "test": {
+      "path": "~/lpcv/data/resisc45/lists/test.txt",
+      "sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+      "count": 6300,
+      "skipped": []
+    }
+  },
+  "kept_epoch_checkpoints": [
+    "epoch_010.pt"
+  ]
+}

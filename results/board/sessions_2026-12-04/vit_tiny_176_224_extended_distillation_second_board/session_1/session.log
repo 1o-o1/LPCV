@@ -1,0 +1,524 @@
+vit_tiny_176_224 session 20261204_191403  quick=0  out=results_vit_tiny_176_224_s1  list=lists/test.txt  data=data/resisc45  gap=60s  log=logs/session_20261204_191403_vit_tiny_176_224.log
+LPCV_POWER_MODE=15W  LAB1_HELPER_DIR=/course-data/lab1 (default)
+SEEDS=0 1 2  active: 0 1 2  skipped: none
+Lower bound (windows and gaps only): 9 fixed + 3 stream runs x 94 s = 18 min
+  + 9 evals over 6300 images (about 1-2 min each + 60 s gap), not in the bound
+
+##### step 1: FP16 engines
+
+=== [step 1] build_vit_base_teacher_dense_r224  19:14:03
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_base_teacher_dense_r224
+  load before: 1.32 0.86 0.70
+TensorRT 10.11.0.33
+building onnx/vit_base_teacher_dense_r224.onnx -> engines/vit_base_teacher_dense_r224.engine
+  INPUT  input: [1, 3, 224, 224] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  168.177 MiB sha256 f05f7d253126dc1ee739b9dc93fde45c503adba3e99618eaac797cb7f9294e7a  layers 87 (reformat 1) FP16 85 FP32 1 unknown 0
+  load after: 1.95 1.19 0.84
+=== OK build_vit_base_teacher_dense_r224 (130 s)
+
+=== [step 1] build_vit_tiny_r224_seed0_single_r224  19:16:13
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_tiny_r224_seed0_single_r224
+  load before: 1.95 1.19 0.84
+TensorRT 10.11.0.33
+building onnx/vit_tiny_r224_seed0_single_r224.onnx -> engines/vit_tiny_r224_seed0_single_r224.engine
+  INPUT  input: [1, 3, 224, 224] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  12.776 MiB sha256 699dae03bf6057f4fbe926dc35755ee035af7b15c4acf119888aed62cf7b7c46  layers 89 (reformat 1) FP16 86 FP32 2 unknown 0
+  load after: 1.82 1.26 0.89
+=== OK build_vit_tiny_r224_seed0_single_r224 (69 s)
+
+=== [step 1] build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r176  19:17:22
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_tiny_176_224_extended_distillation_seed0_mrloop_r176
+  load before: 1.82 1.26 0.89
+TensorRT 10.11.0.33
+building onnx/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.onnx -> engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.engine
+  INPUT  input: [1, 3, 176, 176] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  12.600 MiB sha256 cc18515bd67575e29efaf2322dec7e1228edd48b75e8213d370eef3f1989d2a6  layers 89 (reformat 1) FP16 86 FP32 2 unknown 0
+  load after: 1.32 1.23 0.91
+=== OK build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r176 (65 s)
+
+=== [step 1] build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r224  19:18:27
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_tiny_176_224_extended_distillation_seed0_mrloop_r224
+  load before: 1.32 1.23 0.91
+TensorRT 10.11.0.33
+building onnx/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.onnx -> engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.engine
+  INPUT  input: [1, 3, 224, 224] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  12.761 MiB sha256 96333d258fdd6d2c5b2bb5afc3793b83049a69c8d718c10a0bacfdb095cf22ab  layers 89 (reformat 1) FP16 86 FP32 2 unknown 0
+  load after: 1.21 1.21 0.93
+=== OK build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r224 (66 s)
+
+=== [step 1] build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r176  19:19:33
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_tiny_176_224_extended_distillation_seed1_mrloop_r176
+  load before: 1.21 1.21 0.93
+TensorRT 10.11.0.33
+building onnx/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.onnx -> engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine
+  INPUT  input: [1, 3, 176, 176] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  12.632 MiB sha256 44f528ab9ef5caf6c2fa0badb2dab5dbbfbe3b95b29a1276909fe6bd83198861  layers 89 (reformat 1) FP16 86 FP32 2 unknown 0
+  load after: 1.23 1.20 0.95
+=== OK build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r176 (66 s)
+
+=== [step 1] build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r224  19:20:39
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_tiny_176_224_extended_distillation_seed1_mrloop_r224
+  load before: 1.23 1.20 0.95
+TensorRT 10.11.0.33
+building onnx/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.onnx -> engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine
+  INPUT  input: [1, 3, 224, 224] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  12.776 MiB sha256 e030312c5e6b90fbf9d30d559be267eace42346c2ab3e1821ceee4b7cea9a2cc  layers 89 (reformat 1) FP16 86 FP32 2 unknown 0
+  load after: 1.25 1.23 0.98
+=== OK build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r224 (66 s)
+
+=== [step 1] build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r176  19:21:45
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_tiny_176_224_extended_distillation_seed2_mrloop_r176
+  load before: 1.25 1.23 0.98
+TensorRT 10.11.0.33
+building onnx/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.onnx -> engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.engine
+  INPUT  input: [1, 3, 176, 176] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  12.602 MiB sha256 2362002a5c07b34f59c61ab50af7fc2afc93b2fe576501abf084e16075b1395d  layers 89 (reformat 1) FP16 86 FP32 2 unknown 0
+  load after: 1.16 1.20 0.99
+=== OK build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r176 (66 s)
+
+=== [step 1] build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r224  19:22:51
++ python3 build_engines.py --onnx-dir onnx --out-dir engines --only vit_tiny_176_224_extended_distillation_seed2_mrloop_r224
+  load before: 1.16 1.20 0.99
+TensorRT 10.11.0.33
+building onnx/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.onnx -> engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.engine
+  INPUT  input: [1, 3, 224, 224] FLOAT
+  OUTPUT logits: [1, 45] FLOAT
+  12.761 MiB sha256 4e8f7a618d0b38d47ba2465833c6f95ea084105c1e1b4b329c52996ed845858f  layers 89 (reformat 1) FP16 86 FP32 2 unknown 0
+  load after: 1.15 1.19 1.00
+=== OK build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r224 (66 s)
+
+##### step 2: fixed mode, single engines
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_base_teacher_fixed-d1_final  19:25:00
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_base_teacher --engines engines/vit_base_teacher_dense_r224.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.71 1.06 0.97
+run vit_base_teacher_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_base_teacher_dense_r224.engine sha256 f05f7d253126dc1ee739b9dc93fde45c503adba3e99618eaac797cb7f9294e7a
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:25:16] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_base_teacher_fixed-d1_final ===
+latency ms: mean 9.5140  P50 9.5100  P99 9.7072  (n=1000)
+energy per inference: 67.418804 mJ  (net 7078.11 mW, T 20.002 s, N 2100)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_base_teacher_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.72 1.00 0.96
+=== OK vit_base_teacher_fixed-d1_final (49 s)
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_tiny_r224_fixed-d1_final  19:26:53
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_r224 --engines engines/vit_tiny_r224_seed0_single_r224.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.70 0.93 0.93
+run vit_tiny_r224_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_r224_seed0_single_r224.engine sha256 699dae03bf6057f4fbe926dc35755ee035af7b15c4acf119888aed62cf7b7c46
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:27:08] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_tiny_r224_fixed-d1_final ===
+latency ms: mean 2.5161  P50 2.5140  P99 2.7369  (n=1000)
+energy per inference: 8.207435 mJ  (net 3248.26 mW, T 20.001 s, N 7916)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_r224_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.56 0.86 0.91
+=== OK vit_tiny_r224_fixed-d1_final (41 s)
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final  19:28:37
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_176_224_extended_distillation_r176_seed0 --engines engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.72 0.85 0.90
+run vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.engine sha256 cc18515bd67575e29efaf2322dec7e1228edd48b75e8213d370eef3f1989d2a6
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:28:53] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final ===
+latency ms: mean 1.9764  P50 1.9714  P99 2.1094  (n=1000)
+energy per inference: 5.502930 mJ  (net 2748.25 mW, T 20.001 s, N 9989)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.85 0.87 0.91
+=== OK vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final (41 s)
+  gap: sleeping 53 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final  19:30:22
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_176_224_extended_distillation_r224_seed0 --engines engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.85 0.86 0.90
+run vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.engine sha256 96333d258fdd6d2c5b2bb5afc3793b83049a69c8d718c10a0bacfdb095cf22ab
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:30:38] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final ===
+latency ms: mean 2.5182  P50 2.5072  P99 2.7758  (n=1000)
+energy per inference: 8.256694 mJ  (net 3271.45 mW, T 20.002 s, N 7925)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.80 0.84 0.90
+=== OK vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final (42 s)
+  gap: sleeping 53 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final  19:32:08
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_176_224_extended_distillation_r176_seed1 --engines engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.64 0.81 0.89
+run vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine sha256 44f528ab9ef5caf6c2fa0badb2dab5dbbfbe3b95b29a1276909fe6bd83198861
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:32:23] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final ===
+latency ms: mean 1.9794  P50 1.9808  P99 2.2067  (n=1000)
+energy per inference: 5.657475 mJ  (net 2819.08 mW, T 20.000 s, N 9966)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.76 0.82 0.89
+=== OK vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final (41 s)
+  gap: sleeping 53 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final  19:33:53
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_176_224_extended_distillation_r224_seed1 --engines engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.49 0.73 0.85
+run vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine sha256 e030312c5e6b90fbf9d30d559be267eace42346c2ab3e1821ceee4b7cea9a2cc
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:34:08] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final ===
+latency ms: mean 2.5366  P50 2.5337  P99 2.6512  (n=1000)
+energy per inference: 8.562015 mJ  (net 3360.22 mW, T 20.002 s, N 7850)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.57 0.72 0.84
+=== OK vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final (41 s)
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final  19:35:38
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_176_224_extended_distillation_r176_seed2 --engines engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.55 0.68 0.82
+run vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.engine sha256 2362002a5c07b34f59c61ab50af7fc2afc93b2fe576501abf084e16075b1395d
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:35:53] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final ===
+latency ms: mean 1.9773  P50 1.9767  P99 2.2098  (n=1000)
+energy per inference: 5.565268 mJ  (net 2772.09 mW, T 20.002 s, N 9963)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.61 0.68 0.81
+=== OK vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final (40 s)
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 2] vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final  19:37:22
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_176_224_extended_distillation_r224_seed2 --engines engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.engine --out-dir results_vit_tiny_176_224_s1
+  load before: 0.79 0.71 0.82
+run vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.engine sha256 4e8f7a618d0b38d47ba2465833c6f95ea084105c1e1b4b329c52996ed845858f
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:37:37] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final ===
+latency ms: mean 2.5182  P50 2.5163  P99 2.7144  (n=1000)
+energy per inference: 8.081362 mJ  (net 3193.17 mW, T 20.001 s, N 7903)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.78 0.71 0.81
+=== OK vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final (41 s)
+
+##### step 3: 176/224 chain
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 3] eval_vit_tiny_176_224_extended_distillation_r176_r224_seed0_t0.51  19:39:07
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r176_r224_seed0 --threshold 0.51 --engines engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.engine engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 0.68 0.69 0.80
+[12/04/2026-19:39:10] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/04/2026-19:39:12] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+  vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r176_r224_seed0 threshold 0.51: top-1 6058/6300 = 96.1587%  exit counts [6161, 139]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_r224_seed0_t0.51.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_r224_seed0_t0.51.json
+  load after: 1.53 0.95 0.88
+=== OK eval_vit_tiny_176_224_extended_distillation_r176_r224_seed0_t0.51 (93 s)
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 3] vit_tiny_176_224_extended_distillation_r176_r224_seed0_stream-t0.51_final  19:41:44
++ python3 nohost.py bench_resloop.py --name vit_tiny_176_224_extended_distillation_r176_r224_seed0 --threshold 0.51 --low engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.engine --high engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out-dir results_vit_tiny_176_224_s1
+  load before: 0.95 0.88 0.86
+  vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+  vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+run vit_tiny_176_224_extended_distillation_r176_r224_seed0_stream-t0.51_final: 2 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.engine sha256 cc18515bd67575e29efaf2322dec7e1228edd48b75e8213d370eef3f1989d2a6
+  engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.engine sha256 96333d258fdd6d2c5b2bb5afc3793b83049a69c8d718c10a0bacfdb095cf22ab
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:42:06] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/04/2026-19:42:07] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+single-engine fixed rows (final): E_low 5.50293 mJ, E_high 8.256694 mJ
+
+=== vit_tiny_176_224_extended_distillation_r176_r224_seed0_stream-t0.51_final ===
+latency ms: mean 2.0342  P50 1.9737  P99 4.3852  (n=1000)
+energy per inference: 5.517613 mJ  (net 2691.45 mW, T 20.000 s, N 9756)
+exit fractions (timed pass, each image once): [0.975, 0.025]
+exit fractions (sustained loop): [0.974682, 0.025318]
+latency by depth: {"1": {"n": 975, "mean": 1.974, "p50": 1.9733, "p99": 2.0492}, "2": {"n": 25, "mean": 4.3852, "p50": 4.3845, "p99": 4.4479}}
+top-1 on the timed pass: 965/1000
+fixed-depth E_k (mJ): [5.50293, 13.759623999999999]
+ENERGY measured stream 5.517613 mJ | expected sum_k p_k E_k 5.709347 mJ
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r176_r224_seed0_stream-t0.51_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.73 0.84 0.85
+=== OK vit_tiny_176_224_extended_distillation_r176_r224_seed0_stream-t0.51_final (48 s)
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 3] eval_vit_tiny_176_224_extended_distillation_r176_r224_seed1_t0.30  19:43:36
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r176_r224_seed1 --threshold 0.30 --engines engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 0.47 0.73 0.81
+[12/04/2026-19:43:39] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/04/2026-19:43:45] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+  vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r176_r224_seed1 threshold 0.3: top-1 6047/6300 = 95.9841%  exit counts [6279, 21]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_r224_seed1_t0.3.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_r224_seed1_t0.3.json
+  load after: 0.94 0.81 0.83
+=== OK eval_vit_tiny_176_224_extended_distillation_r176_r224_seed1_t0.30 (59 s)
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 3] vit_tiny_176_224_extended_distillation_r176_r224_seed1_stream-t0.3_final  19:45:39
++ python3 nohost.py bench_resloop.py --name vit_tiny_176_224_extended_distillation_r176_r224_seed1 --threshold 0.30 --low engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine --high engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out-dir results_vit_tiny_176_224_s1
+  load before: 1.16 0.89 0.85
+  vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+  vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+run vit_tiny_176_224_extended_distillation_r176_r224_seed1_stream-t0.3_final: 2 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine sha256 44f528ab9ef5caf6c2fa0badb2dab5dbbfbe3b95b29a1276909fe6bd83198861
+  engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine sha256 e030312c5e6b90fbf9d30d559be267eace42346c2ab3e1821ceee4b7cea9a2cc
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:46:01] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/04/2026-19:46:02] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+single-engine fixed rows (final): E_low 5.657475 mJ, E_high 8.562015 mJ
+
+=== vit_tiny_176_224_extended_distillation_r176_r224_seed1_stream-t0.3_final ===
+latency ms: mean 1.9938  P50 1.9911  P99 2.0856  (n=1000)
+energy per inference: 5.636119 mJ  (net 2800.59 mW, T 20.000 s, N 9938)
+exit fractions (timed pass, each image once): [0.997, 0.003]
+exit fractions (sustained loop): [0.996981, 0.003019]
+latency by depth: {"1": {"n": 997, "mean": 1.9865, "p50": 1.9909, "p99": 2.0789}, "2": {"n": 3, "mean": 4.4018, "p50": 4.3939, "p99": 4.419}}
+top-1 on the timed pass: 961/1000
+fixed-depth E_k (mJ): [5.657475, 14.21949]
+ENERGY measured stream 5.636119 mJ | expected sum_k p_k E_k 5.683161 mJ
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r176_r224_seed1_stream-t0.3_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 1.26 0.95 0.88
+=== OK vit_tiny_176_224_extended_distillation_r176_r224_seed1_stream-t0.3_final (48 s)
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 3] eval_vit_tiny_176_224_extended_distillation_r176_r224_seed2_t0.30  19:47:30
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r176_r224_seed2 --threshold 0.30 --engines engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.engine engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 0.67 0.84 0.84
+[12/04/2026-19:47:34] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/04/2026-19:47:36] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+  vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r176_r224_seed2 threshold 0.3: top-1 6043/6300 = 95.9206%  exit counts [6281, 19]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_r224_seed2_t0.3.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_r224_seed2_t0.3.json
+  load after: 1.03 0.91 0.87
+=== OK eval_vit_tiny_176_224_extended_distillation_r176_r224_seed2_t0.30 (56 s)
+  gap: sleeping 52 s
+  GR3D_FREQ 0%
+
+=== [step 3] vit_tiny_176_224_extended_distillation_r176_r224_seed2_stream-t0.3_final  19:49:30
++ python3 nohost.py bench_resloop.py --name vit_tiny_176_224_extended_distillation_r176_r224_seed2 --threshold 0.30 --low engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.engine --high engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out-dir results_vit_tiny_176_224_s1
+  load before: 0.82 0.86 0.85
+  vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+  vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+run vit_tiny_176_224_extended_distillation_r176_r224_seed2_stream-t0.3_final: 2 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.engine sha256 2362002a5c07b34f59c61ab50af7fc2afc93b2fe576501abf084e16075b1395d
+  engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.engine sha256 4e8f7a618d0b38d47ba2465833c6f95ea084105c1e1b4b329c52996ed845858f
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:49:53] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/04/2026-19:49:54] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+single-engine fixed rows (final): E_low 5.565268 mJ, E_high 8.081362 mJ
+
+=== vit_tiny_176_224_extended_distillation_r176_r224_seed2_stream-t0.3_final ===
+latency ms: mean 2.0121  P50 1.9948  P99 2.2617  (n=1000)
+energy per inference: 5.755566 mJ  (net 2852.66 mW, T 20.001 s, N 9913)
+exit fractions (timed pass, each image once): [0.996, 0.004]
+exit fractions (sustained loop): [0.996066, 0.003934]
+latency by depth: {"1": {"n": 996, "mean": 2.0025, "p50": 1.9947, "p99": 2.2079}, "2": {"n": 4, "mean": 4.4099, "p50": 4.3924, "p99": 4.4686}}
+top-1 on the timed pass: 964/1000
+fixed-depth E_k (mJ): [5.565268, 13.64663]
+ENERGY measured stream 5.755566 mJ | expected sum_k p_k E_k 5.597593 mJ
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_tiny_176_224_extended_distillation_r176_r224_seed2_stream-t0.3_final.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.73 0.83 0.84
+=== OK vit_tiny_176_224_extended_distillation_r176_r224_seed2_stream-t0.3_final (48 s)
+
+##### step 5: drift repeat
+  gap: sleeping 53 s
+  GR3D_FREQ 0%
+
+=== [step 5] vit_base_teacher_fixed-d1_drift  19:51:22
++ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_base_teacher --engines engines/vit_base_teacher_dense_r224.engine --out-dir results_vit_tiny_176_224_s1 --run-type drift
+  load before: 0.79 0.82 0.84
+run vit_base_teacher_fixed-d1_drift: 1 engines, power_window from /course-data/lab1/power_window.py, telemetry /course-power.log
+  engines/vit_base_teacher_dense_r224.engine sha256 f05f7d253126dc1ee739b9dc93fde45c503adba3e99618eaac797cb7f9294e7a
+GR3D_FREQ before idle window: 0%
+[12/04/2026-19:51:38] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+=== vit_base_teacher_fixed-d1_drift ===
+latency ms: mean 9.5202  P50 9.5174  P99 9.7376  (n=1000)
+energy per inference: 66.986226 mJ  (net 7028.08 mW, T 20.006 s, N 2099)
+wrote results_vit_tiny_176_224_s1/power.log
+wrote results_vit_tiny_176_224_s1/latency_raw/vit_base_teacher_fixed-d1_drift.csv
+wrote results_vit_tiny_176_224_s1/energy_windows.csv
+wrote results_vit_tiny_176_224_s1/efficiency_chain.csv
+  load after: 0.71 0.80 0.83
+=== OK vit_base_teacher_fixed-d1_drift (49 s)
+
+##### step 4: single-engine accuracy
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 4] eval_vit_tiny_176_224_extended_distillation_r224_seed0_t1  19:53:15
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r224_seed0 --threshold 1 --engines engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 0.72 0.79 0.82
+[12/04/2026-19:53:18] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed0_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r224_seed0 threshold 1: top-1 6078/6300 = 96.4762%  exit counts [6300]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r224_seed0_t1.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r224_seed0_t1.json
+  load after: 1.79 1.16 0.95
+=== OK eval_vit_tiny_176_224_extended_distillation_r224_seed0_t1 (96 s)
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 4] eval_vit_tiny_176_224_extended_distillation_r176_seed0_t1  19:55:55
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r176_seed0 --threshold 1 --engines engines/vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 0.83 0.98 0.90
+[12/04/2026-19:55:58] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed0_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r176_seed0 threshold 1: top-1 6041/6300 = 95.8889%  exit counts [6300]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_seed0_t1.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_seed0_t1.json
+  load after: 0.98 1.00 0.91
+=== OK eval_vit_tiny_176_224_extended_distillation_r176_seed0_t1 (58 s)
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 4] eval_vit_tiny_176_224_extended_distillation_r224_seed1_t1  19:57:57
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r224_seed1 --threshold 1 --engines engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 0.72 0.92 0.89
+[12/04/2026-19:58:00] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r224_seed1 threshold 1: top-1 6065/6300 = 96.2698%  exit counts [6300]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r224_seed1_t1.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r224_seed1_t1.json
+  load after: 1.17 1.03 0.93
+=== OK eval_vit_tiny_176_224_extended_distillation_r224_seed1_t1 (83 s)
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 4] eval_vit_tiny_176_224_extended_distillation_r176_seed1_t1  20:00:24
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r176_seed1 --threshold 1 --engines engines/vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 0.81 0.96 0.91
+[12/04/2026-20:00:27] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r176_seed1 threshold 1: top-1 6039/6300 = 95.8571%  exit counts [6300]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_seed1_t1.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_seed1_t1.json
+  load after: 1.38 1.12 0.98
+=== OK eval_vit_tiny_176_224_extended_distillation_r176_seed1_t1 (71 s)
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 4] eval_vit_tiny_176_224_extended_distillation_r224_seed2_t1  20:02:38
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r224_seed2 --threshold 1 --engines engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 1.12 1.09 0.98
+[12/04/2026-20:02:42] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed2_mrloop_r224.onnx: 224x224 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r224_seed2 threshold 1: top-1 6068/6300 = 96.3175%  exit counts [6300]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r224_seed2_t1.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r224_seed2_t1.json
+  load after: 2.11 1.39 1.10
+=== OK eval_vit_tiny_176_224_extended_distillation_r224_seed2_t1 (96 s)
+  gap: sleeping 60 s
+  GR3D_FREQ 0%
+
+=== [step 4] eval_vit_tiny_176_224_extended_distillation_r176_seed2_t1  20:05:18
++ python3 eval_resloop.py --name vit_tiny_176_224_extended_distillation_r176_seed2 --threshold 1 --engines engines/vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.engine --list lists/test.txt --root data/resisc45 --onnx-dir onnx --out results_vit_tiny_176_224_s1/eval
+  load before: 1.19 1.26 1.07
+[12/04/2026-20:05:21] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+  vit_tiny_176_224_extended_distillation_seed2_mrloop_r176.onnx: 176x176 mean [0.5, 0.5, 0.5] std [0.5, 0.5, 0.5]
+vit_tiny_176_224_extended_distillation_r176_seed2 threshold 1: top-1 6034/6300 = 95.7778%  exit counts [6300]
+wrote results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_seed2_t1.csv and results_vit_tiny_176_224_s1/eval/vit_tiny_176_224_extended_distillation_r176_seed2_t1.json
+  load after: 1.35 1.28 1.09
+=== OK eval_vit_tiny_176_224_extended_distillation_r176_seed2_t1 (56 s)
+
+##### vit_tiny_176_224 session 20261204_191403 finished 20:06:14. Status table (results_vit_tiny_176_224_s1/steps.tsv):
+time	step	run	rc	seconds	note
+19:16:13	1	build_vit_base_teacher_dense_r224	0	130	ok
+19:17:22	1	build_vit_tiny_r224_seed0_single_r224	0	69	ok
+19:18:27	1	build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r176	0	65	ok
+19:19:33	1	build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r224	0	66	ok
+19:20:39	1	build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r176	0	66	ok
+19:21:45	1	build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r224	0	66	ok
+19:22:51	1	build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r176	0	66	ok
+19:23:57	1	build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r224	0	66	ok
+19:25:49	2	vit_base_teacher_fixed-d1_final	0	49	ok
+19:27:34	2	vit_tiny_r224_fixed-d1_final	0	41	ok
+19:29:18	2	vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final	0	41	ok
+19:31:04	2	vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final	0	42	ok
+19:32:49	2	vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final	0	41	ok
+19:34:34	2	vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final	0	41	ok
+19:36:18	2	vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final	0	40	ok
+19:38:03	2	vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final	0	41	ok
+19:40:40	3	eval_vit_tiny_176_224_extended_distillation_r176_r224_seed0_t0.51	0	93	ok
+19:42:32	3	vit_tiny_176_224_extended_distillation_r176_r224_seed0_stream-t0.51_final	0	48	ok
+19:44:35	3	eval_vit_tiny_176_224_extended_distillation_r176_r224_seed1_t0.30	0	59	ok
+19:46:27	3	vit_tiny_176_224_extended_distillation_r176_r224_seed1_stream-t0.3_final	0	48	ok
+19:48:26	3	eval_vit_tiny_176_224_extended_distillation_r176_r224_seed2_t0.30	0	56	ok
+19:50:18	3	vit_tiny_176_224_extended_distillation_r176_r224_seed2_stream-t0.3_final	0	48	ok
+19:52:11	5	vit_base_teacher_fixed-d1_drift	0	49	ok
+19:54:51	4	eval_vit_tiny_176_224_extended_distillation_r224_seed0_t1	0	96	ok
+19:56:53	4	eval_vit_tiny_176_224_extended_distillation_r176_seed0_t1	0	58	ok
+19:59:20	4	eval_vit_tiny_176_224_extended_distillation_r224_seed1_t1	0	83	ok
+20:01:35	4	eval_vit_tiny_176_224_extended_distillation_r176_seed1_t1	0	71	ok
+20:04:14	4	eval_vit_tiny_176_224_extended_distillation_r224_seed2_t1	0	96	ok
+20:06:14	4	eval_vit_tiny_176_224_extended_distillation_r176_seed2_t1	0	56	ok
+FAILED lines this file: 0
+SESSION_DONE

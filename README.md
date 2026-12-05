@@ -140,7 +140,7 @@ The planned method was a weight-shared loop: one ViT in which several depth posi
 - "block loop a,b,c,d" has a first blocks, b middle blocks that are applied c times, and d last blocks.
 - "with exit" adds an output after every pass of the middle blocks. Passes is the number of passes that the row uses. It does not apply to the recurrent loops and the reference.
 
-Source: `results/shared_loops/leaderboard.csv`. The reference rows come from `results/summary/results_main.csv` and `results/summary/seed_noise_resolution_loop.csv`.
+Source: `results/shared_loops/leaderboard.csv`. The reference rows come from `results/summary/results_main.csv` and `results/summary/seed_noise_vit_tiny_resolution_exit.csv`.
 
 Outcome:
 
@@ -163,7 +163,7 @@ Three models have fewer MACs than ViT-Ti/16 at 224 px and use more energy on the
 
 | Family | Result files | Test top-1 in `results/summary/results_main.csv` |
 |---|---|---|
-| Resolution loop on ViT-Ti/16 | `results/resolution_loop/` | 95.62% for 192 then 224 px, 95.58% for 176 then 224 px (three seeds) |
+| ViT-Ti/16 trained at several resolutions, one weight set, with a resolution exit | `results/vit_tiny_resolution_exit/` | 95.62% for 192 then 224 px, 95.58% for 176 then 224 px (three seeds) |
 | Single models from timm | `results/single_models/` | FastViT-T8 95.77%, EfficientFormerV2-S1 95.38% (three seeds each), RepViT-M0.9 95.71% (one seed) |
 | Token merging on ViT-Ti/16 | `results/single_models/` | 95.35% with 7 merged tokens per block (three seeds), 95.19% with 12 (one seed) |
 | Cascade of two separate ViT-Ti/16 models, 176 then 224 px | `results/depth_exits/` | 95.63% (three seeds), with two weight sets |
@@ -233,10 +233,10 @@ One row per configuration in `results/summary/results_main.csv`, plus the baseli
 | Token merging | ViT-S/16, 224 px, merge r=32 | 1 | 92.56 | 0.0703 | not measured | No |
 | Cascade of two separate models | ViT-Ti at 176 px, then ViT-Ti at 224 px | 3 | 95.63 (95.43 to 95.89) | 0.0506 | not measured | No |
 | Cascade of two separate models | ViT-Ti at 192 px, then ViT-Ti at 224 px | 1 | 95.60 | 0.0531 | not measured | n/a |
-| ViT-Ti resolution loop, one weight set | 192 then 224 px | 3 | 95.62 (95.51 to 95.71) | 0.0530 | 8.98 (8.95 to 9.00) | Yes on the server. 95.48 on the board for seed 0 |
-| ViT-Ti resolution loop, one weight set | 176 then 224 px | 3 | 95.58 (95.41 to 95.67) | 0.0477 | 7.71 (7.69 to 7.73) | No |
-| ViT-Ti resolution loop, one weight set | 160, 192, then 224 px | 3 | 95.56 (95.27 to 95.70) | 0.0439 | not measured | No |
-| ViT-Ti resolution loop, one weight set | 160 then 224 px | 3 | 95.51 (95.25 to 95.67) | 0.0427 | not measured | No |
+| ViT-Ti/16 with resolution exit, one weight set | 192 then 224 px | 3 | 95.62 (95.51 to 95.71) | 0.0530 | 8.98 (8.95 to 9.00) | Yes on the server. 95.48 on the board for seed 0 |
+| ViT-Ti/16 with resolution exit, one weight set | 176 then 224 px | 3 | 95.58 (95.41 to 95.67) | 0.0477 | 7.71 (7.69 to 7.73) | No |
+| ViT-Ti/16 with resolution exit, one weight set | 160, 192, then 224 px | 3 | 95.56 (95.27 to 95.70) | 0.0439 | not measured | No |
+| ViT-Ti/16 with resolution exit, one weight set | 160 then 224 px | 3 | 95.51 (95.25 to 95.67) | 0.0427 | not measured | No |
 | Control without weight sharing | Expert feed-forward blocks, 12 experts for 12 blocks, started from the trained ViT-Ti/224 | 1 | 95.49 | 0.0738 | not measured | No |
 | Control without weight sharing | Same, with exits after 6, 8, 10 and 12 blocks | 1 | 94.97 | 0.0738 | not measured | No |
 | Expert feed-forward loop over depth | 6 experts, 12 attention blocks | 1 | 91.79 | 0.0726 | not measured | No |
@@ -269,7 +269,7 @@ One row per configuration in `results/summary/results_main.csv`, plus the baseli
 | `results/summary/` | Tables over seeds. |
 | `results/multires/` | Main model (multi-resolution FastViT-T8) and FastViT-T8 at 160 and 192 px. |
 | `results/single_models/` | Single timm models and token merging. |
-| `results/resolution_loop/` | Resolution loop on ViT-Ti/16, its 20-epoch baselines and one cascade. |
+| `results/vit_tiny_resolution_exit/` | ViT-Ti/16 trained at several resolutions with one weight set (resolution exit), its 20-epoch baselines and one cascade. |
 | `results/shared_loops/` | Weight-shared loops. |
 | `results/depth_exits/` | Depth exits, width loop, ViT-Ti/16 at 176 and 192 px, and two-model cascades. |
 | `results/early/` | Two early sweeps of a looped model: `loop_sweep` and `loop_depth_experts`. |
@@ -411,8 +411,8 @@ The names in this file map to the labels in `results/board/board_efficiency.csv`
 | Main model at 192 px only | FastViT-T8 MR 192 | `fastvit_t8_multires_r192` |
 | Main model at 224 px only | FastViT-T8 MR 224 | `fastvit_t8_multires_r224` |
 | Main model, 160 then 224 px | FastViT-T8 MR 160/224 | `fastvit_t8_multires_r160_r224` |
-| ViT-Ti/16, 192 then 224 px | ViT-Ti loop 192/224 | `vit_tiny_resolution_loop_r192_r224` |
-| ViT-Ti/16, 176 then 224 px | ViT-Ti loop 176/224 | `vit_tiny_resolution_loop_r176_r224` |
+| ViT-Ti/16, 192 then 224 px | ViT-Ti loop 192/224 | `vit_tiny_160_176_192_224_r192_r224` |
+| ViT-Ti/16, 176 then 224 px | ViT-Ti loop 176/224 | `vit_tiny_160_176_192_224_r176_r224` |
 | Block loop 3,3,2,3 with exit, one pass | block loop 3,3,2,3 exit head, one pass | `vit_tiny_block_loop_3_3_2_3_exit_pass1` |
 | Block loop 3,3,2,3 with exit, two passes | block loop 3,3,2,3 exit head, two passes | `vit_tiny_block_loop_3_3_2_3_exit_pass2` |
 

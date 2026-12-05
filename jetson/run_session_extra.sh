@@ -187,8 +187,8 @@ bench_fixed fastvit_t8_multires_r224 $MR_224
 bench_fixed vit_tiny_block_loop_3_3_2_3_exit_pass1 $BL_P1
 bench_fixed vit_tiny_block_loop_3_3_2_3_exit_pass2 $BL_P2
 
-# ---------------- step 3: resolution loop ----------------
-echo; echo "##### step 3: resolution loop"
+# ---------------- step 3: two-resolution exit chain ----------------
+echo; echo "##### step 3: two-resolution exit chain"
 eval_run 3 $LOOP_NAME $TH_A $LOOP_LOW $MR_224
 bench_loop $LOOP_NAME $LOOP_LOW $MR_224 $TH_A
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One measurement session on the Jetson: build engines, fixed-depth runs, two-resolution loop, accuracy runs,
+# One measurement session on the Jetson: build engines, fixed-depth runs, two-resolution exit chain, accuracy runs,
 # drift repeat. Each run is a new python3 process.
 #   ./run_session.sh --quick     Smoke run with short windows, the 90-image list and 3 engines. Run this first.
 #   ./run_session.sh             The session. It can be stopped with Ctrl-C and started again. Finished
@@ -42,10 +42,10 @@ TEACHER=vit_base_teacher_dense_r224
 TI224=vit_tiny_r224_seed0_single_r224
 # Step 1 builds the engine of TI224_E20. No later step uses it.
 TI224_E20=vit_tiny_r224_e20_seed0_single_r224
-TI_LOOP_160=vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r160
-TI_LOOP_176=vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r176
-TI_LOOP_192=vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r192
-TI_LOOP_224=vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224
+TI_LOOP_160=vit_tiny_160_176_192_224_seed0_mrloop_r160
+TI_LOOP_176=vit_tiny_160_176_192_224_seed0_mrloop_r176
+TI_LOOP_192=vit_tiny_160_176_192_224_seed0_mrloop_r192
+TI_LOOP_224=vit_tiny_160_176_192_224_seed0_mrloop_r224
 TI176=vit_tiny_r176_seed0_single_r176
 FASTVIT=fastvit_t8_r224_lr2e4_seed0_timm-single_r224
 S224=vit_small_r224_seed0_single_r224
@@ -53,8 +53,8 @@ EFFV2=efficientformerv2_s1_r224_lr2e4_seed0_timm-single_r224
 MERGE=vit_tiny_token_merge_7_seed0_merge_r224_m7s0
 ALL_STEMS="$TEACHER $TI224 $TI_LOOP_192 $TI_LOOP_224 $TI176 $FASTVIT $S224 $TI_LOOP_160 $TI_LOOP_176 $EFFV2 $MERGE $TI224_E20"
 if [ $QUICK = 1 ]; then BUILD_STEMS="$TI224 $TI_LOOP_192 $TI_LOOP_224"; else BUILD_STEMS=$ALL_STEMS; fi
-# Thresholds for seed 0 (run vit_tiny_resolution_loop_160_176_192_224_seed0), from
-# results/resolution_loop/resolution_loop_chains.csv: 192/224 -> 0.39, 176/224 -> 0.58
+# Thresholds for seed 0 (run vit_tiny_160_176_192_224_seed0), from
+# results/vit_tiny_resolution_exit/vit_tiny_resolution_exit_chains.csv: 192/224 -> 0.39, 176/224 -> 0.58
 TH_192=0.39
 TH_176=0.58
 
@@ -189,22 +189,22 @@ for s in $BUILD_STEMS; do build "$s"; done
 echo; echo "##### step 2: fixed mode, single engines"
 bench_fixed vit_base_teacher $TEACHER
 bench_fixed vit_tiny_r224       $TI224
-bench_fixed vit_tiny_resolution_loop_r192     $TI_LOOP_192
-bench_fixed vit_tiny_resolution_loop_r224     $TI_LOOP_224
+bench_fixed vit_tiny_160_176_192_224_r192     $TI_LOOP_192
+bench_fixed vit_tiny_160_176_192_224_r224     $TI_LOOP_224
 bench_fixed vit_tiny_r176       $TI176
 bench_fixed fastvit_t8_r224  $FASTVIT
 bench_fixed vit_small_r224        $S224
-bench_fixed vit_tiny_resolution_loop_r160     $TI_LOOP_160
-bench_fixed vit_tiny_resolution_loop_r176     $TI_LOOP_176
+bench_fixed vit_tiny_160_176_192_224_r160     $TI_LOOP_160
+bench_fixed vit_tiny_160_176_192_224_r176     $TI_LOOP_176
 bench_fixed efficientformerv2_s1_r224    $EFFV2
 bench_fixed vit_tiny_token_merge_7    $MERGE
 
-# ---------------- step 3: resolution loop ----------------
-echo; echo "##### step 3: resolution loop"
-eval_run 3 vit_tiny_resolution_loop_r192_r224 $TH_192 $TI_LOOP_192 $TI_LOOP_224
-bench_loop vit_tiny_resolution_loop_r192_r224 $TI_LOOP_192 $TI_LOOP_224 $TH_192
-eval_run 3 vit_tiny_resolution_loop_r176_r224 $TH_176 $TI_LOOP_176 $TI_LOOP_224
-bench_loop vit_tiny_resolution_loop_r176_r224 $TI_LOOP_176 $TI_LOOP_224 $TH_176
+# ---------------- step 3: two-resolution exit chain ----------------
+echo; echo "##### step 3: two-resolution exit chain"
+eval_run 3 vit_tiny_160_176_192_224_r192_r224 $TH_192 $TI_LOOP_192 $TI_LOOP_224
+bench_loop vit_tiny_160_176_192_224_r192_r224 $TI_LOOP_192 $TI_LOOP_224 $TH_192
+eval_run 3 vit_tiny_160_176_192_224_r176_r224 $TH_176 $TI_LOOP_176 $TI_LOOP_224
+bench_loop vit_tiny_160_176_192_224_r176_r224 $TI_LOOP_176 $TI_LOOP_224 $TH_176
 
 # ---------------- step 4: accuracy of single engines on the full list ----------------
 echo; echo "##### step 4: single-engine accuracy"

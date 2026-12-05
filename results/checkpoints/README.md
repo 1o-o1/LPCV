@@ -18,7 +18,7 @@ Pass it to `train.py` as `--teacher results/checkpoints/teacher_vit_b16.pt`.
 | File | Model | Parameters | Test top-1 (%), 224 px only | Test top-1 (%), with early exit |
 |---|---|---|---|---|
 | `fastvit_t8_multires_seed0.pt` | FastViT-T8 trained at 160, 192 and 224 px (main model) | 3,261,645 | 95.95 | 95.86 (160 then 224 px, threshold 0.71) |
-| `vit_tiny_resolution_loop_160_176_192_224_seed0.pt` | ViT-Ti/16 trained at 160, 176, 192 and 224 px | 5,533,101 | 95.62 | 95.51 (192 then 224 px, threshold 0.39) |
+| `vit_tiny_160_176_192_224_seed0.pt` | ViT-Ti/16 trained at 160, 176, 192 and 224 px | 5,533,101 | 95.62 | 95.51 (192 then 224 px, threshold 0.39) |
 
 ## Loops over depth (ViT-Ti/16 width, 224 px)
 
@@ -60,7 +60,7 @@ loop over depth.
 ```
 2c2e52a35f2ee57e39e8c822275e0640dbbc10d83f3acab1eb3bb2f484dd925a  teacher_vit_b16.pt
 bf0098d91f353647d6d5e0cb446b397af1c01946cf77b7d77c6baf42d272664a  fastvit_t8_multires_seed0.pt
-f68b0a974fca3ece5f908e73d8c68c3e5ce3c7adf5e3a9dd0fdcc5fe4f2081f7  vit_tiny_resolution_loop_160_176_192_224_seed0.pt
+f68b0a974fca3ece5f908e73d8c68c3e5ce3c7adf5e3a9dd0fdcc5fe4f2081f7  vit_tiny_160_176_192_224_seed0.pt
 b2dbd2e9c55ad4beffe249d8e13cc91e562b16db6c6fba3bcce4331ac55d7f6c  vit_tiny_recurrent_loop_experts4_attn10_e40_seed0.pt
 284f46a06d77935e011c7435e1763be48be816ad1a7e7f30ceb4f5f462925819  vit_tiny_block_loop_3_3_2_3_e40_seed0.pt
 ```

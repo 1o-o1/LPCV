@@ -81,7 +81,7 @@ Each run prints `=== OK <run_id>` or `=== FAILED <run_id> rc=<n>`. It also adds 
 |---|---|---|
 | 1 build | 12 engines | `engines/<stem>.engine`, `engines/<stem>.layers.csv`, one row each in `engines/engines.csv` |
 | 2 fixed | 11 runs with the run_id `<name>_fixed-d1_final` (names below) | one row each in `results_chain/efficiency_chain.csv`, and `results_chain/latency_raw/<run_id>.csv` with 1000 rows |
-| 3 loop | `eval_vit_tiny_resolution_loop_r192_r224_t0.39`, `vit_tiny_resolution_loop_r192_r224_stream-t0.39_final`, `eval_vit_tiny_resolution_loop_r176_r224_t0.58`, `vit_tiny_resolution_loop_r176_r224_stream-t0.58_final` | `results_chain/eval/<name>_t<threshold>.csv` and `.json` (6300 rows), and stream rows in `efficiency_chain.csv` |
+| 3 loop | `eval_vit_tiny_160_176_192_224_r192_r224_t0.39`, `vit_tiny_160_176_192_224_r192_r224_stream-t0.39_final`, `eval_vit_tiny_160_176_192_224_r176_r224_t0.58`, `vit_tiny_160_176_192_224_r176_r224_stream-t0.58_final` | `results_chain/eval/<name>_t<threshold>.csv` and `.json` (6300 rows), and stream rows in `efficiency_chain.csv` |
 | 4 accuracy | `eval_vit_tiny_r224_t1`, `eval_fastvit_t8_r224_t1` | `results_chain/eval/vit_tiny_r224_t1.csv` and `.json`, `results_chain/eval/fastvit_t8_r224_t1.csv` and `.json` (6300 rows) |
 | 5 drift | `vit_base_teacher_fixed-d1_drift` | one row in `efficiency_chain.csv` |
 
@@ -89,13 +89,13 @@ Names of the 11 fixed runs of step 2:
 
 - `vit_base_teacher`
 - `vit_tiny_r224`
-- `vit_tiny_resolution_loop_r192`
-- `vit_tiny_resolution_loop_r224`
+- `vit_tiny_160_176_192_224_r192`
+- `vit_tiny_160_176_192_224_r224`
 - `vit_tiny_r176`
 - `fastvit_t8_r224`
 - `vit_small_r224`
-- `vit_tiny_resolution_loop_r160`
-- `vit_tiny_resolution_loop_r176`
+- `vit_tiny_160_176_192_224_r160`
+- `vit_tiny_160_176_192_224_r176`
 - `efficientformerv2_s1_r224`
 - `vit_tiny_token_merge_7`
 
@@ -113,12 +113,12 @@ A stream row in `efficiency_chain.csv` also holds `exit_fractions`, `lat_by_dept
 Console line of an accuracy run: `<name> threshold <t>: top-1 <correct>/6300 = <x>%  exit counts [<n1>, <n2>]`.
 Console line of a stream run: `ENERGY measured stream <x> mJ | expected sum_k p_k E_k <y> mJ`.
 
-Reference values from the training machine (PyTorch, same test list). The sources are `results/resolution_loop/resolution_loop_chains.csv`, `results/multires/leaderboard.csv` and the evaluation JSON files.
+Reference values from the training machine (PyTorch, same test list). The sources are `results/vit_tiny_resolution_exit/vit_tiny_resolution_exit_chains.csv`, `results/multires/leaderboard.csv` and the evaluation JSON files.
 
 | Accuracy run | Exit counts (first pass / second pass) | Correct of 6300 (test top-1 in %) |
 |---|---|---|
-| `vit_tiny_resolution_loop_r192_r224`, threshold 0.39 | 6208 / 92 | 6017 (95.5079) |
-| `vit_tiny_resolution_loop_r176_r224`, threshold 0.58 | 5993 / 307 | 6011 (95.4127) |
+| `vit_tiny_160_176_192_224_r192_r224`, threshold 0.39 | 6208 / 92 | 6017 (95.5079) |
+| `vit_tiny_160_176_192_224_r176_r224`, threshold 0.58 | 5993 / 307 | 6011 (95.4127) |
 | `vit_tiny_r224` | 6300 | 6024 (95.6190) |
 | `fastvit_t8_r224` | 6300 | 6046 (95.9683) |
 | `fastvit_t8_multires_r160_r224`, threshold 0.77 | 5586 / 714 | 6040 (95.8730) |

@@ -25,7 +25,7 @@ An outside reader cannot repeat the energy numbers without these files. The scri
 | GR3D_FREQ | The GPU load in percent in the board telemetry. A run starts only when it reads 0%. |
 | fixed mode | Every inference takes the same path. The input is one fixed random tensor. |
 | stream mode | The inputs are preprocessed test images. An image exits after an engine when its highest class probability is at least the threshold. |
-| chain | A list of engines that run in order. In the two-resolution loop the chain has two engines of the same model. |
+| chain | A list of engines that run in order. In the two-resolution exit chain the chain has two engines of the same model. |
 | run_id | The name of one run in the result files: `<name>_fixed-d<k>_<run_type>` or `<name>_stream-t<threshold>_<run_type>`. |
 | run_type | `final` for a normal run, `drift` for a repeat, `smoke` for a quick run. |
 | smoke run | A run with `--quick`: short windows and few inferences. Its data are never final. |
@@ -48,7 +48,7 @@ Each run is a new `python3` process. Before each benchmark and accuracy run the 
 |---|---|---|
 | `run_session.sh` | 1 | Builds 12 engines (3 with `--quick`). |
 | `run_session.sh` | 2 | Fixed mode: 11 single engines. |
-| `run_session.sh` | 3 | Two-resolution loop on ViT-Ti/16: accuracy and stream run for 192 then 224 px at threshold 0.39, and for 176 then 224 px at threshold 0.58. |
+| `run_session.sh` | 3 | Two-resolution exit chain on ViT-Ti/16: accuracy and stream run for 192 then 224 px at threshold 0.39, and for 176 then 224 px at threshold 0.58. |
 | `run_session.sh` | 4 | Accuracy of ViT-Ti/16 and FastViT-T8 at 224 px on the full list. |
 | `run_session.sh` | 5 | Drift run of the ViT-B/16 baseline. |
 | `run_session_extra.sh` | 1 | Builds 5 engines: the main model at 160, 192 and 224 px, and the block loop with one and two passes. |
@@ -87,7 +87,7 @@ python3 nohost.py bench_chain.py --mode fixed --depth 1 --name fastvit_t8_multir
     --engines engines/$LOW.engine --out-dir results_chain
 ```
 
-Accuracy of the two-resolution loop on the full list:
+Accuracy of the two-resolution exit chain on the full list:
 
 ```bash
 python3 eval_resloop.py --name fastvit_t8_multires_r160_r224 --threshold 0.77 \
@@ -95,7 +95,7 @@ python3 eval_resloop.py --name fastvit_t8_multires_r160_r224 --threshold 0.77 \
     --list lists/test.txt --root $DATA --onnx-dir onnx --out results_chain/eval
 ```
 
-Stream run of the two-resolution loop:
+Stream run of the two-resolution exit chain:
 
 ```bash
 python3 nohost.py bench_resloop.py --name fastvit_t8_multires_r160_r224 --threshold 0.77 \
@@ -192,13 +192,15 @@ The session scripts also write `steps.tsv` in the output folder (one line per ru
 | File | Content |
 |---|---|
 | `CHECKLIST.md` | Steps of one board session. |
-| `run_session.sh` | One measurement session: engine build, fixed-mode runs, two-resolution loop, accuracy, drift run. |
+| `run_session.sh` | One measurement session: engine build, fixed-mode runs, two-resolution exit chain, accuracy, drift run. |
 | `run_session_extra.sh` | Extra session for the main model and the block loop. Same protocol, output folders, resume and `--quick` behaviour. |
 | `run_session_int8.sh` | Session with the FP16 engine and the Q/DQ INT8 engines of each model back to back, a drift run and the accuracy of every engine. Same protocol. |
-| `run_session_new_recipe.sh` | Session for the ViT-Ti/16 resolution loop trained with the new recipe: 176 and 224 px engines per seed and the 176 then 224 px chain. Same protocol. |
+| `run_session_vit_tiny_176_224.sh` | Session for ViT-Ti/16 trained at 176 and 224 px with extended distillation: 176 and 224 px engines per seed and the 176 then 224 px chain. Same protocol. |
+| `run_session_looped_vit.sh` | Session for the looped ViT (block loop 3,3,2,3) with extended distillation, seed 0: the same weights as 176 and 224 px engines and the 176 then 224 px chain at threshold `LOOP_TH`. Same protocol. |
 | `run_session_expert_depth.sh` | Session for the expert loops K=4 and K=6 and the depth-exit ViT-Ti/16 as a 6 then 12 block cascade. Same protocol. |
+| `run_all_sessions_expert_depth_repair.sh` | Host side: after `run_all_sessions_expert_depth.sh`, reruns the depth-cascade runs that failed before `resloop.py` accepted two engines at the same resolution, in the same session folders. |
 | `run_fill_accuracy.sh` | Board accuracy of engines that have energy rows but no board accuracy. |
-| `run_all_sessions_int8.sh`, `run_all_sessions_new_recipe.sh`, `run_all_sessions_expert_depth.sh`, `run_all_sessions_mixed.sh` | Host side: start the container sessions of the scripts above one after another. |
+| `run_all_sessions_int8.sh`, `run_all_sessions_vit_tiny_176_224.sh`, `run_all_sessions_looped_vit.sh`, `run_all_sessions_expert_depth.sh`, `run_all_sessions_mixed.sh` | Host side: start the container sessions of the scripts above one after another. |
 | `session_state.py` | Helpers of the session scripts: builds `run_id` strings, tests whether a run is already measured, reads the last GR3D_FREQ value. No GPU work. |
 | `nohost.py` | Runs `bench_chain.py` or `bench_resloop.py` with the host name replaced by "n/a". |
 | `jcommon.py` | Statistics (P50 as median, nearest-rank P99), CSV output, GR3D_FREQ and temperature reads, image lists, preprocessing, exit fractions, expected energy. No TensorRT import. |
@@ -206,19 +208,24 @@ The session scripts also write `steps.tsv` in the output folder (one line per ru
 | `build_engines.py` | One engine per ONNX file (FP16, or INT8 and FP16 for a Q/DQ file), with size, hashes and per-layer precision. |
 | `bench_chain.py` | Latency and energy of one engine or a chain, in fixed or stream mode. One run per process. |
 | `eval_chain.py` | Top-1 and exit depth per image at one threshold, for a chain or one engine. |
-| `resloop.py` | The two-resolution exit loop over two engines of one model (`ResLoop`), with preprocessing read from the export JSON. No TensorRT import. |
-| `bench_resloop.py` | Stream benchmark of the two-resolution loop. It calls `bench_chain.main`, so protocol, CSV columns and refusal rules are those of `bench_chain.py` stream mode. |
-| `eval_resloop.py` | Top-1 and exit counts of the two-resolution loop, or of one engine, on an image list at one threshold. |
+| `resloop.py` | The two-resolution exit chain over two engines of one model (`ResLoop`), with preprocessing read from the export JSON. It also accepts two engines at the same resolution when the first one has fewer blocks (depth cascade). No TensorRT import. |
+| `bench_resloop.py` | Stream benchmark of the two-resolution exit chain. It calls `bench_chain.main`, so protocol, CSV columns and refusal rules are those of `bench_chain.py` stream mode. |
+| `eval_resloop.py` | Top-1 and exit counts of the two-resolution exit chain, or of one engine, on an image list at one threshold. |
 | `make_lists.py` | Copies the RESISC45 test list for the board and writes a quick list with 2 images per class. The copy is compared with the SHA-256 in `split.json`. The SHA-256 of both output files is written to `lists.json`. `split.json` comes from the script that built the lists and is not included, so this script cannot be run from the repository alone. |
 | `lists/` | `test.txt` (6,300 entries), `test_quick.txt` (90 entries) and `lists.json` (counts and SHA-256). |
 | `server/export_board_onnx.sh` | Exports the FastViT-T8 and ViT-B/16 teacher ONNX files on the training machine and compares them with PyTorch on validation images. |
 | `server/probe.sh` | Lists the runs, the teacher checkpoint, the list hashes and the package versions on the training machine. |
+| `server/queue_seed_runs.sh` | Starts the seed runs of 2026-12-04 on the training machine (`reseed.py`, `train.py`), each followed by `evaluate.py` on the test split. Its log is `results/seed_runs_2026-12-04/queue_seed_runs.log`. |
+| `server/looped_vit_exit_tests.py` | Exit tests of the looped ViT with extended distillation, seeds 0 to 2, without retraining: one or two passes at 176 and 224 px, and three cascades (depth exit, resolution exit, both) with the threshold that keeps the validation top-1 of the full model. |
+| `server/looped_vit_resolution_exit.py` | The same model with the resolution exit only, at the threshold rule of the ViT-Ti/16 176 then 224 px chain (cheapest threshold with validation top-1 >= 96.5). |
+| `server/eval_looped_vit_at_176.sh` | Evaluates the looped ViT with extended distillation, trained at 224 px, at 176 px input. |
+| `server/int8_vit_base_test.sh` | INT8 Q/DQ simulation of ViT-B/16 on the test split: the teacher, and the baselines with seeds 0 and 1 after their ONNX export. |
 | `tests/test_jetson_cpu.py` | CPU tests of the chain scripts with a fake engine. |
-| `tests/test_session_cpu.py` | CPU tests of the two-resolution loop scripts and of the session script text, with a fake engine. |
+| `tests/test_session_cpu.py` | CPU tests of the two-resolution exit chain scripts and of the session script text, with a fake engine. |
 | `tests/test_int8_cpu.py` | CPU tests of the Q/DQ path of `build_engines.py` and of `run_session_int8.sh`, with a fake TensorRT module. |
 | `tests/test_session_independent.py` | Second test set for the session scripts. Some tests run the real ONNX files with onnxruntime and are skipped when the files or the data are missing. |
 
-The two scripts in `server/` are for the training machine. They need checkpoints that are not included. They were not run in the form that is in this repository.
+The scripts in `server/` are for the training machine. They need checkpoints that are not included. They were not run in the form that is in this repository: they were run with the working names of the runs and with paths of the training machine.
 
 ## Tests
 

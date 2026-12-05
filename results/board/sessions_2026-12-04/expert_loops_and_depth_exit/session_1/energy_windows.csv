@@ -1,0 +1,17 @@
+timestamp_utc,run_id,interval,n_samples,duration_s,mean_mw,N
+2026-12-04T21:21:22+00:00,vit_base_teacher_fixed-d1_final,idle,76,10.0003,3337.39,
+2026-12-04T21:21:22+00:00,vit_base_teacher_fixed-d1_final,inference,179,20.0024,20559.56,3474
+2026-12-04T21:23:05+00:00,vit_tiny_r224_fixed-d1_final,idle,76,10.0002,3353.53,
+2026-12-04T21:23:05+00:00,vit_tiny_r224_fixed-d1_final,inference,178,20.0016,9653.48,11558
+2026-12-04T21:24:50+00:00,vit_tiny_moe_loop_k4_a12_fixed-d1_final,idle,76,10.0003,3335.24,
+2026-12-04T21:24:50+00:00,vit_tiny_moe_loop_k4_a12_fixed-d1_final,inference,177,20.001,10434.75,7042
+2026-12-04T21:26:38+00:00,vit_tiny_moe_loop_k6_a12_fixed-d1_final,idle,76,10.0003,3332.0,
+2026-12-04T21:26:38+00:00,vit_tiny_moe_loop_k6_a12_fixed-d1_final,inference,177,20.003,10277.92,3299
+2026-12-04T21:28:22+00:00,vit_tiny_depth_exit_d12_fixed-d1_final,idle,78,10.0009,3316.28,
+2026-12-04T21:28:22+00:00,vit_tiny_depth_exit_d12_fixed-d1_final,inference,178,20.0015,9556.63,11475
+2026-12-04T21:30:05+00:00,vit_tiny_depth_exit_d6_fixed-d1_final,idle,76,10.0001,3329.83,
+2026-12-04T21:30:05+00:00,vit_tiny_depth_exit_d6_fixed-d1_final,inference,179,20.0007,9113.18,19465
+2026-12-04T21:34:08+00:00,vit_base_teacher_fixed-d1_drift,idle,77,10.0003,3317.08,
+2026-12-04T21:34:08+00:00,vit_base_teacher_fixed-d1_drift,inference,179,20.0039,20639.2,3480
+2026-12-04T22:24:41+00:00,vit_tiny_depth_exit_d6_d12_stream-t0.62_final,idle,79,10.0005,3323.18,
+2026-12-04T22:24:41+00:00,vit_tiny_depth_exit_d6_d12_stream-t0.62_final,inference,178,20.0012,9465.24,13529

@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 5980,
+  "top1": 94.92063492063492,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    5980
+  ],
+  "name": "vit_tiny_r176_seed0_single_r176",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_r176_seed0_single_r176.engine"
+  ],
+  "engine_sha256": [
+    "a3700af0b2bf522ade7735d8d1158da31769211e26c5d1912d93c0cfb28b270a"
+  ],
+  "json_sha256": [
+    "c5270aace9fc48eefeb88f387aab0d43941839c583856e0530a01f2416470590"
+  ],
+  "resolutions": [
+    176
+  ],
+  "device": "cuda"
+}

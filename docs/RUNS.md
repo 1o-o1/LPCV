@@ -45,8 +45,8 @@ Common arguments: `--mode single --arch vit_tiny_patch16_224 --init TI16`
 | `vit_tiny_r176_seed0` | 0 | `results/depth_exits/` | `--res 176` |
 | `vit_tiny_r176_seed1` | 1 | `results/depth_exits/` | `--res 176` |
 | `vit_tiny_r176_seed2` | 2 | `results/depth_exits/` | `--res 176` |
-| `vit_tiny_r224_e20_seed0` | 0 | `results/resolution_loop/` | `--res 224 --epochs 20` |
-| `vit_tiny_r176_e20_seed0` | 0 | `results/resolution_loop/` | `--res 176 --epochs 20` |
+| `vit_tiny_r224_e20_seed0` | 0 | `results/vit_tiny_resolution_exit/` | `--res 224 --epochs 20` |
+| `vit_tiny_r176_e20_seed0` | 0 | `results/vit_tiny_resolution_exit/` | `--res 176 --epochs 20` |
 | `vit_tiny_r224_lr2e4_seed0` | 0 | not included | `--res 224 --lr 2e-4` |
 | `vit_tiny_r224_lr2e4_seed1` | 1 | not included | `--res 224 --lr 2e-4` |
 | `vit_tiny_r224_lr2e4_seed2` | 2 | not included | `--res 224 --lr 2e-4` |
@@ -89,20 +89,20 @@ Common arguments: `--mode merge --merge-start 0`
 | `vit_small_token_merge_16_seed0` | 0 | `results/single_models/` | `--arch vit_small_patch16_224 --init S16 --merge-r 16` |
 | `vit_small_token_merge_32_seed0` | 0 | `results/single_models/` | `--arch vit_small_patch16_224 --init S16 --merge-r 32` |
 
-## Resolution loop on ViT-Ti/16
+## ViT-Ti/16 trained at several resolutions (resolution exit)
 
 Common arguments: `--mode mrloop --arch vit_tiny_patch16_224 --init TI16`
 
 | Run | Seed | Results | Arguments |
 |---|---|---|---|
-| `vit_tiny_resolution_loop_160_176_192_224_seed0` | 0 | `results/resolution_loop/` | `--mr-res 160 176 192 --mr-self-kd` |
-| `vit_tiny_resolution_loop_160_176_192_224_seed1` | 1 | `results/resolution_loop/` | `--mr-res 160 176 192 --mr-self-kd` |
-| `vit_tiny_resolution_loop_160_176_192_224_seed2` | 2 | `results/resolution_loop/` | `--mr-res 160 176 192 --mr-self-kd` |
-| `vit_tiny_resolution_loop_160_224_seed0` | 0 | `results/resolution_loop/` | `--mr-res 160 --mr-self-kd` |
-| `vit_tiny_resolution_loop_160_224_seed1` | 1 | `results/resolution_loop/` | `--mr-res 160 --mr-self-kd` |
-| `vit_tiny_resolution_loop_160_224_seed2` | 2 | `results/resolution_loop/` | `--mr-res 160 --mr-self-kd` |
-| `vit_tiny_resolution_loop_176_224_seed0` | 0 | `results/resolution_loop/` | `--mr-res 176 --mr-self-kd` |
-| `vit_tiny_resolution_loop_176_224_no_self_kd_seed0` | 0 | `results/resolution_loop/` | `--mr-res 176` |
+| `vit_tiny_160_176_192_224_seed0` | 0 | `results/vit_tiny_resolution_exit/` | `--mr-res 160 176 192 --mr-self-kd` |
+| `vit_tiny_160_176_192_224_seed1` | 1 | `results/vit_tiny_resolution_exit/` | `--mr-res 160 176 192 --mr-self-kd` |
+| `vit_tiny_160_176_192_224_seed2` | 2 | `results/vit_tiny_resolution_exit/` | `--mr-res 160 176 192 --mr-self-kd` |
+| `vit_tiny_160_224_seed0` | 0 | `results/vit_tiny_resolution_exit/` | `--mr-res 160 --mr-self-kd` |
+| `vit_tiny_160_224_seed1` | 1 | `results/vit_tiny_resolution_exit/` | `--mr-res 160 --mr-self-kd` |
+| `vit_tiny_160_224_seed2` | 2 | `results/vit_tiny_resolution_exit/` | `--mr-res 160 --mr-self-kd` |
+| `vit_tiny_176_224_seed0` | 0 | `results/vit_tiny_resolution_exit/` | `--mr-res 176 --mr-self-kd` |
+| `vit_tiny_176_224_no_self_kd_seed0` | 0 | `results/vit_tiny_resolution_exit/` | `--mr-res 176` |
 
 ## Depth exits and width loop
 

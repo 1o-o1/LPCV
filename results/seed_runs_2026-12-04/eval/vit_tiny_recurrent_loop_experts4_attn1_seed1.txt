@@ -1,0 +1,6 @@
+vit_tiny_recurrent_loop_experts4_attn1_seed1 final val: 5855/6300 = 92.937  rel MACs 0.0714
+vit_tiny_recurrent_loop_experts4_attn1_seed1 final test: 5793/6300 = 91.952  rel MACs 0.0714
+CHOSEN {"target_val_top1": 95.5, "schedule": "final", "threshold": null, "note": "target not reached on val"}
+CHOSEN {"target_val_top1": 95.81, "schedule": "final", "threshold": null, "note": "target not reached on val"}
+CHOSEN {"target_val_top1": 96.0, "schedule": "final", "threshold": null, "note": "target not reached on val"}
+CHOSEN {"target_val_top1": 96.5, "schedule": "final", "threshold": null, "note": "target not reached on val"}

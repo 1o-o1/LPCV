@@ -1,0 +1,8 @@
+vit_tiny_176_224_extended_distillation_seed0 r176 val: 6060/6300 = 96.190  rel MACs 0.0418
+vit_tiny_176_224_extended_distillation_seed0 r224 val: 6102/6300 = 96.857  rel MACs 0.0714
+vit_tiny_176_224_extended_distillation_seed0 r176 test: 6042/6300 = 95.905  rel MACs 0.0418
+vit_tiny_176_224_extended_distillation_seed0 r224 test: 6078/6300 = 96.476  rel MACs 0.0714
+CHOSEN {"target_val_top1": 95.5, "loop": "176/224", "threshold": 0.0, "val_top1": 96.1905, "val_mean_rel_macs": 0.0418, "val_correct": 6060, "val_n": 6300, "val_exit_counts": "6300/0", "test_top1": 95.9048, "test_mean_rel_macs": 0.0418, "test_correct": 6042, "test_n": 6300, "test_exit_counts": "6300/0"}
+CHOSEN {"target_val_top1": 95.81, "loop": "176/224", "threshold": 0.0, "val_top1": 96.1905, "val_mean_rel_macs": 0.0418, "val_correct": 6060, "val_n": 6300, "val_exit_counts": "6300/0", "test_top1": 95.9048, "test_mean_rel_macs": 0.0418, "test_correct": 6042, "test_n": 6300, "test_exit_counts": "6300/0"}
+CHOSEN {"target_val_top1": 96.0, "loop": "176/224", "threshold": 0.0, "val_top1": 96.1905, "val_mean_rel_macs": 0.0418, "val_correct": 6060, "val_n": 6300, "val_exit_counts": "6300/0", "test_top1": 95.9048, "test_mean_rel_macs": 0.0418, "test_correct": 6042, "test_n": 6300, "test_exit_counts": "6300/0"}
+CHOSEN {"target_val_top1": 96.5, "loop": "176/224", "threshold": 0.51, "val_top1": 96.5079, "val_mean_rel_macs": 0.04328, "val_correct": 6080, "val_n": 6300, "val_exit_counts": "6169/131", "test_top1": 96.1587, "test_mean_rel_macs": 0.04336, "test_correct": 6058, "test_n": 6300, "test_exit_counts": "6162/138"}

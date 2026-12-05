@@ -1,0 +1,6 @@
+vit_tiny_recurrent_loop_experts4_attn10_e40_plus16_standard_seed2 final val: 6049/6300 = 96.016  rel MACs 0.0714
+vit_tiny_recurrent_loop_experts4_attn10_e40_plus16_standard_seed2 final test: 6001/6300 = 95.254  rel MACs 0.0714
+CHOSEN {"target_val_top1": 95.5, "schedule": "final", "threshold": 0.0, "val_top1": 96.0159, "val_mean_rel_macs": 0.07137, "val_correct": 6049, "val_n": 6300, "val_exit_counts": "6300", "test_top1": 95.254, "test_mean_rel_macs": 0.07137, "test_correct": 6001, "test_n": 6300, "test_exit_counts": "6300"}
+CHOSEN {"target_val_top1": 95.81, "schedule": "final", "threshold": 0.0, "val_top1": 96.0159, "val_mean_rel_macs": 0.07137, "val_correct": 6049, "val_n": 6300, "val_exit_counts": "6300", "test_top1": 95.254, "test_mean_rel_macs": 0.07137, "test_correct": 6001, "test_n": 6300, "test_exit_counts": "6300"}
+CHOSEN {"target_val_top1": 96.0, "schedule": "final", "threshold": 0.0, "val_top1": 96.0159, "val_mean_rel_macs": 0.07137, "val_correct": 6049, "val_n": 6300, "val_exit_counts": "6300", "test_top1": 95.254, "test_mean_rel_macs": 0.07137, "test_correct": 6001, "test_n": 6300, "test_exit_counts": "6300"}
+CHOSEN {"target_val_top1": 96.5, "schedule": "final", "threshold": null, "note": "target not reached on val"}

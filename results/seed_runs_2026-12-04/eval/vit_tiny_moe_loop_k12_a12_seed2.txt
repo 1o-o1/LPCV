@@ -1,0 +1,6 @@
+vit_tiny_moe_loop_k12_a12_seed2 exit12 val: 6048/6300 = 96.000  rel MACs 0.0738
+vit_tiny_moe_loop_k12_a12_seed2 exit12 test: 6021/6300 = 95.571  rel MACs 0.0738
+CHOSEN {"target_val_top1": 95.5, "schedule": "12", "mixing": "soft", "threshold": 0.0, "val_top1": 96.0, "val_mean_rel_macs": 0.0738, "val_correct": 6048, "val_n": 6300, "val_exit_counts": "6300", "test_top1": 95.5714, "test_mean_rel_macs": 0.0738, "test_correct": 6021, "test_n": 6300, "test_exit_counts": "6300"}
+CHOSEN {"target_val_top1": 95.81, "schedule": "12", "mixing": "soft", "threshold": 0.0, "val_top1": 96.0, "val_mean_rel_macs": 0.0738, "val_correct": 6048, "val_n": 6300, "val_exit_counts": "6300", "test_top1": 95.5714, "test_mean_rel_macs": 0.0738, "test_correct": 6021, "test_n": 6300, "test_exit_counts": "6300"}
+CHOSEN {"target_val_top1": 96.0, "schedule": "12", "mixing": "soft", "threshold": 0.0, "val_top1": 96.0, "val_mean_rel_macs": 0.0738, "val_correct": 6048, "val_n": 6300, "val_exit_counts": "6300", "test_top1": 95.5714, "test_mean_rel_macs": 0.0738, "test_correct": 6021, "test_n": 6300, "test_exit_counts": "6300"}
+CHOSEN {"target_val_top1": 96.5, "schedule": "12", "mixing": "soft", "threshold": null, "note": "target not reached on val"}

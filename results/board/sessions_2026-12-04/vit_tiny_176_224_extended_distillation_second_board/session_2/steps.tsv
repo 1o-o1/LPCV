@@ -1,0 +1,18 @@
+time	step	run	rc	seconds	note
+20:11:17	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+20:11:17	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+20:11:17	1	build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r176	-	0	skip: engine exists
+20:11:17	1	build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r224	-	0	skip: engine exists
+20:11:17	1	build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r176	-	0	skip: engine exists
+20:11:17	1	build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r224	-	0	skip: engine exists
+20:11:17	1	build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r176	-	0	skip: engine exists
+20:11:17	1	build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r224	-	0	skip: engine exists
+20:13:10	2	vit_base_teacher_fixed-d1_final	0	49	ok
+20:14:55	2	vit_tiny_r224_fixed-d1_final	0	41	ok
+20:16:39	2	vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final	0	41	ok
+20:18:24	2	vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final	0	42	ok
+20:20:09	2	vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final	0	41	ok
+20:21:55	2	vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final	0	42	ok
+20:31:18	2	vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final	4	40	FAILED
+20:39:15	2	vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final	4	32	FAILED
+20:39:15	3	eval_vit_tiny_176_224_extended_distillation_r176_r224_seed0_t0.51	-	0	skip: SKIP_EVAL=1

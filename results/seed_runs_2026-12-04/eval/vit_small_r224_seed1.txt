@@ -1,0 +1,6 @@
+vit_small_r224_seed1 pass1 val: 6126/6300 = 97.238  rel MACs 0.2618
+vit_small_r224_seed1 pass1 test: 6073/6300 = 96.397  rel MACs 0.2618
+CHOSEN {"target_val_top1": 95.5, "threshold": null, "reached_on_val": true, "val_correct": 6126, "val_n": 6300, "val_top1": 97.23809523809524, "val_mean_rel_macs": 0.2618283190152372, "test_correct": 6073, "test_n": 6300, "test_top1": 96.39682539682539, "test_mean_rel_macs": 0.2618283190152372}
+CHOSEN {"target_val_top1": 95.81, "threshold": null, "reached_on_val": true, "val_correct": 6126, "val_n": 6300, "val_top1": 97.23809523809524, "val_mean_rel_macs": 0.2618283190152372, "test_correct": 6073, "test_n": 6300, "test_top1": 96.39682539682539, "test_mean_rel_macs": 0.2618283190152372}
+CHOSEN {"target_val_top1": 96.0, "threshold": null, "reached_on_val": true, "val_correct": 6126, "val_n": 6300, "val_top1": 97.23809523809524, "val_mean_rel_macs": 0.2618283190152372, "test_correct": 6073, "test_n": 6300, "test_top1": 96.39682539682539, "test_mean_rel_macs": 0.2618283190152372}
+CHOSEN {"target_val_top1": 96.5, "threshold": null, "reached_on_val": true, "val_correct": 6126, "val_n": 6300, "val_top1": 97.23809523809524, "val_mean_rel_macs": 0.2618283190152372, "test_correct": 6073, "test_n": 6300, "test_top1": 96.39682539682539, "test_mean_rel_macs": 0.2618283190152372}

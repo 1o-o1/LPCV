@@ -1,0 +1,30 @@
+time	step	run	rc	seconds	note
+19:33:57	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+19:33:57	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+19:33:57	1	build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r176	-	0	skip: engine exists
+19:33:57	1	build_vit_tiny_176_224_extended_distillation_seed0_mrloop_r224	-	0	skip: engine exists
+19:33:57	1	build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r176	-	0	skip: engine exists
+19:33:57	1	build_vit_tiny_176_224_extended_distillation_seed1_mrloop_r224	-	0	skip: engine exists
+19:33:57	1	build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r176	-	0	skip: engine exists
+19:33:57	1	build_vit_tiny_176_224_extended_distillation_seed2_mrloop_r224	-	0	skip: engine exists
+19:35:44	2	vit_base_teacher_fixed-d1_final	0	44	ok
+19:37:27	2	vit_tiny_r224_fixed-d1_final	0	40	ok
+19:39:10	2	vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final	0	39	ok
+19:40:53	2	vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final	0	40	ok
+19:42:36	2	vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final	0	39	ok
+19:44:20	2	vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final	0	40	ok
+19:46:03	2	vit_tiny_176_224_extended_distillation_r176_seed2_fixed-d1_final	0	39	ok
+19:47:47	2	vit_tiny_176_224_extended_distillation_r224_seed2_fixed-d1_final	0	40	ok
+19:47:47	3	eval_vit_tiny_176_224_extended_distillation_r176_r224_seed0_t0.51	-	0	skip: SKIP_EVAL=1
+19:49:37	3	vit_tiny_176_224_extended_distillation_r176_r224_seed0_stream-t0.51_final	0	47	ok
+19:49:37	3	eval_vit_tiny_176_224_extended_distillation_r176_r224_seed1_t0.30	-	0	skip: SKIP_EVAL=1
+19:51:27	3	vit_tiny_176_224_extended_distillation_r176_r224_seed1_stream-t0.3_final	0	46	ok
+19:51:27	3	eval_vit_tiny_176_224_extended_distillation_r176_r224_seed2_t0.30	-	0	skip: SKIP_EVAL=1
+19:53:17	3	vit_tiny_176_224_extended_distillation_r176_r224_seed2_stream-t0.3_final	0	46	ok
+19:55:04	5	vit_base_teacher_fixed-d1_drift	0	44	ok
+19:55:04	4	eval_vit_tiny_176_224_extended_distillation_r224_seed0_t1	-	0	skip: SKIP_EVAL=1
+19:55:04	4	eval_vit_tiny_176_224_extended_distillation_r176_seed0_t1	-	0	skip: SKIP_EVAL=1
+19:55:04	4	eval_vit_tiny_176_224_extended_distillation_r224_seed1_t1	-	0	skip: SKIP_EVAL=1
+19:55:04	4	eval_vit_tiny_176_224_extended_distillation_r176_seed1_t1	-	0	skip: SKIP_EVAL=1
+19:55:04	4	eval_vit_tiny_176_224_extended_distillation_r224_seed2_t1	-	0	skip: SKIP_EVAL=1
+19:55:04	4	eval_vit_tiny_176_224_extended_distillation_r176_seed2_t1	-	0	skip: SKIP_EVAL=1

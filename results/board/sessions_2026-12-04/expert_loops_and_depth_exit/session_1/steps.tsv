@@ -1,0 +1,35 @@
+time	step	run	rc	seconds	note
+21:11:54	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+21:11:54	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+21:14:45	1	build_vit_tiny_moe_loop_k4_a12_seed0_moeloop_r224_d12_k4a12_soft	0	171	ok
+21:17:40	1	build_vit_tiny_moe_loop_k6_a12_seed0_moeloop_r224_d12_k6a12_soft	0	175	ok
+21:18:36	1	build_vit_tiny_depth_exit_seed0_depth_r224_d6	0	56	ok
+21:19:35	1	build_vit_tiny_depth_exit_seed0_depth_r224_d12	0	59	ok
+21:21:23	2	vit_base_teacher_fixed-d1_final	0	45	ok
+21:23:06	2	vit_tiny_r224_fixed-d1_final	0	40	ok
+21:24:51	2	vit_tiny_moe_loop_k4_a12_fixed-d1_final	0	42	ok
+21:26:39	2	vit_tiny_moe_loop_k6_a12_fixed-d1_final	0	44	ok
+21:28:23	2	vit_tiny_depth_exit_d12_fixed-d1_final	0	40	ok
+21:30:06	2	vit_tiny_depth_exit_d6_fixed-d1_final	0	39	ok
+21:31:14	3	eval_vit_tiny_depth_exit_d6_d12_t0.62	1	4	FAILED
+21:32:21	3	vit_tiny_depth_exit_d6_d12_stream-t0.62_final	1	4	FAILED
+21:34:09	5	vit_base_teacher_fixed-d1_drift	0	45	ok
+21:37:10	4	eval_vit_tiny_moe_loop_k4_a12_t1	0	118	ok
+21:41:00	4	eval_vit_tiny_moe_loop_k6_a12_t1	0	167	ok
+22:20:46	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+22:20:46	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+22:20:46	1	build_vit_tiny_moe_loop_k4_a12_seed0_moeloop_r224_d12_k4a12_soft	-	0	skip: engine exists
+22:20:46	1	build_vit_tiny_moe_loop_k6_a12_seed0_moeloop_r224_d12_k6a12_soft	-	0	skip: engine exists
+22:20:46	1	build_vit_tiny_depth_exit_seed0_depth_r224_d6	-	0	skip: engine exists
+22:20:46	1	build_vit_tiny_depth_exit_seed0_depth_r224_d12	-	0	skip: engine exists
+22:20:53	2	vit_base_teacher_fixed-d1_final	-	0	skip: already in results_expert_depth_s1/efficiency_chain.csv
+22:20:59	2	vit_tiny_r224_fixed-d1_final	-	0	skip: already in results_expert_depth_s1/efficiency_chain.csv
+22:21:06	2	vit_tiny_moe_loop_k4_a12_fixed-d1_final	-	0	skip: already in results_expert_depth_s1/efficiency_chain.csv
+22:21:13	2	vit_tiny_moe_loop_k6_a12_fixed-d1_final	-	0	skip: already in results_expert_depth_s1/efficiency_chain.csv
+22:21:20	2	vit_tiny_depth_exit_d12_fixed-d1_final	-	0	skip: already in results_expert_depth_s1/efficiency_chain.csv
+22:21:26	2	vit_tiny_depth_exit_d6_fixed-d1_final	-	0	skip: already in results_expert_depth_s1/efficiency_chain.csv
+22:22:51	3	eval_vit_tiny_depth_exit_d6_d12_t0.62	0	61	ok
+22:24:42	3	vit_tiny_depth_exit_d6_d12_stream-t0.62_final	0	48	ok
+22:24:49	5	vit_base_teacher_fixed-d1_drift	-	0	skip: already in results_expert_depth_s1/efficiency_chain.csv
+22:24:49	4	eval_vit_tiny_moe_loop_k4_a12_t1	-	0	skip: results_expert_depth_s1/eval/vit_tiny_moe_loop_k4_a12_t1.json exists
+22:24:49	4	eval_vit_tiny_moe_loop_k6_a12_t1	-	0	skip: results_expert_depth_s1/eval/vit_tiny_moe_loop_k6_a12_t1.json exists

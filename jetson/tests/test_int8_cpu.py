@@ -343,7 +343,7 @@ class TestRunInt8Script(unittest.TestCase):
         stems = dict(re.findall(r"^([A-Z0-9_]+)=([a-z0-9_\-]+_r\d+)\s", self.text, re.M))
         self.assertEqual(stems, {"TEACHER": "vit_base_teacher_dense_r224", "TI224": "vit_tiny_r224_seed0_single_r224",
                                  "TI176": "vit_tiny_r176_seed0_single_r176", "FASTVIT": "fastvit_t8_r224_lr2e4_seed0_timm-single_r224",
-                                 "MR176": "vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r176", "MR224": "vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224"})
+                                 "MR176": "vit_tiny_160_176_192_224_seed0_mrloop_r176", "MR224": "vit_tiny_160_176_192_224_seed0_mrloop_r224"})
         onnx_dir = os.path.join(os.path.dirname(HERE), "results", "onnx")
         for s in stems.values():                       # the FP16 sources exist among the exported files
             if os.path.isdir(onnx_dir):
@@ -351,7 +351,7 @@ class TestRunInt8Script(unittest.TestCase):
         models = re.findall(r'^add_model (\S+) "\$(\w+)" "\$(\w+)"$', self.text, re.M)
         self.assertEqual(models, [("vit_base_teacher", "TEACHER", "TEACHER_INT8"), ("vit_tiny_r224", "TI224", "TI224_INT8"),
                                   ("vit_tiny_r176", "TI176", "TI176_INT8"), ("fastvit_t8", "FASTVIT", "FASTVIT_INT8"),
-                                  ("vit_tiny_resolution_loop_r176_seed0", "MR176", "MR176_INT8"), ("vit_tiny_resolution_loop_r224_seed0", "MR224", "MR224_INT8")])
+                                  ("vit_tiny_160_176_192_224_r176_seed0", "MR176", "MR176_INT8"), ("vit_tiny_160_176_192_224_r224_seed0", "MR224", "MR224_INT8")])
         for _, fp, var in models:                      # variants chosen on validation and written in by hand
             if var in ("FASTVIT_INT8", "TI176_INT8"):                  # PTQ of FastViT-T8 collapses on validation: stays empty
                 self.assertIn(f"\n{var}=${{{var}:-}}\n", self.text)

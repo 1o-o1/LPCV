@@ -1,7 +1,7 @@
-r"""Top-1 accuracy and exit counts of the two-resolution loop, or of one engine, on an image list at one threshold.
+r"""Top-1 accuracy and exit counts of the two-resolution exit chain, or of one engine, on an image list at one threshold.
 
-    # Two-resolution loop
-    python3 eval_resloop.py --name vit_tiny_resolution_loop_r192_r224 --threshold 0.39 \
+    # Two-resolution exit chain
+    python3 eval_resloop.py --name vit_tiny_160_176_192_224_r192_r224 --threshold 0.39 \
         --engines engines/<low>.engine engines/<224>.engine \
         --list lists/test.txt --root DATA --onnx-dir onnx --out results_chain/eval
     # One engine

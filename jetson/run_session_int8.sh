@@ -45,8 +45,8 @@ TEACHER=vit_base_teacher_dense_r224                 # ViT-B/16 teacher at 224
 TI224=vit_tiny_r224_seed0_single_r224                         # ViT-Ti at 224
 TI176=vit_tiny_r176_seed0_single_r176                      # ViT-Ti trained and run at 176
 FASTVIT=fastvit_t8_r224_lr2e4_seed0_timm-single_r224      # FastViT-T8 at 224 (reparameterised)
-MR176=vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r176                    # multi-resolution ViT-Ti (one weight set), 176 px pass
-MR224=vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224                    # the same weights, 224 px pass
+MR176=vit_tiny_160_176_192_224_seed0_mrloop_r176                    # multi-resolution ViT-Ti (one weight set), 176 px pass
+MR224=vit_tiny_160_176_192_224_seed0_mrloop_r224                    # the same weights, 224 px pass
 # The Q/DQ stem of each model is the chosen variant, set before the session, for
 # example TI224_INT8=${TI224}_qdq_linattn_mm. No default: a model whose stem is empty is left out, and the
 # session stops when every stem is empty. Keep FASTVIT_INT8 empty unless validation approves a variant:
@@ -79,8 +79,8 @@ add_model vit_base_teacher "$TEACHER" "$TEACHER_INT8"
 add_model vit_tiny_r224 "$TI224" "$TI224_INT8"
 add_model vit_tiny_r176 "$TI176" "$TI176_INT8"
 add_model fastvit_t8 "$FASTVIT" "$FASTVIT_INT8"
-add_model vit_tiny_resolution_loop_r176_seed0 "$MR176" "$MR176_INT8"
-add_model vit_tiny_resolution_loop_r224_seed0 "$MR224" "$MR224_INT8"
+add_model vit_tiny_160_176_192_224_r176_seed0 "$MR176" "$MR176_INT8"
+add_model vit_tiny_160_176_192_224_r224_seed0 "$MR224" "$MR224_INT8"
 if [ $QUICK = 1 ]; then MODELS=$(for m in $MODELS; do echo "$m"; done | grep "^vit_tiny_r224:"); fi
 if [ -z "$MODELS" ]; then
   echo "ERROR: no INT8 variant set$([ $QUICK = 1 ] && echo ' for vit_tiny_r224 (--quick uses vit_tiny_r224 only)'). Set TEACHER_INT8, TI224_INT8,"

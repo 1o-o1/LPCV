@@ -1,0 +1,25 @@
+20:31:31 START vit_tiny_moe_loop_k12_a12_seed2
+20:31:31 START vit_tiny_block_loop_3_3_2_3_exit_seed2
+20:31:32 START vit_small_r224_seed2
+20:31:32 START vit_tiny_block_loop_3_3_2_3_e40_seed2
+20:31:33 START vit_tiny_recurrent_loop_experts4_attn1_seed2
+20:31:34 START vit_small_r224_seed1
+20:31:34 START vit_tiny_block_loop_3_3_2_3_e40_seed1
+20:31:35 START vit_tiny_recurrent_loop_experts4_attn1_seed1
+20:31:35 START vit_tiny_moe_loop_k12_a12_seed1
+21:37:42 EVAL vit_tiny_block_loop_3_3_2_3_extended_distillation_seed2 rc=0 vit_tiny_block_loop_3_3_2_3_extended_distillation_seed2 loop2 test: 6045/6300 = 95.952  rel MACs 0.0714 
+21:37:43 EVAL vit_tiny_block_loop_3_3_2_3_extended_distillation_seed1 rc=0 vit_tiny_block_loop_3_3_2_3_extended_distillation_seed1 loop2 test: 6039/6300 = 95.857  rel MACs 0.0714 
+23:16:28 END vit_small_r224_seed1 rc=0
+23:16:30 END vit_small_r224_seed2 rc=0
+23:17:52 EVAL vit_small_r224_seed2 rc=0 vit_small_r224_seed2 pass1 test: 6055/6300 = 96.111  rel MACs 0.2618 
+23:17:53 EVAL vit_small_r224_seed1 rc=0 vit_small_r224_seed1 pass1 test: 6073/6300 = 96.397  rel MACs 0.2618 
+23:22:26 END vit_tiny_moe_loop_k12_a12_seed2 rc=0
+23:22:40 END vit_tiny_moe_loop_k12_a12_seed1 rc=0
+23:23:50 EVAL vit_tiny_moe_loop_k12_a12_seed2 rc=0 vit_tiny_moe_loop_k12_a12_seed2 exit12 test: 6021/6300 = 95.571  rel MACs 0.0738 
+23:24:04 EVAL vit_tiny_moe_loop_k12_a12_seed1 rc=0 vit_tiny_moe_loop_k12_a12_seed1 exit12 test: 6012/6300 = 95.429  rel MACs 0.0738 
+23:41:00 END vit_tiny_recurrent_loop_experts4_attn1_seed2 rc=0
+23:41:02 END vit_tiny_recurrent_loop_experts4_attn1_seed1 rc=0
+23:41:31 EVAL vit_tiny_recurrent_loop_experts4_attn1_seed2 rc=0 vit_tiny_recurrent_loop_experts4_attn1_seed2 final test: 5773/6300 = 91.635  rel MACs 0.0714 
+23:41:33 EVAL vit_tiny_recurrent_loop_experts4_attn1_seed1 rc=0 vit_tiny_recurrent_loop_experts4_attn1_seed1 final test: 5793/6300 = 91.952  rel MACs 0.0714 
+23:50:45 END vit_tiny_block_loop_3_3_2_3_exit_seed2 rc=0
+23:51:15 EVAL vit_tiny_block_loop_3_3_2_3_exit_seed2 rc=0 vit_tiny_block_loop_3_3_2_3_exit_seed2 loop1 test: 5974/6300 = 94.825  rel MACs 0.0539 vit_tiny_block_loop_3_3_2_3_exit_seed2 loop2 test: 5971/6300 = 94.778  rel MACs 0.0714 

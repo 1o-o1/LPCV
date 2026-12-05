@@ -1,0 +1,18 @@
+time	step	run	rc	seconds	note
+11:41:38	0	seed_s1	-	0	skip: onnx/json of vit_tiny_160_176_192_224_seed1_mrloop_r176 or vit_tiny_160_176_192_224_seed1_mrloop_r224 missing, or no TH16_1
+11:41:38	0	seed_s2	-	0	skip: onnx/json of vit_tiny_160_176_192_224_seed2_mrloop_r176 or vit_tiny_160_176_192_224_seed2_mrloop_r224 missing, or no TH16_2
+11:41:38	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+11:41:38	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+11:42:37	1	build_vit_tiny_160_176_192_224_seed0_mrloop_r176	0	59	ok
+11:43:36	1	build_vit_tiny_160_176_192_224_seed0_mrloop_r224	0	59	ok
+11:45:23	2	vit_base_teacher_fixed-d1_final	0	44	ok
+11:47:06	2	vit_tiny_r224_fixed-d1_final	0	39	ok
+11:48:49	2	vit_tiny_160_176_192_224_r176_seed0_fixed-d1_final	0	39	ok
+11:50:32	2	vit_tiny_160_176_192_224_r224_seed0_fixed-d1_final	0	40	ok
+11:52:54	3	eval_vit_tiny_160_176_192_224_r176_r224_seed0_t0.86	0	78	ok
+11:54:44	3	vit_tiny_160_176_192_224_r176_r224_seed0_stream-t0.86_final	0	47	ok
+11:56:45	3	eval_vit_tiny_160_176_192_224_r176_r224_seed0_t0.58	0	58	ok
+11:58:35	3	vit_tiny_160_176_192_224_r176_r224_seed0_stream-t0.58_final	0	46	ok
+12:00:23	5	vit_base_teacher_fixed-d1_drift	0	45	ok
+12:02:59	4	eval_vit_tiny_160_176_192_224_r224_seed0_t1	0	93	ok
+12:04:58	4	eval_vit_tiny_160_176_192_224_r176_seed0_t1	0	55	ok

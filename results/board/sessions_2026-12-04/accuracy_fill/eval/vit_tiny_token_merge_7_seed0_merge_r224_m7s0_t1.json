@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 6012,
+  "top1": 95.42857142857143,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    6012
+  ],
+  "name": "vit_tiny_token_merge_7_seed0_merge_r224_m7s0",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_token_merge_7_seed0_merge_r224_m7s0.engine"
+  ],
+  "engine_sha256": [
+    "b97b6942eb1b36fc12c38e79d3f3d386e0c358f23939de73e174adc50fbc4b9b"
+  ],
+  "json_sha256": [
+    "936c07cedc1cc04fb98608d5dc84fe415570f9011518fae33aa3f9ce82136198"
+  ],
+  "resolutions": [
+    224
+  ],
+  "device": "cuda"
+}

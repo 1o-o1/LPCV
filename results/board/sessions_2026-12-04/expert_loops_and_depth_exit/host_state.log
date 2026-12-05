@@ -1,0 +1,14 @@
+2026-12-04_15:11:53 pre_s1 users=0 containers=1 load=0.87 0.56 0.57 mem_avail_mb=5484
+2026-12-04_15:41:01 post_s1 users=0 containers=1 load=0.75 0.85 0.81 mem_avail_mb=5895
+2026-12-04_15:46:01 pre_s2 users=0 containers=1 load=0.52 0.62 0.72 mem_avail_mb=5898
+2026-12-04_15:59:28 post_s2 users=0 containers=1 load=0.42 0.59 0.67 mem_avail_mb=5893
+2026-12-04_16:04:28 pre_s3 users=0 containers=1 load=0.29 0.46 0.59 mem_avail_mb=5900
+2026-12-04_16:18:40 post_s3 users=0 containers=1 load=0.63 0.71 0.65 mem_avail_mb=5490
+HOST_EXTRA_DONE
+2026-12-04_16:20:44 pre_repair_s1
+2026-12-04_16:24:50 post_repair_s1
+2026-12-04_16:26:50 pre_repair_s2
+2026-12-04_16:28:49 post_repair_s2
+2026-12-04_16:30:49 pre_repair_s3
+2026-12-04_16:31:45 post_repair_s3
+HOST_REPAIR_DONE

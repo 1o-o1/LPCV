@@ -1,0 +1,31 @@
+{
+  "n_images": 6300,
+  "correct": 5938,
+  "top1": 94.25396825396825,
+  "exit_fractions": [
+    1.0
+  ],
+  "exit_counts": [
+    6300
+  ],
+  "correct_by_depth": [
+    5938
+  ],
+  "name": "vit_tiny_160_176_192_224_r224_seed0_int8_ablation",
+  "threshold": 1.0,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_160_176_192_224_seed0_mrloop_r224_qdq_lin_mm.engine"
+  ],
+  "engine_sha256": [
+    "9d2af8f0ea6c2b092a593eee83cd104b28f7a20ae6db55a15a801230215ccec5"
+  ],
+  "json_sha256": [
+    "697c486a1defb9ed8bfb1dfd10566954067362740c99e54473212ff8618f4753"
+  ],
+  "resolutions": [
+    224
+  ],
+  "device": "cuda"
+}

@@ -1,9 +1,9 @@
 r"""Stream benchmark of the two-resolution exit loop. A low-resolution engine runs first. The 224 engine of the
 same model runs when the max softmax of the first pass is below the threshold.
 
-    python3 bench_resloop.py --name vit_tiny_resolution_loop_r192_r224 --threshold 0.39 \
-        --low engines/vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r192.engine \
-        --high engines/vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224.engine \
+    python3 bench_resloop.py --name vit_tiny_160_176_192_224_r192_r224 --threshold 0.39 \
+        --low engines/vit_tiny_160_176_192_224_seed0_mrloop_r192.engine \
+        --high engines/vit_tiny_160_176_192_224_seed0_mrloop_r224.engine \
         --list lists/test.txt --root DATA --onnx-dir onnx
 
 For each image the low engine runs on the low-resolution tensor and the host computes the max softmax. If

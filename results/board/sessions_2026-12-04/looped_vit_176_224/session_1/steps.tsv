@@ -1,0 +1,14 @@
+time	step	run	rc	seconds	note
+22:47:15	1	build_vit_base_teacher_dense_r224	-	0	skip: engine exists
+22:47:15	1	build_vit_tiny_r224_seed0_single_r224	-	0	skip: engine exists
+22:48:18	1	build_vit_tiny_block_loop_3_3_2_3_extended_distillation_seed0_blockloop_r176_d2_h3m3l2t3	0	63	ok
+22:48:18	1	build_vit_tiny_block_loop_3_3_2_3_extended_distillation_seed0_blockloop_r224_d2_h3m3l2t3	-	0	skip: engine exists
+22:50:06	2	vit_base_teacher_fixed-d1_final	0	45	ok
+22:51:50	2	vit_tiny_r224_fixed-d1_final	0	40	ok
+22:53:33	2	looped_vit_extended_distillation_r176_seed0_fixed-d1_final	0	40	ok
+22:55:17	2	looped_vit_extended_distillation_r224_seed0_fixed-d1_final	0	40	ok
+22:57:19	3	eval_looped_vit_extended_distillation_r176_r224_seed0_t0.71	0	59	ok
+22:59:09	3	looped_vit_extended_distillation_r176_r224_seed0_stream-t0.71_final	0	47	ok
+23:00:56	5	vit_base_teacher_fixed-d1_drift	0	44	ok
+23:03:22	4	eval_looped_vit_extended_distillation_r224_seed0_t1	0	82	ok
+23:05:20	4	eval_looped_vit_extended_distillation_r176_seed0_t1	0	55	ok

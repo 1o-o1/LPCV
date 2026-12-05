@@ -1,0 +1,38 @@
+{
+  "n_images": 6300,
+  "correct": 5970,
+  "top1": 94.76190476190476,
+  "exit_fractions": [
+    0.7403174603174603,
+    0.2596825396825397
+  ],
+  "exit_counts": [
+    4664,
+    1636
+  ],
+  "correct_by_depth": [
+    4588,
+    1382
+  ],
+  "name": "vit_tiny_depth_exit_d6_d12",
+  "threshold": 0.62,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_depth_exit_seed0_depth_r224_d6.engine",
+    "vit_tiny_depth_exit_seed0_depth_r224_d12.engine"
+  ],
+  "engine_sha256": [
+    "8c5c5f06d45e793df458fc23affef10012ae4a5993061da415e5075e96fb2514",
+    "c3a00edf816b396263ecb33335a28b37d0320bbaa8ab84ea2482d1b149f2c37d"
+  ],
+  "json_sha256": [
+    "71fec9d1d632e28698a0888ff8ac9c3bfabad8d1f8ec363e0d5c1e0115363899",
+    "25160e154749f9ce934732b8d8fd0411c0797a3c742ade782349086d00b52c22"
+  ],
+  "resolutions": [
+    224,
+    224
+  ],
+  "device": "cuda"
+}

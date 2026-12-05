@@ -22,7 +22,7 @@ All models are trained by `train.py` with one recipe and evaluated by `evaluate.
 |---|---|---|---|
 | Multi-resolution timm classifier (main model) | `timm-mr` | `model_multires.py` | `tests/test_multires.py`, `tests/test_multires_independent.py` |
 | Single timm classifiers and token merging | `timm-single`, `merge` | `model_merge_and_timm.py` | `tests/test_merge_and_timm.py`, `tests/test_merge_and_timm_independent.py` |
-| Resolution loop on a ViT | `mrloop` | `model_resolution_loop.py` | `tests/test_resolution_loop.py`, `tests/test_resolution_loop_independent.py` |
+| ViT trained at several resolutions, one weight set (resolution exit) | `mrloop` | `model_resolution_loop.py` | `tests/test_resolution_loop.py`, `tests/test_resolution_loop_independent.py` |
 | Shared loops | `recloop`, `blockloop` | `model_shared_loops.py` | `tests/test_shared_loops.py`, `tests/test_shared_loops_independent.py` |
 | MoE loop | `moeloop` | `model_moe_loop.py` | `tests/test_moe_loop.py`, `tests/test_moe_loop_independent.py` |
 | Depth exits and width loop | `depth`, `wloop` | `model_depth_exit.py` | `tests/test_depth_exit.py`, `tests/test_depth_exit_independent.py` |
@@ -138,7 +138,7 @@ python cascade.py --a $OUT/eval/vit_small_r160 vit_small_r160 --b $OUT/eval/vit_
     --out $OUT/eval/cascade_s160_s224 --tag cascade_s160_s224
 ```
 
-## Resolution loop (`--mode mrloop`, `model_resolution_loop.py`)
+## One weight set at several resolutions (`--mode mrloop`, `model_resolution_loop.py`)
 
 One ViT-Ti weight set is used at several input resolutions. A pass runs at a low resolution. The image exits if the highest class probability is at least the threshold. If not, a pass at 224 runs with the same weights.
 
@@ -146,12 +146,12 @@ Training runs one 224 pass and one pass at a resolution drawn per batch from `--
 
 ```bash
 python train.py --mode mrloop --arch vit_tiny_patch16_224 --init $TI16 --teacher $TEACHER --mr-res 160 176 192 \
-    --seed 0 --out $OUT/runs/vit_tiny_resolution_loop
+    --seed 0 --out $OUT/runs/vit_tiny_160_176_192_224_no_self_kd
 python train.py --mode mrloop --arch vit_tiny_patch16_224 --init $TI16 --teacher $TEACHER --mr-res 160 176 192 \
-    --mr-self-kd --seed 0 --out $OUT/runs/vit_tiny_resolution_loop_self_kd
+    --mr-self-kd --seed 0 --out $OUT/runs/vit_tiny_160_176_192_224
 # VAL_TARGET = VAL top-1 of the ViT-Ti/16 at 224 px with the same seed (seed 0: 96.1587)
-python evaluate.py --ckpt $OUT/runs/vit_tiny_resolution_loop/best.pt --out $OUT/eval/vit_tiny_resolution_loop \
-    --tag vit_tiny_resolution_loop --val-match $VAL_TARGET
+python evaluate.py --ckpt $OUT/runs/vit_tiny_160_176_192_224_no_self_kd/best.pt --out $OUT/eval/vit_tiny_160_176_192_224_no_self_kd \
+    --tag vit_tiny_160_176_192_224_no_self_kd --val-match $VAL_TARGET
 ```
 
 ## Shared loops (`--mode recloop`, `--mode blockloop`, `model_shared_loops.py`)
@@ -274,7 +274,7 @@ Relative MACs of the two-pass model. The pass-2 cost includes pass 1 and the car
 ```bash
 python export_onnx.py --ckpt $OUT/runs/vit_tiny_token_merge_8/best.pt --out-dir $OUT/onnx
 # One ONNX file per loop resolution
-python export_onnx.py --ckpt $OUT/runs/vit_tiny_resolution_loop/best.pt --res 176 --out-dir $OUT/onnx
+python export_onnx.py --ckpt $OUT/runs/vit_tiny_160_176_192_224_no_self_kd/best.pt --res 176 --out-dir $OUT/onnx
 python export_onnx.py --ckpt $OUT/runs/vit_tiny_moe_loop_k4_a3_exits/best.pt --depth 8 --moe-mix hard --out-dir $OUT/onnx
 # recloop: --depth is the number of blocks run (3, 5, 7 or 12)
 python export_onnx.py --ckpt $OUT/runs/vit_tiny_recurrent_loop_experts4_attn1/best.pt --depth 5 --out-dir $OUT/onnx

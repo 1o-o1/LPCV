@@ -159,10 +159,10 @@ class TestRealOnnx(unittest.TestCase):
         return s
 
     def test_loop_192_224(self):
-        self.check("vit_tiny_resolution_loop_r192_r224", 0.39, ["vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r192", "vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224"])
+        self.check("vit_tiny_160_176_192_224_r192_r224", 0.39, ["vit_tiny_160_176_192_224_seed0_mrloop_r192", "vit_tiny_160_176_192_224_seed0_mrloop_r224"])
 
     def test_loop_176_224(self):
-        self.check("vit_tiny_resolution_loop_r176_r224", 0.58, ["vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r176", "vit_tiny_resolution_loop_160_176_192_224_seed0_mrloop_r224"])
+        self.check("vit_tiny_160_176_192_224_r176_r224", 0.58, ["vit_tiny_160_176_192_224_seed0_mrloop_r176", "vit_tiny_160_176_192_224_seed0_mrloop_r224"])
 
     def test_fastvit_single(self):
         self.check("fastvit_t8_r224", 1, ["fastvit_t8_r224_lr2e4_seed0_timm-single_r224"])

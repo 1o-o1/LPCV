@@ -1,0 +1,13 @@
+timestamp_utc,run_id,interval,n_samples,duration_s,mean_mw,N
+2026-12-04T20:13:09+00:00,vit_base_teacher_fixed-d1_final,idle,74,10.0011,3466.72,
+2026-12-04T20:13:09+00:00,vit_base_teacher_fixed-d1_final,inference,177,20.003,10471.56,2088
+2026-12-04T20:14:54+00:00,vit_tiny_r224_fixed-d1_final,idle,75,10.0003,3517.81,
+2026-12-04T20:14:54+00:00,vit_tiny_r224_fixed-d1_final,inference,177,20.0011,6716.48,7912
+2026-12-04T20:16:38+00:00,vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final,idle,74,10.0004,3510.65,
+2026-12-04T20:16:38+00:00,vit_tiny_176_224_extended_distillation_r176_seed0_fixed-d1_final,inference,177,20.0002,6202.76,9973
+2026-12-04T20:18:23+00:00,vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final,idle,75,10.0003,3438.64,
+2026-12-04T20:18:23+00:00,vit_tiny_176_224_extended_distillation_r224_seed0_fixed-d1_final,inference,177,20.0018,6617.8,7916
+2026-12-04T20:20:08+00:00,vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final,idle,75,10.0003,3348.63,
+2026-12-04T20:20:08+00:00,vit_tiny_176_224_extended_distillation_r176_seed1_fixed-d1_final,inference,177,20.0016,6165.6,9995
+2026-12-04T20:21:54+00:00,vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final,idle,76,10.0003,3836.76,
+2026-12-04T20:21:54+00:00,vit_tiny_176_224_extended_distillation_r224_seed1_fixed-d1_final,inference,177,20.0019,6961.02,7900

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Host side: waits for a running container session (session 1 of run_session_new_recipe.sh) to end, then runs
-# INT8 session 1, the board-accuracy fill (run_fill_accuracy.sh), and sessions 2 and 3 of the new-recipe engines
+# Host side: waits for a running container session (session 1 of run_session_vit_tiny_176_224.sh) to end, then runs
+# INT8 session 1, the board-accuracy fill (run_fill_accuracy.sh), and sessions 2 and 3 of the ViT-Ti/16 176 and 224 px engines with extended distillation
 # and of INT8, with 2-minute gaps.
 # CONTAINER_DIR is the folder of these scripts inside the container (default /workspace/jetson).
 cd "$(dirname "$0")" || exit 1
@@ -12,7 +12,7 @@ run() { state pre_$1; script -qfc lpcv /dev/null < $1.cmd > $1_host.log 2>&1; st
 printf 'cd %s && RESULTS_DIR=results_int8_s1 bash run_session_int8.sh\nexit\n' "$D" > int8_s1.cmd
 printf 'cd %s && bash run_fill_accuracy.sh\nexit\n' "$D" > fill.cmd
 for n in 2 3; do
-  printf 'cd %s && RESULTS_DIR=results_new_recipe_s%s SKIP_EVAL=1 bash run_session_new_recipe.sh\nexit\n' "$D" $n > new_s$n.cmd
+  printf 'cd %s && RESULTS_DIR=results_vit_tiny_176_224_s%s SKIP_EVAL=1 bash run_session_vit_tiny_176_224.sh\nexit\n' "$D" $n > new_s$n.cmd
   printf 'cd %s && RESULTS_DIR=results_int8_s%s SKIP_EVAL=1 bash run_session_int8.sh\nexit\n' "$D" $n > int8_s$n.cmd
 done
 run int8_s1; run fill; sleep 120

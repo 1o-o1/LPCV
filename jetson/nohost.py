@@ -6,7 +6,7 @@ the same process with the same arguments and returns the same exit code.
 
     python3 nohost.py bench_chain.py --mode fixed --depth 1 --name vit_tiny_r224 \
         --engines engines/vit_tiny_r224_seed0_single_r224.engine
-    python3 nohost.py bench_resloop.py --name vit_tiny_resolution_loop_r192_r224 --threshold 0.39 --low ... --high ...
+    python3 nohost.py bench_resloop.py --name vit_tiny_160_176_192_224_r192_r224 --threshold 0.39 --low ... --high ...
 """
 import os
 import runpy

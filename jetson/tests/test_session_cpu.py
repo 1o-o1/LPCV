@@ -1,4 +1,4 @@
-"""CPU tests of the two-resolution loop scripts and of the session script text, with a fake engine. No
+"""CPU tests of the two-resolution exit chain scripts and of the session script text, with a fake engine. No
 TensorRT and no GPU are needed.
 
 Run from jetson/:
@@ -37,7 +37,7 @@ bench_chain.SETTLE_S = 0.0
 TINY = {"idle_s": 0.05, "warmup_s": 0.05, "timed_runs": 20, "busy_s": 0.1}
 PROJECT = os.path.dirname(HERE)
 ONNX_DIR = os.path.join(PROJECT, "results", "onnx")
-LOOP_CSV = os.path.join(PROJECT, "results", "resolution_loop", "resolution_loop_chains.csv")
+LOOP_CSV = os.path.join(PROJECT, "results", "vit_tiny_resolution_exit", "vit_tiny_resolution_exit_chains.csv")
 CALLS = []                                       # (role, image id, input shape, input tensor)
 IMAGENET = ([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 
@@ -188,6 +188,13 @@ class TestExitRule(Base):
             resloop.ResLoop([a, b], [self.meta_high, self.meta_high])
         with self.assertRaises(ValueError):                                # high resolution first
             resloop.ResLoop([b, a], [self.meta_high, self.meta_low])
+        b2 = self.factory(self.high)
+        with self.assertRaises(ValueError):                                # same resolution, no depths
+            resloop.ResLoop([b, b2], [self.meta_high, self.meta_high])
+        shallow, deep = dict(self.meta_high, depth=6), dict(self.meta_high, depth=12)
+        resloop.ResLoop([b, b2], [shallow, deep])                          # depth cascade: fewer blocks first
+        with self.assertRaises(ValueError):                                # deeper engine first
+            resloop.ResLoop([b, b2], [deep, shallow])
         write_meta(self.onnx, "bad", 160)
         e = self.engine_file("bad")
         rc = bench_resloop.main(["--name", "x", "--threshold", "0.5", "--low", self.low, "--high", e, "--list",
@@ -358,8 +365,8 @@ class TestSessionScript(unittest.TestCase):
 
     def test_run_order_and_thresholds(self):
         fixed = re.findall(r"^bench_fixed (\w+)\s+\$(\w+)$", self.text, re.M)
-        self.assertEqual([n for n, _ in fixed], ["vit_base_teacher", "vit_tiny_r224", "vit_tiny_resolution_loop_r192", "vit_tiny_resolution_loop_r224", "vit_tiny_r176",
-                                                 "fastvit_t8_r224", "vit_small_r224", "vit_tiny_resolution_loop_r160", "vit_tiny_resolution_loop_r176", "efficientformerv2_s1_r224",
+        self.assertEqual([n for n, _ in fixed], ["vit_base_teacher", "vit_tiny_r224", "vit_tiny_160_176_192_224_r192", "vit_tiny_160_176_192_224_r224", "vit_tiny_r176",
+                                                 "fastvit_t8_r224", "vit_small_r224", "vit_tiny_160_176_192_224_r160", "vit_tiny_160_176_192_224_r176", "efficientformerv2_s1_r224",
                                                  "vit_tiny_token_merge_7"])
         self.assertRegex(self.text, r"bench_fixed vit_base_teacher \$TEACHER drift\n")
         with open(LOOP_CSV, newline="") as f:

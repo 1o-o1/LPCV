@@ -1,0 +1,5 @@
+2026-12-04_13:14:01 pre_s1 users=1 containers=1 load=0.99 0.79 0.68 mem_avail_mb=5543
+2026-12-04_14:06:15 post_s1 users=1 containers=1 load=1.40 1.29 1.09 mem_avail_mb=5449
+2026-12-04_14:11:15 pre_s2 users=1 containers=1 load=1.05 0.95 0.98 mem_avail_mb=4715
+2026-12-04_14:45:23 post_s2 users=1 containers=1 load=1.89 2.34 2.32 mem_avail_mb=876
+HOST_ALL_DONE

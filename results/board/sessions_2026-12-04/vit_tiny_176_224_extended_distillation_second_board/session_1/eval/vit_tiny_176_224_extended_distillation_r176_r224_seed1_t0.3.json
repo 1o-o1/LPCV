@@ -1,0 +1,38 @@
+{
+  "n_images": 6300,
+  "correct": 6047,
+  "top1": 95.98412698412699,
+  "exit_fractions": [
+    0.9966666666666667,
+    0.0033333333333333335
+  ],
+  "exit_counts": [
+    6279,
+    21
+  ],
+  "correct_by_depth": [
+    6033,
+    14
+  ],
+  "name": "vit_tiny_176_224_extended_distillation_r176_r224_seed1",
+  "threshold": 0.3,
+  "list": "lists/test.txt",
+  "list_sha256": "f2a572c56733164e2ec2f6c6137b97c717694e9239212dbaa506f81c8b4395d7",
+  "engines": [
+    "vit_tiny_176_224_extended_distillation_seed1_mrloop_r176.engine",
+    "vit_tiny_176_224_extended_distillation_seed1_mrloop_r224.engine"
+  ],
+  "engine_sha256": [
+    "44f528ab9ef5caf6c2fa0badb2dab5dbbfbe3b95b29a1276909fe6bd83198861",
+    "e030312c5e6b90fbf9d30d559be267eace42346c2ab3e1821ceee4b7cea9a2cc"
+  ],
+  "json_sha256": [
+    "1fe0d31ca086c3eb8a9fc5b55a6c709381c26da8c823a554ea2883f7f91862d9",
+    "02bda7416f6232819e66b338625d2cd314d95228a7bb139d27dd42cad7dbe5c5"
+  ],
+  "resolutions": [
+    176,
+    224
+  ],
+  "device": "cuda"
+}
